@@ -69,7 +69,7 @@ unanswered, becomes a `data_source` question for the person (`core/mcp_elicitati
 
 ## 3. Auth & governance
 
-- **Token:** a Uderia **90-day access token** (Anatomy → Advanced → Access Tokens), supplied via the
+- **Token:** a Uderia **90-day access token** (Anatomy → Advanced → Access Token Management), supplied via the
   `UDERIA_ACCESS_TOKEN` env var. This is the natural fit for the STDIO subprocess model — an MCP
   client spawns the server with the token in its env. The same token is the REST `Bearer`.
 - **Target instance:** `UDERIA_BASE_URL` (default `http://localhost:5050`).

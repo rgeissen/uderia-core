@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 · Quotas, rate limits and cost tracking — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">30 · Quotas, rate limits and cost tracking</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 30 · Track 7 — Operating a deployment · about 25 minutes</p>
+    <h1>Quotas, rate limits and cost tracking</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-read-the-four-consumption-profiles" class="lvl-2">Step 1 · Read the four consumption profiles</a><a href="#step-2-give-analyst-the-free-profile" class="lvl-2">Step 2 · Give analyst the Free profile</a><a href="#step-3-hit-the-cheapest-limit" class="lvl-2">Step 3 · Hit the cheapest limit</a><a href="#step-4-see-a-question-refused" class="lvl-2">Step 4 · See a question refused</a><a href="#step-5-know-what-rate-limiting-governs" class="lvl-2">Step 5 · Know what rate limiting governs</a><a href="#step-6-read-what-a-turn-costs" class="lvl-2">Step 6 · Read what a turn costs</a><a href="#step-7-fix-the-price-of-a-model" class="lvl-2">Step 7 · Fix the price of a model</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>read the four <strong>consumption profiles</strong> and know what each limit counts;</li>
+<li>given <strong>analyst</strong> (from guide 29) the <strong>Free</strong> profile and seen its limits from analyst's side;</li>
+<li>hit a limit on purpose — the cheapest one, at no token cost — and read the refusal;</li>
+<li>seen a question refused, in the chat and over REST;</li>
+<li>know what <strong>Rate Limiting</strong> and <strong>Global Override</strong> govern;</li>
+<li>read the cost of a turn, a session and the deployment;</li>
+<li>corrected the price of one model and priced a model that had none.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Read the profiles] --&gt; B[2 · Give analyst Free]
+    B --&gt; C[3 · Hit a limit]
+    C --&gt; D[4 · See a refused question]
+    D --&gt; E[5 · Rate limiting]
+    E --&gt; F[6 · Read the cost]
+    F --&gt; G[7 · Fix a price]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>Three separate controls, each with its own place under <strong>Administration</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Governs</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Consumption profile</strong></td>
+<td>Per account: prompts per hour and per day, configuration changes per hour, input and output tokens per month</td>
+<td><strong>Quotas</strong> (the profiles) · <strong>Users</strong> (who has which)</td>
+</tr>
+<tr>
+<td><strong>Rate limiting</strong></td>
+<td>Per network address: sign-ins, registrations and calls made without a valid token; plus a <strong>Global Override</strong> that replaces every consumption profile</td>
+<td><strong>Config</strong> → <strong>Security</strong> → <strong>Rate Limiting</strong></td>
+</tr>
+<tr>
+<td><strong>Cost tracking</strong></td>
+<td>What each LLM call costs: a price per model, applied to the tokens the provider reported</td>
+<td><strong>Cost</strong></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="mermaid">flowchart LR
+    Q[Question] --&gt; C{Consumption profile&lt;br/&gt;within limits?}
+    C -- no --&gt; R[Turn refused&lt;br/&gt;Rate limit exceeded · Token quota exceeded]
+    C -- yes --&gt; T[Turn runs]
+    T --&gt; K[Tokens per LLM call] --&gt; P[Price table] --&gt; S[Turn cost · Session cost · Cost Analytics]
+    K --&gt; U[Usage counted against the profile]</pre>
+<p>Admin-tier accounts are exempt from every consumption limit. That is why this guide works with
+<strong>analyst</strong>, a user-tier account.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="29-users-tiers-and-single-sign-on.html">Guide 29</a>: the account <strong>analyst</strong> exists on the <strong>user</strong> tier,
+  has keyed one LLM configuration and has a default agent (guide 29, step 3).</li>
+<li>You can sign in as <strong>admin</strong> and as <strong>analyst</strong> — two browsers, or a private window for analyst, save
+  switching back and forth.</li>
+</ul>
+<p>Everything in this guide is part of the public core.</p>
+<hr>
+<h2 id="step-1-read-the-four-consumption-profiles">Step 1 · Read the four consumption profiles</h2>
+<p>As <strong>admin</strong>, open <strong>Administration</strong> → <strong>Quotas</strong>. The <strong>Consumption Profiles</strong> table lists the four
+profiles the platform creates on its first start (from <code>tda_config.json</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Prompts/Hour</th>
+<th>Prompts/Day</th>
+<th>Input Tokens/Month</th>
+<th>Output Tokens/Month</th>
+<th>Config changes/hour*</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Free</strong></td>
+<td>50</td>
+<td>500</td>
+<td>100,000</td>
+<td>50,000</td>
+<td>5</td>
+</tr>
+<tr>
+<td><strong>Pro</strong></td>
+<td>200</td>
+<td>2,000</td>
+<td>500,000</td>
+<td>250,000</td>
+<td>20</td>
+</tr>
+<tr>
+<td><strong>Enterprise</strong></td>
+<td>500</td>
+<td>5,000</td>
+<td>2,000,000</td>
+<td>1,000,000</td>
+<td>50</td>
+</tr>
+<tr>
+<td><strong>Unlimited</strong> — <strong>Default</strong></td>
+<td>1,000</td>
+<td>10,000</td>
+<td>no limit</td>
+<td>no limit</td>
+<td>100</td>
+</tr>
+</tbody>
+</table></div>
+<p>* Not shown in the table and not editable in the dialog; it is stored with the profile.</p>
+<p>What each limit counts:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Counts</th>
+<th>Resets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prompts per Hour / per Day</strong></td>
+<td>Every LLM call made for the account — a question that plans, queries and answers makes several</td>
+<td>At the start of each hour and each day (UTC)</td>
+</tr>
+<tr>
+<td><strong>Input / Output Tokens per Month</strong></td>
+<td>The tokens the providers reported for the account's calls</td>
+<td>On the 1st of the month (UTC)</td>
+</tr>
+<tr>
+<td>Configuration changes per hour</td>
+<td>Creating, changing or deleting an agent, an LLM configuration or an MCP server. Activating one does not count</td>
+<td>Rolling 60 minutes</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Unlimited</strong> carries the <strong>Default</strong> badge: an account without an assigned profile gets it. Despite its
+name it still caps prompts (1,000 per hour) — only its token limits are open.</p>
+<p><strong class="checkpoint">Checkpoint</strong> Four rows, <strong>Unlimited</strong> marked <strong>Default</strong>, and the <strong>Users</strong> column counting the accounts
+assigned to each profile.</p>
+<blockquote>
+<p><strong>Editing a profile.</strong> <strong>Edit Profile</strong> opens the same dialog as <strong>+ Add Profile</strong> (<strong>Profile Name</strong>,
+<strong>Description</strong>, <strong>Prompts per Hour</strong>, <strong>Prompts per Day</strong>, <strong>Input Tokens per Month</strong>, <strong>Output Tokens
+per Month</strong> — empty means unlimited — and the <strong>Active</strong> and <strong>Default Profile</strong> switches). Saving it
+also sets the profile's configuration-change limit to <strong>10</strong> per hour, whatever it was.</p>
+</blockquote>
+<h2 id="step-2-give-analyst-the-free-profile">Step 2 · Give analyst the Free profile</h2>
+<ol>
+<li><strong>Administration</strong> → <strong>Users</strong> → <strong>User Tiers</strong>.</li>
+<li>In analyst's row, open the <strong>Assign Consumption Profile</strong> select (the second select under <strong>Actions</strong>)
+   and choose <strong>Free</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A notice reads <em>User profile updated to Free</em>, and analyst's <strong>Consumption Profile</strong>
+badge reads <strong>Free</strong>. The change applies to analyst's next request — no sign-out needed.</p>
+<p>From analyst's side: signed in as analyst, open the user menu → <strong>Profile</strong>. Under <strong>Usage Statistics</strong>,
+<strong>Input Tokens</strong> now shows the tokens used this month against <strong>100,000</strong>, <strong>Output Tokens</strong> against
+<strong>50,000</strong>, and a <strong>Quota Status</strong> bar.</p>
+<p>From admin's side: <strong>Users</strong> → <strong>User Consumption</strong> lists every account with its <strong>Consumption Profile</strong>,
+<strong>Tokens Consumed</strong>, <strong>Monthly Limit</strong>, <strong>Usage %</strong> and a <strong>Status</strong> (<em>Good</em>, <em>Moderate</em>, <em>Warning</em>,
+<em>Critical</em>, or <em>Unlimited</em>).</p>
+<h2 id="step-3-hit-the-cheapest-limit">Step 3 · Hit the cheapest limit</h2>
+<p>The cheapest limit to reach is <strong>configuration changes</strong>: the Free profile allows five per hour, and
+saving an agent costs no tokens.</p>
+<p>Signed in as <strong>analyst</strong>:</p>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Ideate</strong> → <strong>@IDEAT</strong> → <strong>More options</strong> (⋯) → <strong>Edit Profile</strong>.
+   (Use an agent that is not analyst's default, so nothing analyst relies on changes.)</li>
+<li>Press <strong>Save Profile</strong>. A notice reads <em>Profile updated successfully. Please test the profile before
+   activating.</em></li>
+<li>Repeat — <strong>Edit Profile</strong>, <strong>Save Profile</strong> — until a save is refused.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> At most five saves succeed within 60 minutes — fewer if analyst changed configuration in
+the last hour, for example keying the LLM in guide 29. The next one leaves the dialog open with a red
+notice:</p>
+<pre class="highlight"><code>Hourly configuration change limit exceeded (5 changes/hour)</code></pre>
+<p>Over REST the same refusal is <code>429</code> with <code>"type": "rate_limit_exceeded"</code>. The count is kept in the audit
+log, so it survives a restart. It frees itself as the oldest change passes the 60-minute mark.</p>
+<h2 id="step-4-see-a-question-refused">Step 4 · See a question refused</h2>
+<p>Reaching 50 LLM calls or 100,000 input tokens takes a while, so make a short-lived profile with a limit
+of one.</p>
+<p>As <strong>admin</strong>:</p>
+<ol>
+<li><strong>Administration</strong> → <strong>Quotas</strong> → <strong>+ Add Profile</strong>. In <strong>Create Consumption Profile</strong> enter:
+   <strong>Profile Name</strong> <code>Trial</code>, <strong>Prompts per Hour</strong> <code>1</code>, <strong>Prompts per Day</strong> <code>10</code>, both token fields empty;
+   keep <strong>Active</strong> on, <strong>Default Profile</strong> off. Press <strong>Save Profile</strong>.</li>
+<li><strong>Users</strong> → analyst's row → <strong>Assign Consumption Profile</strong> → <strong>Trial</strong>.</li>
+</ol>
+<p>As <strong>analyst</strong>, in <strong>Reasoning</strong>, start a new session and ask two questions:</p>
+<pre class="highlight"><code>How many products are there?</code></pre>
+<pre class="highlight"><code>How many service tickets are there?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The first is answered: <strong>100</strong> products. The second is refused at once, before any LLM
+call — the chat shows an <strong>ERROR</strong> message and Live Status an <strong>Error</strong> step:</p>
+<pre class="highlight"><code>Rate limit exceeded: Hourly limit exceeded (1 requests/hour)</code></pre>
+<p><em>(Value as of December 2026.)</em> If even the first question is refused, analyst already made an LLM call in
+this clock hour; wait for the hour to turn, or set <strong>Prompts per Hour</strong> to <code>3</code>.</p>
+<p>Every refusal of a question reads one of these:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Rate limit exceeded: Hourly limit exceeded (N requests/hour)</code></td>
+<td><strong>Prompts per Hour</strong> reached</td>
+</tr>
+<tr>
+<td><code>Rate limit exceeded: Daily limit exceeded (N requests/day)</code></td>
+<td><strong>Prompts per Day</strong> reached</td>
+</tr>
+<tr>
+<td><code>Token quota exceeded: Input token quota exceeded (N tokens/month)</code></td>
+<td><strong>Input Tokens per Month</strong> reached</td>
+</tr>
+<tr>
+<td><code>Token quota exceeded: Output token quota exceeded (N tokens/month)</code></td>
+<td><strong>Output Tokens per Month</strong> reached</td>
+</tr>
+<tr>
+<td><code>Rate limit exceeded: Your consumption profile is inactive. Please contact administrator.</code></td>
+<td>The profile's <strong>Active</strong> switch is off</td>
+</tr>
+</tbody>
+</table></div>
+<p>Over REST the turn is a task whose <code>status</code> is <code>error</code>, with the same text in <code>result.error</code>
+(<a href="24-drive-an-agent-from-the-rest-api.html">guide 24</a>, step 5).</p>
+<p>Clean up:</p>
+<ol>
+<li><strong>Users</strong> → analyst's row → <strong>Assign Consumption Profile</strong> → <strong>Free</strong>.</li>
+<li><strong>Quotas</strong> → the <strong>Trial</strong> row → <strong>Delete Profile</strong> → confirm in <strong>Delete Consumption Profile</strong>. (A
+   profile with assigned users cannot be deleted.)</li>
+</ol>
+<h2 id="step-5-know-what-rate-limiting-governs">Step 5 · Know what rate limiting governs</h2>
+<p>As <strong>admin</strong>, open <strong>Administration</strong> → <strong>Config</strong> → <strong>Security</strong> and expand <strong>Rate Limiting</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Governs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Enable Rate Limiting</strong></td>
+<td>on</td>
+<td>The per-address limits below, and access to <strong>Global Override</strong></td>
+</tr>
+<tr>
+<td><strong>Login Attempts per Minute</strong></td>
+<td>5</td>
+<td>Sign-ins per address</td>
+</tr>
+<tr>
+<td><strong>Registrations per Hour</strong></td>
+<td>3</td>
+<td>Self-registrations per address (<a href="29-users-tiers-and-single-sign-on.html">guide 29</a>, step 6)</td>
+</tr>
+<tr>
+<td><strong>API Calls per Minute</strong></td>
+<td>60</td>
+<td>Calls to <code>/api/…</code> <strong>without</strong> a valid token, per address — over it: <code>429</code> <em>Too many requests from this address. Retry in … seconds.</em></td>
+</tr>
+<tr>
+<td><strong>Global Override</strong></td>
+<td>off</td>
+<td>When on, every non-admin account gets the three <strong>Per-User Limits</strong> below instead of its consumption profile, with no token limits</td>
+</tr>
+<tr>
+<td><strong>Prompts per Hour</strong> · <strong>Prompts per Day</strong> · <strong>Config Changes per Hour</strong></td>
+<td>100 · 1,000 · 10</td>
+<td>Used only while <strong>Global Override</strong> is on</td>
+</tr>
+</tbody>
+</table></div>
+<p>Press <strong>Save Security Settings</strong> to apply a change; it takes effect within 60 seconds.</p>
+<p><strong>Consumption profiles do not depend on this switch.</strong> With <strong>Enable Rate Limiting</strong> off, analyst's Free
+limits still apply; only the per-address limits stop. <strong>Global Override</strong> is the emergency brake: one
+switch that puts every account on the same limits.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The section shows <strong>Enable Rate Limiting</strong> on and <strong>Global Override</strong> off — the defaults.</p>
+<h2 id="step-6-read-what-a-turn-costs">Step 6 · Read what a turn costs</h2>
+<p>The platform prices every LLM call: the tokens the provider reported, times the model's price per million
+tokens.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What it shows</th>
+<th>Who</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Live Status</strong>, top of the panel</td>
+<td><strong>Last Stmt</strong>, <strong>Last Turn</strong> and <strong>Session Total</strong> tokens (<strong>In</strong> / <strong>Out</strong>), then <strong>Turn Cost</strong> and <strong>Session Cost</strong> in dollars</td>
+<td>Every account, for its own session</td>
+</tr>
+<tr>
+<td><strong>Administration</strong> → <strong>Cost</strong> → <strong>Cost Analytics</strong></td>
+<td><strong>Total Cost</strong>, <strong>Avg / Session</strong>, <strong>Avg / Turn</strong>, <strong>Sessions</strong>, <strong>Cost by Provider</strong>, <strong>Top 5 Expensive Models</strong>; <strong>Refresh</strong>, <strong>Auto-refresh</strong></td>
+<td>Admin</td>
+</tr>
+<tr>
+<td><strong>Administration</strong> → <strong>Users</strong> → <strong>User Consumption</strong></td>
+<td>Tokens per account, against its limit</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>REST task result</td>
+<td><code>result.turn_input_tokens</code> and <code>result.turn_output_tokens</code> per turn</td>
+<td>Every account (<a href="24-drive-an-agent-from-the-rest-api.html">guide 24</a>, step 6)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ask a question as admin in <strong>Reasoning</strong> and watch <strong>Turn Cost</strong> and <strong>Session Cost</strong> appear once the first
+LLM call returns.</p>
+<p><strong class="checkpoint">Checkpoint</strong> <strong>Turn Cost</strong> shows a dollar amount with six decimals, and <strong>Session Cost</strong> grows with each
+turn.</p>
+<blockquote>
+<p><strong>Cost Analytics reads your own sessions.</strong> By default (<code>TDA_SESSIONS_FILTER_BY_USER=true</code>) each account
+— admin included — reads only its own sessions there. Set the variable to <code>false</code> for a deployment-wide
+view; analyst's usage is always visible under <strong>User Consumption</strong>.</p>
+</blockquote>
+<h2 id="step-7-fix-the-price-of-a-model">Step 7 · Fix the price of a model</h2>
+<p>Open <strong>Administration</strong> → <strong>Cost</strong> → <strong>Model Cost Configuration</strong>. Each row is one model: <strong>Provider</strong>,
+<strong>Model</strong>, <strong>Input Cost (per 1M)</strong>, <strong>Output Cost (per 1M)</strong>, <strong>Source</strong>, <strong>Last Updated</strong>, and <strong>Save</strong> /
+<strong>Delete</strong>.</p>
+<p>Where a price comes from, highest precedence first:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Comes from</th>
+<th>Overwritten by a sync?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>manual</code> (<strong>MANUAL</strong> badge)</td>
+<td>You — an edited row or <strong>Add Manual Entry</strong></td>
+<td>Never</td>
+</tr>
+<tr>
+<td><code>config_default</code></td>
+<td>The starter price list in <code>tda_config.json</code></td>
+<td>Never</td>
+</tr>
+<tr>
+<td><code>openrouter</code> · <code>friendli</code></td>
+<td>The provider's public price list, read on every sync and whenever that provider's model list is opened</td>
+<td>Not by LiteLLM</td>
+</tr>
+<tr>
+<td><code>litellm</code></td>
+<td>LiteLLM's model price table</td>
+<td>Yes, by the next sync</td>
+</tr>
+<tr>
+<td>fallback</td>
+<td><strong>Default Fallback Cost</strong> — $0.10 input, $0.40 output per 1M tokens</td>
+<td>Used only for a model with no row; its cost is an estimate</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>7a · Sync prices.</strong> Press the sync button (the circular-arrows icon left of <strong>Add Manual Entry</strong>; its
+tooltip reads <em>Sync pricing and availability …</em>). It checks which models the providers still offer, pulls
+LiteLLM's prices, then the OpenRouter and Friendli price lists. Rows a provider no longer offers get a
+<strong>DEPRECATED</strong> badge and are hidden unless <strong>Show Deprecated</strong> is ticked. Over REST:
+<code>POST /api/v1/costs/sync</code> (admin).</p>
+<p><strong>7b · Correct a price.</strong> Type the model your agents use into the search box — for example <code>llama-4-scout</code>
+— change <strong>Input Cost (per 1M)</strong> or <strong>Output Cost (per 1M)</strong> on its row and press <strong>Save</strong> on that row.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The row's <strong>Source</strong> now reads <strong>MANUAL</strong> and the row is marked with a green dot. Press the
+sync button again: the price you typed stays.</p>
+<p><strong>7c · Price a model that has none.</strong> A model the price sources do not know runs at the fallback rate.
+When an LLM configuration with such a model is saved, a warning banner says so:</p>
+<pre class="highlight"><code>"Celeris - Celeris-1" has no price — its calls would be billed at the fallback rate (an estimate). Add its price under Cost Management.</code></pre>
+<p>To price it:</p>
+<ol>
+<li>Press <strong>Add Manual Entry</strong>. The <strong>Add Manual Pricing</strong> dialog opens.</li>
+<li><strong>Provider</strong> and <strong>Model</strong> exactly as the LLM configuration names them — <code>Celeris</code> and <code>celeris-1</code> for
+   the starter <strong>Celeris - Celeris-1</strong> card. <strong>Input cost (USD per 1M tokens)</strong> and <strong>Output cost (USD per
+   1M tokens)</strong>: the provider's published prices. <strong>Notes</strong>: optional.</li>
+<li>Press <strong>Confirm</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> Search <code>celeris</code>: the row is listed with <strong>Source</strong> <strong>MANUAL</strong>. Its calls are now priced,
+not estimated.</p>
+<p>To list every model in use and whether it has a price: <code>GET /api/v1/costs/coverage</code> (admin);
+<code>?fill=1</code> first fills what the price sources can.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="30:1"> <span><strong>Quotas</strong> lists Free, Pro, Enterprise and Unlimited; Unlimited is <strong>Default</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="30:2"> <span>analyst's <strong>Consumption Profile</strong> reads <strong>Free</strong>; analyst's <strong>Profile</strong> shows the 100,000 / 50,000
+      token limits.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="30:3"> <span>A save of @IDEAT was refused with <em>Hourly configuration change limit exceeded (5 changes/hour)</em>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="30:4"> <span>On <strong>Trial</strong>, analyst's second question was refused with <em>Rate limit exceeded: Hourly limit exceeded
+      (1 requests/hour)</em>; analyst is back on <strong>Free</strong> and <strong>Trial</strong> is deleted.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="30:5"> <span><strong>Rate Limiting</strong> shows <strong>Enable Rate Limiting</strong> on, <strong>Global Override</strong> off.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="30:6"> <span><strong>Turn Cost</strong> and <strong>Session Cost</strong> appeared in Live Status.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="30:7"> <span>One model's row reads <strong>MANUAL</strong> and kept its price through a sync.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No limit ever applies</td>
+<td>The account is admin-tier — admins are exempt</td>
+<td>Test with a user- or developer-tier account</td>
+</tr>
+<tr>
+<td>A limit hits far earlier than the number of questions suggests</td>
+<td><strong>Prompts per Hour / per Day</strong> count LLM calls, and one question makes several</td>
+<td>Raise the limit; size it as calls, not questions</td>
+</tr>
+<tr>
+<td><em>Hourly configuration change limit exceeded (N changes/hour)</em></td>
+<td>The account changed agents, LLM configurations or MCP servers N times in 60 minutes</td>
+<td>Wait, or assign a profile with a higher limit</td>
+</tr>
+<tr>
+<td>Free allows 10 configuration changes, not 5</td>
+<td>Free was saved in the <strong>Quotas</strong> dialog, which writes 10</td>
+<td>Expected; the dialog has no field for it</td>
+</tr>
+<tr>
+<td><em>Rate limit exceeded: Your consumption profile is inactive. …</em></td>
+<td>The profile's <strong>Active</strong> switch is off</td>
+<td><strong>Quotas</strong> → <strong>Edit Profile</strong> → <strong>Active</strong> on, or assign another profile</td>
+</tr>
+<tr>
+<td><em>Token quota exceeded: …</em></td>
+<td>The month's tokens are used up</td>
+<td>Assign a larger profile, or wait for the 1st of the month (UTC)</td>
+</tr>
+<tr>
+<td><strong>Delete Profile</strong> is unavailable (<em>Cannot delete profile with assigned users</em>)</td>
+<td>Accounts are still assigned</td>
+<td>Move them to another profile first</td>
+</tr>
+<tr>
+<td><code>429</code> <em>Too many requests from this address</em></td>
+<td>Calls without a valid token from one address</td>
+<td>Send a token; adjust <strong>API Calls per Minute</strong></td>
+</tr>
+<tr>
+<td><strong>Turn Cost</strong> stays <code>$0.000000</code></td>
+<td>No LLM call has returned in this turn yet, or the model is priced at 0 (Ollama, MLX)</td>
+<td>Wait for the first call; check the model's row</td>
+</tr>
+<tr>
+<td>Costs look implausible</td>
+<td>The model has no row and runs at the fallback rate, or a LiteLLM price is wrong</td>
+<td>Step 7: correct it or add a manual entry</td>
+</tr>
+<tr>
+<td>A synced price came back after you changed it</td>
+<td>The row was saved without its <strong>Save</strong> button</td>
+<td>Edit the row and press <strong>Save</strong> on that row; it becomes <strong>MANUAL</strong></td>
+</tr>
+<tr>
+<td><strong>Cost Analytics</strong> shows only admin's turns</td>
+<td>Sessions are read per account (<code>TDA_SESSIONS_FILTER_BY_USER=true</code>)</td>
+<td>Use <strong>User Consumption</strong>, or set the variable to <code>false</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Consumption profile</strong> — a named set of per-account limits; one is the <strong>Default</strong> for accounts
+  without an assignment.</li>
+<li><strong>Prompt limits</strong> — LLM calls per hour and per day, checked before every turn, in the UI and over REST.</li>
+<li><strong>Token quotas</strong> — input and output tokens per month.</li>
+<li><strong>Configuration-change limit</strong> — changes to agents, LLM configurations and MCP servers per rolling hour.</li>
+<li><strong>Rate limiting</strong> — per-address limits on sign-ins, registrations and calls without a token; <strong>Global
+  Override</strong> replaces every profile at once.</li>
+<li><strong>Price table</strong> — one row per model; manual prices win over every source.</li>
+<li><strong>Turn cost · session cost</strong> — the priced tokens of one turn and of one session.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="29-users-tiers-and-single-sign-on.html">Guide 29 · Users, tiers and single sign-on</a></td>
+<td>Accounts, tiers and pane visibility</td>
+</tr>
+<tr>
+<td><a href="24-drive-an-agent-from-the-rest-api.html">Guide 24 · Drive an agent from the REST API</a></td>
+<td>Where a REST script meets these limits</td>
+</tr>
+<tr>
+<td><a href="31-choose-vector-and-graph-stores.html">Guide 31 · Choose vector and graph stores</a></td>
+<td>The next operating decision for a deployment</td>
+</tr>
+<tr>
+<td><a href="32-upgrade-a-deployment-safely.html">Guide 32 · Upgrade a deployment safely</a></td>
+<td>Profiles and prices are kept across an upgrade</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/CONSUMPTION_PROFILES.md" target="_blank" rel="noopener">Consumption profiles</a></td>
+<td>The reference for profiles and rate limiting</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/COST_TRACKING_ARCHITECTURE.md" target="_blank" rel="noopener">Cost tracking architecture</a></td>
+<td>Token metering, pricing sources and enforcement in depth</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="29-users-tiers-and-single-sign-on.html"><span>Previous</span>29 · Users, tiers and single sign-on</a><a class="next" href="31-choose-vector-and-graph-stores.html"><span>Next</span>31 · Choose vector and graph stores</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/30-quotas-rate-limits-and-cost-tracking.md" target="_blank" rel="noopener"><code>docs/guides/howto/30-quotas-rate-limits-and-cost-tracking.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

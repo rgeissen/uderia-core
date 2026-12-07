@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · Create a knowledge repository and a Focus agent — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">06 · Create a knowledge repository and a Focus agent</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 06 · Track 2 — Building agents · about 20 minutes</p>
+    <h1>Create a knowledge repository and a Focus agent</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-write-the-document" class="lvl-2">Step 1 · Write the document</a><a href="#step-2-create-the-repository" class="lvl-2">Step 2 · Create the repository</a><a href="#step-3-lock-the-embedding-model" class="lvl-2">Step 3 · Lock the embedding model</a><a href="#step-4-create-the-focus-agent" class="lvl-2">Step 4 · Create the Focus agent</a><a href="#step-5-test-and-activate-it" class="lvl-2">Step 5 · Test and activate it</a><a href="#step-6-ask-and-read-the-retrieval" class="lvl-2">Step 6 · Ask and read the retrieval</a><a href="#step-7-move-the-relevance-threshold" class="lvl-2">Step 7 · Move the relevance threshold</a><a href="#step-8-optional-keep-the-document-in-sync-with-its-source" class="lvl-2">Step 8 · Optional: keep the document in sync with its source</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#choosing-a-vector-store" class="lvl-2">Choosing a vector store</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>a <strong>knowledge repository</strong>, <em>Store policies</em>, holding a policy document you wrote yourself, split into
+  chunks and embedded, with its embedding model locked;</li>
+<li><strong>@RET</strong>, a <strong>Focus</strong> agent that answers only from that repository;</li>
+<li>asked it three questions whose answers are in the document, and one whose answer is not;</li>
+<li>read the retrieval in <strong>Live Status</strong> and moved the <strong>relevance threshold</strong> to see what it decides;</li>
+<li>optionally, kept the document <strong>in sync with its source file</strong>, so an edit reaches the agent without a
+  new upload.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Write the document] --&gt; B[2 · Create the repository]
+    B --&gt; C[3 · Lock the model]
+    C --&gt; D[4 · Create @RET]
+    D --&gt; E[5 · Test and activate]
+    E --&gt; F[6 · Ask and read]
+    F --&gt; G[7 · Move the threshold]
+    G -.-&gt; H[8 · Sync with the source]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>A Focus agent does not call tools and does not answer from the model's memory. It answers from the
+documents you give it. Two things happen at different times:</p>
+<pre class="mermaid">flowchart LR
+    subgraph Once, when you upload
+        D[Document] --&gt; C[Chunks] --&gt; V[Vectors]
+    end
+    subgraph Every question
+        Q[Question] --&gt; QV[Vector] --&gt; S[Nearest chunks&lt;br/&gt;above the threshold] --&gt; L[LLM writes the answer&lt;br/&gt;from those chunks only]
+    end
+    V --&gt; S</pre>
+<p>The settings live in two places:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Setting</th>
+<th>Decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The repository</td>
+<td><strong>Chunking Method</strong></td>
+<td>How a document is cut into chunks</td>
+</tr>
+<tr>
+<td>The repository</td>
+<td><strong>Embedding Model</strong></td>
+<td>How text becomes a vector. Questions and chunks must use the same model</td>
+</tr>
+<tr>
+<td>The repository</td>
+<td><strong>Vector Store</strong></td>
+<td>Where the vectors are kept. <strong>Local ChromaDB</strong> is built in</td>
+</tr>
+<tr>
+<td>The agent</td>
+<td><strong>Min Relevance Score</strong></td>
+<td>How similar a chunk must be to the question to be used (0.0–1.0)</td>
+</tr>
+<tr>
+<td>The agent</td>
+<td><strong>Max Documents</strong></td>
+<td>How many chunks are retrieved per repository</td>
+</tr>
+<tr>
+<td>The agent</td>
+<td><strong>Max Tokens</strong></td>
+<td>How much retrieved text may enter the answer call</td>
+</tr>
+</tbody>
+</table></div>
+<p>If no chunk passes the threshold, the agent says so instead of answering. That refusal is the point of
+the class.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="01-zero-to-first-answer.html">Guide 01</a>: one LLM configuration that passes its test, and the server log
+  shows <code>Embedding model ready in … s — knowledge retrieval is on</code>. Repositories cannot be created or
+  searched before that line.</li>
+<li><a href="05-choose-a-profile-class.html">Guide 05</a>: you know when Focus is the right class.</li>
+<li>Your default agent is <strong>activated</strong> (the toggle under its star). The repository constructors check the
+  default agent before they open.</li>
+<li>Everything in steps 1–7 is in the public core. Step 8 uses the <strong>Platform Jobs</strong> tab, which only
+  administrators see.</li>
+</ul>
+<hr>
+<h2 id="step-1-write-the-document">Step 1 · Write the document</h2>
+<p>Save this text as <code>returns-policy.md</code> on the computer you use for the browser. It is the policy of the
+fitness store whose sales live in <code>fitness_db</code> — but none of it is in the database, so only a Focus agent
+can answer from it.</p>
+<pre class="highlight"><code class="language-markdown"># Returns, warranty and delivery policy
+
+This policy applies to every order placed in our fitness store, online or in a shop.
+
+## Returns
+
+You can return most products within 30 days of delivery for a full refund. Wearables, such as fitness watches and heart-rate monitors, can be returned within 14 days, and only if the seal on the box is unbroken.
+
+Large equipment (treadmills, ellipticals, rowers, stationary bikes and home gyms) can be returned within 30 days, but a restocking fee of 15 percent of the price applies once the equipment has been assembled.
+
+Weights, bars and accessories that show signs of use cannot be returned.
+
+## How to return a product
+
+Start a return by opening a service ticket and quoting your order number. We confirm the return within two working days. For large equipment we collect the product at your address. Collection is free for orders above 1,000 dollars; below that, we charge a flat collection fee of 79 dollars.
+
+Refunds go back to the original payment method within 10 working days of the product reaching our warehouse.
+
+## Warranty
+
+Treadmills, ellipticals and rowers carry a 5-year warranty on the frame and a 2-year warranty on the motor and electronics. All other products carry a 1-year warranty. The warranty does not cover damage from commercial use, such as use in a gym that charges its members.
+
+To make a warranty claim, open a service ticket with your order number, a description of the fault and a photo or short video of it.
+
+## Delivery
+
+Standard delivery is free within the continental United States and takes 3 to 5 working days. Large equipment is delivered to the room of your choice; assembly costs 149 dollars and can be booked up to 48 hours before delivery.</code></pre>
+<p>Keep the blank lines between paragraphs: the chunker splits on them.</p>
+<p><strong class="checkpoint">Checkpoint</strong> A file of about 1.7 KB named <code>returns-policy.md</code>.</p>
+<h2 id="step-2-create-the-repository">Step 2 · Create the repository</h2>
+<ol>
+<li>Open <strong>Intelligence</strong> → the <strong>Knowledge Repositories</strong> tab.</li>
+<li>Press <strong>New</strong> and choose <strong>Knowledge Repository - Document Storage</strong>. (The same constructor has a card
+   under <strong>Knowledge Repository Constructors</strong> further down; its <strong>Deploy</strong> button opens the same dialog.)</li>
+<li>Fill in <strong>Create Knowledge Repository</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repository Name</td>
+<td><code>Store policies</code></td>
+<td>Required</td>
+</tr>
+<tr>
+<td>Description</td>
+<td><code>Returns, warranty and delivery rules of the fitness store.</code></td>
+<td>Shown on the card</td>
+</tr>
+<tr>
+<td><strong>Vector Store</strong> → Vector Store</td>
+<td>leave <strong>Local ChromaDB (ChromaDB)</strong></td>
+<td>Built in, nothing to set up. See <em>Choosing a vector store</em> below</td>
+</tr>
+<tr>
+<td><strong>Processing Strategy</strong> → Chunking Method</td>
+<td>leave <strong>Semantic - Smart splitting based on meaning</strong></td>
+<td>Keeps paragraphs together. <strong>Fixed Size</strong> shows <strong>Chunk Size</strong> (default 1000) and <strong>Chunk Overlap</strong> (default 200)</td>
+</tr>
+<tr>
+<td>Embedding Model</td>
+<td>leave <strong>all-MiniLM-L6-v2 (fast, lightweight)</strong></td>
+<td>The model the platform loads at start, and the one the bundled repository uses</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li>Under <strong>Initial Documents</strong>, drop <code>returns-policy.md</code> on <strong>Drop files or click to browse</strong> (accepted:
+   PDF, TXT, DOCX, MD, up to 50 MB each). It appears under <strong>Selected Files:</strong>, and the optional
+   <strong>Category</strong>, <strong>Author</strong> and <strong>Tags</strong> fields appear below it.</li>
+<li>Optional: press <strong>Show Preview</strong> on the right. <strong>Chunking Preview</strong> shows how the file will be cut.</li>
+<li>Press <strong>Create Repository</strong>. The progress line reads <em>Creating repository...</em>, then
+   <em>Processing returns-policy.md (1/1)...</em>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A banner reads <em>Knowledge repository created successfully!</em> and a <strong>Store policies</strong> card
+appears, marked <strong>Active</strong> and <strong>Owner</strong>, with <strong>1 documents • 2 chunks</strong> and <strong>Embedding Model:
+all-MiniLM-L6-v2</strong>. The tab now reads <strong>Knowledge Repositories (N)</strong>.</p>
+<blockquote>
+<p>Two chunks, because the chunker keeps paragraphs together up to about 1,000 characters: the first chunk
+ends after the collection fee, the second starts with the refund rule.</p>
+</blockquote>
+<h2 id="step-3-lock-the-embedding-model">Step 3 · Lock the embedding model</h2>
+<p>The new card carries an amber line: <em>Embedding model not locked — run </em><em>Re-index</em><em> to verify all chunks use
+the same model.</em> A repository whose chunks were embedded by different models returns poor matches, so
+the platform asks you to confirm once.</p>
+<ol>
+<li>On the card, press <strong>Re-index</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A banner reads <em>Re-index complete — reindexed: 0, skipped: 1</em>. The amber line is gone and
+a green check stands after <strong>Embedding Model</strong>.</p>
+<p><em>Skipped: 1</em> is expected: re-indexing re-reads a document from its <strong>source URI</strong>, and an uploaded file has
+none (step 8 gives it one). The check is what you wanted — every chunk in the repository now uses one
+model, and the repository records that.</p>
+<blockquote>
+<p>Press <strong>Inspect</strong> on the card to see the two chunks themselves. <strong>Upload</strong> adds more documents to the
+repository later; <strong>Disable</strong> switches it off without deleting it.</p>
+</blockquote>
+<h2 id="step-4-create-the-focus-agent">Step 4 · Create the Focus agent</h2>
+<ol>
+<li>Open <strong>Anatomy</strong> → <strong>Agent Profiles</strong> → the <strong>Focus</strong> tab (blue).</li>
+<li>Press <strong>+ Add Profile</strong>.</li>
+<li><strong>Profile Details</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Profile Name</td>
+<td><code>Store Policies</code></td>
+</tr>
+<tr>
+<td>Profile Tag</td>
+<td><code>RET</code></td>
+</tr>
+<tr>
+<td>Description</td>
+<td><code>Answers questions about returns, warranty and delivery from the store's policy documents.</code></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li><strong>Provider Configuration</strong> → <strong>LLM Configuration</strong>: the configuration you tested in guide 01.</li>
+<li>Choose <strong>Resources</strong> in the dialog's side bar. Under <strong>Intelligence Collections</strong> → <strong>Knowledge
+   Repositories</strong>, switch on <strong>Query</strong> in the <strong>Store policies</strong> row.</li>
+<li>Leave the fields of <strong>Advanced Settings</strong>, further down the same card, empty. Empty fields use the
+   global defaults:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Global default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Min Relevance Score</td>
+<td>0.30</td>
+<td>Cosine similarity a chunk must reach</td>
+</tr>
+<tr>
+<td>Max Documents</td>
+<td>3</td>
+<td>Chunks retrieved per repository</td>
+</tr>
+<tr>
+<td>Max Tokens</td>
+<td>2000</td>
+<td>Knowledge text allowed into the answer call</td>
+</tr>
+</tbody>
+</table></div>
+<p>An administrator sets these defaults in <strong>Administration</strong> → <strong>Config</strong> → <strong>AI &amp; Knowledge</strong> →
+   <strong>Knowledge Repository Configuration</strong>, and may lock them (a <strong>Locked</strong> badge then shows next to the field).
+7. Press <strong>Save Profile</strong>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The Focus tab shows a <strong>Store Policies</strong> card with a blue <strong>@RET</strong> tag and <strong>no</strong> yellow
+<strong>No Knowledge Collections</strong> badge.</p>
+<blockquote>
+<p>A Focus agent cannot be saved without a repository: the dialog answers <em>RAG focused profiles require at
+least 1 knowledge collection.</em></p>
+</blockquote>
+<h2 id="step-5-test-and-activate-it">Step 5 · Test and activate it</h2>
+<ol>
+<li>On the card, press <strong>Test</strong>.</li>
+<li>Switch on <strong>Activate for Consumption</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The test reports <em>RAG focused profile with 1 knowledge collection(s).</em> next to its LLM
+check, and the toggle stays on. @RET is now in the <code>@</code> menu of the question box.</p>
+<h2 id="step-6-ask-and-read-the-retrieval">Step 6 · Ask and read the retrieval</h2>
+<p>Open <strong>Reasoning</strong>, start a new session, choose <strong>@RET</strong> with <code>@</code>, and ask:</p>
+<pre class="highlight"><code>How long do I have to return a treadmill, and does it cost anything?</code></pre>
+<p>Read <strong>Live Status</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Stage: Retrieval - Searching Knowledge (1 collection)</strong></td>
+<td>The question was turned into a vector and compared with the repository</td>
+</tr>
+<tr>
+<td><strong>Stage: Retrieval - 2 chunks retrieved in … ms</strong></td>
+<td>Both chunks passed the threshold. The step's details list each chunk with its source, its text and its similarity score</td>
+</tr>
+<tr>
+<td><strong>Calling LLM for Knowledge Synthesis</strong>, then <strong>LLM Synthesis Results</strong></td>
+<td>One LLM call wrote the answer from those chunks; <strong>LLM Synthesis Results</strong> carries its token counts</td>
+</tr>
+<tr>
+<td><strong>Stage: Complete - 1 collection, 2 documents in … s</strong></td>
+<td>The end of the turn</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> The answer says: <strong>30 days</strong>; a <strong>15 percent restocking fee</strong> once the treadmill has been
+assembled; collection is <strong>free above 1,000 dollars</strong>, otherwise <strong>79 dollars</strong>. No database tool appears in
+the trace.</p>
+<p>Ask two more, each in the same session:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>The answer must say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Can I return a fitness watch after I opened the box?</code></td>
+<td>Wearables can be returned within <strong>14 days</strong>, and only if the <strong>seal is unbroken</strong> — so not once the box seal is broken</td>
+</tr>
+<tr>
+<td><code>What warranty does a rower have?</code></td>
+<td><strong>5 years</strong> on the frame, <strong>2 years</strong> on the motor and electronics; commercial use is not covered</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every figure in these answers is in the document you wrote — check them against step 1. A figure that is
+not there was not retrieved, it was invented: see <em>If something goes wrong</em>.</p>
+<h2 id="step-7-move-the-relevance-threshold">Step 7 · Move the relevance threshold</h2>
+<p>Ask @RET:</p>
+<pre class="highlight"><code>What does assembly cost?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> <strong>Stage: Retrieval - 0 chunks retrieved in … ms</strong>, and the answer reads <em>No relevant knowledge
+found</em>. The answer <em>is</em> in the document — so why?</p>
+<p>The two chunks are long, and a three-word question resembles neither of them closely. Measured with
+all-MiniLM-L6-v2 against the two chunks of step 2 (as of December 2026):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Similarity to chunk 1</th>
+<th>Similarity to chunk 2</th>
+<th>Passes 0.30?</th>
+<th>Passes 0.20?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How long do I have to return a treadmill, and does it cost anything?</td>
+<td>0.71</td>
+<td>0.73</td>
+<td>both</td>
+<td>both</td>
+</tr>
+<tr>
+<td>What warranty does a rower have?</td>
+<td>0.41</td>
+<td>0.61</td>
+<td>both</td>
+<td>both</td>
+</tr>
+<tr>
+<td>What does assembly cost?</td>
+<td>0.15</td>
+<td>0.24</td>
+<td>none</td>
+<td>chunk 2</td>
+</tr>
+<tr>
+<td>Do you ship to Canada?</td>
+<td>0.15</td>
+<td>0.10</td>
+<td>none</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lower the threshold for @RET:</p>
+<ol>
+<li><strong>Edit Profile</strong> on @RET → <strong>Resources</strong> → <strong>Advanced Settings</strong> → <strong>Min Relevance Score</strong>: <code>0.2</code>.</li>
+<li><strong>Save Profile</strong> (if the activation toggle turned off, press <strong>Test</strong> and switch it on again).</li>
+<li>New session → <strong>@RET</strong> → <code>What does assembly cost?</code> again.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> <strong>1 chunk retrieved</strong>, and the answer: assembly costs <strong>149 dollars</strong> and can be booked up
+to <strong>48 hours</strong> before delivery. <code>Do you ship to Canada?</code> still finds nothing.</p>
+<p>A lower threshold finds more, and also lets weaker matches into the answer call. Two better fixes than
+lowering it further: ask the question with the words the document uses (<em>"What does it cost to have large
+equipment assembled?"</em>), or write shorter, single-topic documents so each chunk is about one thing. Set
+the field back to empty (the global 0.30) when you are done, or keep 0.2 — it is a per-agent choice.</p>
+<h2 id="step-8-optional-keep-the-document-in-sync-with-its-source">Step 8 · Optional: keep the document in sync with its source</h2>
+<p>An uploaded document is a copy. If the policy changes, you would upload it again — unless the repository
+knows where the file lives and checks it. This is the repository's <strong>change-data capture</strong> (CDC). It needs
+the file on the <strong>server's</strong> machine (or at an <code>http://</code> or <code>https://</code> address the server can reach); the
+example uses a local file.</p>
+<ol>
+<li>Copy <code>returns-policy.md</code> to a folder on the server, for example <code>/srv/uderia-docs/returns-policy.md</code>.</li>
+<li>Open <strong>Components</strong> → the <strong>Task Scheduler</strong> card → the <strong>Jobs</strong> tab → <strong>Platform Jobs</strong>
+   (administrators only).</li>
+<li>Choose <strong>Store policies</strong> in the list (it sits under <strong>Unmonitored</strong>).</li>
+<li>In the document table, in the <strong>Source URI</strong> column, press the pencil (<em>Set source URI</em>), enter
+   <code>file:///srv/uderia-docs/returns-policy.md</code> and press the check mark.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scheme</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file://</code> absolute</td>
+<td><code>file:///srv/uderia-docs/returns-policy.md</code></td>
+</tr>
+<tr>
+<td><code>file://</code> relative</td>
+<td><code>file://returns-policy.md</code> — resolved against <strong>Source Root</strong> in the same panel</td>
+</tr>
+<tr>
+<td><code>https://</code></td>
+<td><code>https://example.com/policies/returns-policy.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="5">
+<li><strong>Sync Interval</strong> reads <strong>Daily</strong>; choose <strong>Hourly</strong>, <strong>Every 6 hours</strong> or <strong>Weekly</strong> if you prefer.</li>
+<li>Edit the file on the server: change <code>within 30 days of delivery</code> to <code>within 45 days of delivery</code>.</li>
+<li>Press <strong>Sync Now</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The result line reads <em>1 checked · 1 updated · 0 unchanged · …s</em> and names
+<code>returns-policy.md</code>. Back in <strong>Intelligence</strong>, the card now shows <strong>Auto-sync: up to date (1 docs) · daily</strong>
+and a <strong>Sync Now</strong> button. Ask @RET <em>"How many days do I have to return most products?"</em> — the answer is
+<strong>45 days</strong>.</p>
+<p>From now on the platform re-reads the file on the interval, and re-embeds it only when its content
+changed. The <strong>Re-index</strong> button in this panel now reads the document from there as well (<em>1 re-indexed ·
+0 errors</em>).</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="06:1"> <span>The <strong>Store policies</strong> card shows <strong>1 documents • 2 chunks</strong> and a green check after the embedding
+      model.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="06:2"> <span><strong>@RET</strong> is on the Focus tab, without the <strong>No Knowledge Collections</strong> badge, and activated.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="06:3"> <span>Live Status showed <strong>Stage: Retrieval - Searching Knowledge (1 collection)</strong> and no tool call.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="06:4"> <span>The three answers in step 6 match the document.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="06:5"> <span><em>What does assembly cost?</em> found nothing at 0.30 and <strong>149 dollars</strong> at 0.2.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Knowledge Repositories tab reads <em>Failed to load Knowledge repositories</em></td>
+<td>The embedding model is still loading (first start)</td>
+<td>Wait for <code>Embedding model ready</code> in the log; <code>/api/status</code> reads <code>"knowledge": {"state": "ready", …}</code> then — guide 01, step 4</td>
+</tr>
+<tr>
+<td><strong>Create Repository</strong> stays disabled</td>
+<td>No document selected</td>
+<td>Add a file under <strong>Initial Documents</strong></td>
+</tr>
+<tr>
+<td>Banner: <em>File … has invalid format. Supported: PDF, TXT, DOCX, MD</em></td>
+<td>Another file type</td>
+<td>Save the text as <code>.md</code> or <code>.txt</code></td>
+</tr>
+<tr>
+<td>The card shows <strong>0 documents</strong> after creating it</td>
+<td>The upload failed while the repository was created</td>
+<td>Press <strong>Upload</strong> on the card and add the file again; check the server log for the reason</td>
+</tr>
+<tr>
+<td><strong>New</strong> or <strong>Deploy</strong> shows <em>No Default Profile configured…</em> or <em>Default profile is not yet activated…</em></td>
+<td>The constructors need an activated default agent</td>
+<td>Guide 01, step 8; then switch on <strong>Activate for Consumption</strong> for it</td>
+</tr>
+<tr>
+<td>Yellow <strong>No Knowledge Collections</strong> badge on the card</td>
+<td>The agent has no repository with <strong>Query</strong> on</td>
+<td>Step 4.5</td>
+</tr>
+<tr>
+<td>Test: <em>None of the configured knowledge collections are accessible.</em></td>
+<td>The repository it names was deleted, or belongs to another installation</td>
+<td>Edit the agent and switch <strong>Query</strong> on for a repository you own</td>
+</tr>
+<tr>
+<td><em>No relevant knowledge found</em> for a question the document answers</td>
+<td>No chunk reached <strong>Min Relevance Score</strong></td>
+<td>Step 7: rephrase with the document's words, or lower the threshold</td>
+</tr>
+<tr>
+<td>An answer states a figure that is not in the document</td>
+<td>The model filled a gap</td>
+<td>Read the chunks in the retrieval step's details; a stricter <strong>Synthesis Prompt Override</strong> in <strong>Advanced Settings</strong>, or a stronger model (<a href="02-connect-an-llm-provider.html">guide 02</a>)</td>
+</tr>
+<tr>
+<td>@RET is not in the <code>@</code> menu</td>
+<td>Not activated</td>
+<td>Step 5</td>
+</tr>
+<tr>
+<td>No <strong>Platform Jobs</strong> tab</td>
+<td>You are not an administrator</td>
+<td>Ask an administrator, or skip step 8</td>
+</tr>
+<tr>
+<td>Sync result: an error naming the file</td>
+<td>The server cannot read that path or address</td>
+<td>Use a path on the server's machine (inside the container, for Docker); check the file permissions</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="choosing-a-vector-store">Choosing a vector store</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Store</th>
+<th>When</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Local ChromaDB</strong> <em>(default)</em></td>
+<td>One server; nothing to install</td>
+<td>Nothing — always offered</td>
+</tr>
+<tr>
+<td><strong>Teradata</strong></td>
+<td>Vectors next to your Teradata data; server-side chunking and embedding; hybrid search</td>
+<td><strong>Anatomy</strong> → <strong>Vector Stores</strong>: add and test a configuration, then choose it under <strong>Vector Store</strong>. <strong>Chunking Method</strong> then offers <strong>Server-Side - Teradata handles chunking &amp; embedding</strong></td>
+</tr>
+<tr>
+<td><strong>Qdrant</strong></td>
+<td>A managed vector database you already use; hybrid search</td>
+<td><strong>Anatomy</strong> → <strong>Vector Stores</strong>, as above</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>Search Mode</strong> section (<strong>Semantic</strong>, <strong>Hybrid</strong>, <strong>Keyword</strong>) appears only for a store that supports
+hybrid search; ChromaDB does not. Which stores each user tier may use is set by an administrator. Details:
+<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/VECTOR_STORE_ABSTRACTION_ARCHITECTURE.md" target="_blank" rel="noopener">Vector store abstraction</a>.</p>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Knowledge repository</strong> — documents cut into chunks, each stored with a vector of its meaning.</li>
+<li><strong>Chunking</strong> — how a document is cut. <em>Semantic</em> keeps paragraphs together; <em>Fixed Size</em> cuts by
+  characters with an overlap.</li>
+<li><strong>Embedding model</strong> — turns text into vectors. One per repository; <strong>Re-index</strong> confirms it and locks it.</li>
+<li><strong>Focus</strong> — the agent class that retrieves first and answers only from what it retrieved; with nothing
+  above the threshold it says so.</li>
+<li><strong>Min Relevance Score</strong> and <strong>Max Documents</strong> — the per-agent dials of retrieval; empty means the global
+  default.</li>
+<li><strong>Change-data capture</strong> — a document with a source URI is re-read on an interval and re-embedded when it
+  changed.</li>
+</ul>
+<p>The whole pipeline — ingestion, retrieval, scoring, synthesis — is described in
+<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/KNOWLEDGE_RETRIEVAL_ARCHITECTURE.md" target="_blank" rel="noopener">Knowledge retrieval architecture</a>.</p>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="07-teach-an-optimize-agent-with-planner-repositories.html">Guide 07 · Teach an Optimize agent with planner repositories</a></td>
+<td>The other kind of repository: plans an Optimize agent learns from</td>
+</tr>
+<tr>
+<td><a href="08-build-a-coordinate-agent.html">Guide 08 · Build a Coordinate agent from experts</a></td>
+<td>Put @RET and @FIT behind one coordinator, so one question can use the policy and the data</td>
+</tr>
+<tr>
+<td><a href="11-tune-the-context-window.html">Guide 11 · Tune the context window</a></td>
+<td>Give knowledge more or less of each call's budget</td>
+</tr>
+<tr>
+<td><a href="22-export-import-and-republish-an-agent-pack.html">Guide 22 · Export, import and republish an agent pack</a></td>
+<td>Ship @RET with its repository to another installation</td>
+</tr>
+<tr>
+<td><a href="31-choose-vector-and-graph-stores.html">Guide 31 · Choose vector and graph stores</a></td>
+<td>Move repositories to Teradata or Qdrant</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="34-get-help-from-uderia.html"><span>Previous</span>34 · Get help from @UDERIA, the built-in help agent</a><a class="next" href="07-teach-an-optimize-agent-with-planner-repositories.html"><span>Next</span>07 · Teach an Optimize agent with planner repositories</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/06-create-a-knowledge-repository-and-a-focus-agent.md" target="_blank" rel="noopener"><code>docs/guides/howto/06-create-a-knowledge-repository-and-a-focus-agent.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

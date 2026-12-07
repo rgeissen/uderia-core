@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Connect an LLM provider — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">02 · Connect an LLM provider</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 02 · Track 1 — Getting started · about 20 minutes</p>
+    <h1>Connect an LLM provider</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-pick-a-provider-and-gather-its-credentials" class="lvl-2">Step 1 · Pick a provider and gather its credentials</a><a href="#step-2-add-the-configuration" class="lvl-2">Step 2 · Add the configuration</a><a href="#step-3-test-it-from-the-card" class="lvl-2">Step 3 · Test it from the card</a><a href="#step-4-give-two-agents-different-llms" class="lvl-2">Step 4 · Give two agents different LLMs</a><a href="#step-5-ask-both-the-same-question" class="lvl-2">Step 5 · Ask both the same question</a><a href="#step-6-read-what-a-turn-costs" class="lvl-2">Step 6 · Read what a turn costs</a><a href="#step-7-optional-give-an-agent-a-fallback-llm" class="lvl-2">Step 7 · Optional: give an agent a fallback LLM</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>a <strong>second LLM configuration</strong>, added and tested — from another provider, or another model of the same one;</li>
+<li>read the model list: the starred <strong>Recommended</strong> models, the <strong>All Models</strong> below them, and the refresh button that loads them;</li>
+<li>two agents on <strong>different LLMs</strong> answering the <strong>same question</strong>, side by side, with what each turn cost;</li>
+<li>optionally, a <strong>fallback LLM</strong> that takes over when an agent's own LLM is unavailable.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Pick a provider] --&gt; B[2 · Add the configuration]
+    B --&gt; C[3 · Test it]
+    C --&gt; D[4 · Give two agents different LLMs]
+    D --&gt; E[5 · Ask both the same question]
+    E --&gt; F[6 · Read the cost]
+    F --&gt; G[7 · Optional: a fallback LLM]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>An <strong>LLM configuration</strong> is a named pairing of a provider, its credentials and one model —
+<em>Google - Gemini Flash Lite</em>, for example. Agents do not hold keys; each agent names the configuration it
+reasons with. So you can:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>You do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Try another model</td>
+<td>Add a configuration, then point one agent at it</td>
+</tr>
+<tr>
+<td>Rotate a key</td>
+<td>Edit the configuration once; every agent using it follows</td>
+</tr>
+<tr>
+<td>Compare two models</td>
+<td>Put the same kind of agent on two configurations and ask both the same question</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every save is followed by a real call to the provider; a new configuration whose call fails is not kept.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="01-zero-to-first-answer.html">Guide 01</a>: one LLM configuration that reads <strong>✓ Credentials valid</strong>.</li>
+<li>Credentials for a <strong>second</strong> provider — or a second model of the first one. The table in step 1 lists what
+  each provider asks for.</li>
+<li>Steps 4 and 5 use the public demo database through the starter agents. Its connection is already in
+  your configuration; <a href="03-connect-a-data-source.html">guide 03</a> tests it, but you do not need to have done so.</li>
+</ul>
+<hr>
+<h2 id="step-1-pick-a-provider-and-gather-its-credentials">Step 1 · Pick a provider and gather its credentials</h2>
+<p>The <strong>Provider</strong> list in the dialog offers eleven providers. The fields each one asks for:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Provider (as listed)</th>
+<th>Fields</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google</td>
+<td><strong>API Key</strong></td>
+<td>Shows a <strong>Thinking Budget</strong> field as well — see step 2</td>
+</tr>
+<tr>
+<td>Anthropic</td>
+<td><strong>API Key</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td><strong>API Key</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>OpenRouter</td>
+<td><strong>API Key</strong></td>
+<td>One key reaches many vendors' models</td>
+</tr>
+<tr>
+<td>xAI (Grok)</td>
+<td><strong>API Key</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Celeris</td>
+<td><strong>API Key</strong>, <strong>Base URL (Optional)</strong></td>
+<td>Leave the URL empty for the default endpoint</td>
+</tr>
+<tr>
+<td>Microsoft Azure</td>
+<td><strong>Azure API Key</strong>, <strong>Azure Endpoint</strong>, <strong>Deployment Name</strong>, <strong>API Version</strong></td>
+<td>The endpoint looks like <code>https://your-resource.openai.azure.com/</code>; the version like <code>2024-02-01</code>. The model list offers exactly one entry: your deployment name</td>
+</tr>
+<tr>
+<td>Amazon</td>
+<td><strong>AWS Access Key ID</strong>, <strong>AWS Secret Access Key</strong>, <strong>AWS Region</strong>, and <strong>Model Listing Method</strong></td>
+<td>Region like <code>us-east-1</code>. <strong>Foundation Models</strong> (default) lists model ids; <strong>Inference Profiles</strong> lists inference-profile ARNs — use it when your account reaches a model only through a profile</td>
+</tr>
+<tr>
+<td>Friendli.ai</td>
+<td><strong>Personal Access Token</strong>, <strong>Dedicated Endpoint URL (Optional)</strong></td>
+<td>Empty URL = serverless models, chosen from the list. With a dedicated URL, the model list and refresh button are replaced by a text box: enter the endpoint ID</td>
+</tr>
+<tr>
+<td>Ollama (Local)</td>
+<td><strong>Ollama Host</strong></td>
+<td>For example <code>http://localhost:11434</code>. No key</td>
+</tr>
+<tr>
+<td>MLX (Apple Silicon)</td>
+<td><strong>MLX LM Server URL</strong></td>
+<td>For example <code>http://localhost:8080</code>. No key</td>
+</tr>
+</tbody>
+</table></div>
+<p>Local hosts must be reachable <strong>from the platform's process</strong>, not just from your browser.</p>
+<blockquote>
+<p><strong>Which model?</strong> The <strong>Model Guide</strong> button beside <strong>+ Add Configuration</strong> opens
+<a href="https://llm.uderia.com">llm.uderia.com</a>, a comparison of models on this platform's tasks.</p>
+</blockquote>
+<h2 id="step-2-add-the-configuration">Step 2 · Add the configuration</h2>
+<ol>
+<li>Open <strong>Anatomy</strong> → <strong>LLMs</strong>.</li>
+<li>Press <strong>+ Add Configuration</strong>. The <strong>Add LLM Configuration</strong> dialog opens.</li>
+</ol>
+<blockquote>
+<p>Your account started with a keyless card for each of the nine cloud providers. If your second provider
+has one, you may press <strong>Edit</strong> on its card instead — the steps below are the same, except that the
+provider cannot be changed and the save button reads <strong>Update</strong>.</p>
+</blockquote>
+<ol start="3">
+<li>Fill it in:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Configuration Name</strong></td>
+<td>A name that says provider and model, e.g. <code>Anthropic - Haiku 4.5</code></td>
+</tr>
+<tr>
+<td><strong>Provider</strong></td>
+<td>Your provider. Fixed once saved: <em>Provider cannot be changed after creation</em></td>
+</tr>
+<tr>
+<td>Credential fields</td>
+<td>As in step 1. If you already have a configuration for this provider, its credentials are filled in for you</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li><strong>Load the models.</strong> Press the <strong>refresh</strong> icon to the right of <strong>Model</strong>. The platform asks the provider
+   for its current list, using the credentials you entered; a banner reports
+   <em>Found N models (M recommended)</em>. If a required field is empty, it says <em>Please enter: …</em> instead.</li>
+<li>Open <strong>Model</strong>. The list has a search box (<em>Search models…</em>) and two groups:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Recommended</strong> — each marked ★</td>
+<td>Models the platform ships as recommended for this provider. The first one is selected for you</td>
+</tr>
+<tr>
+<td><strong>All Models</strong></td>
+<td>Everything else the provider offers your account, unstarred. Any of them can be chosen</td>
+</tr>
+</tbody>
+</table></div>
+<p>Recommended is a starting point, not a limit: an unstarred model works the same way, it has just not
+   been chosen for the shipped list.</p>
+<ol start="6">
+<li><strong>Google only — Thinking Budget.</strong> Leave it empty for the model's own default. <code>0</code> asks for thinking
+   off, <code>-1</code> for dynamic. Some Gemini models refuse a disabled budget; the platform then runs them with
+   thinking on rather than failing the turn, so <code>0</code> is best-effort.</li>
+<li><strong>Judging role.</strong> The <strong>Judge</strong> switch is on by default: the model also sits on the panel that scores
+   answers and that the answer gates consult. Switch it off only for a model that often fails to respond.</li>
+<li>Press <strong>Add</strong>. The button reads <strong>Testing credentials...</strong> while the platform saves the configuration and
+   makes a test call.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The dialog closes with <em>LLM configuration added successfully with validated credentials</em>
+(<em>…updated…</em> after <strong>Update</strong>), and the card shows your <strong>Provider</strong> and <strong>Model</strong>. If the test fails, the
+dialog stays open with <em>Credential validation failed: …</em>; a new configuration is then not saved.</p>
+<blockquote>
+<p>A second banner may follow: either <em>price added from …</em>, or <em>"…" has no price — its calls would be billed
+at the fallback rate (an estimate)</em>. Step 6 explains both.</p>
+</blockquote>
+<h2 id="step-3-test-it-from-the-card">Step 3 · Test it from the card</h2>
+<ol>
+<li>On the new card, press <strong>Test</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The card reads <strong>✓ Credentials valid</strong>. Press <strong>Test</strong> whenever you rotate a key or suspect a
+provider outage; the provider tabs above the cards (<strong>All</strong>, <strong>Amazon</strong>, <strong>Anthropic</strong>, …) filter the list
+when it grows.</p>
+<h2 id="step-4-give-two-agents-different-llms">Step 4 · Give two agents different LLMs</h2>
+<p>To compare models fairly, compare the <strong>same kind of agent</strong> with the <strong>same tools</strong> on each model. Your
+starter configuration has two Ideate agents with the same wiring — the demo database's tools — on different
+LLMs:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Starter LLM configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>@IDGGT</strong> · <em>Ideate and Explore (fitness_db) - Entry Frontier</em></td>
+<td>Google - Gemini Flash Lite</td>
+</tr>
+<tr>
+<td><strong>@IDEAT</strong> · <em>Ideate and Explore (fitness_db) - Open Model</em></td>
+<td>OpenRouter - Llama 4 Scout</td>
+</tr>
+</tbody>
+</table></div>
+<p>Point one at your guide 01 configuration and the other at the new one:</p>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → the <strong>Ideate</strong> tab (green).</li>
+<li>On <strong>@IDGGT</strong>, open <strong>More options</strong> (⋯) → <strong>Edit Profile</strong>.</li>
+<li>Under <strong>Provider Configuration</strong>, set <strong>LLM Configuration</strong> to your guide 01 configuration (leave it if it
+   already is). Press <strong>Save Profile</strong>.</li>
+<li>Do the same on <strong>@IDEAT</strong> with the configuration from step 2.</li>
+<li>On each card, press <strong>Test</strong>, then switch on <strong>Activate for Consumption</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> Both toggles stay on. The test of these agents includes a line on <strong>tool calling</strong>, because
+they call tools through the LLM: <em>Tool calling: supported (model emitted a tool call).</em> On the <strong>LLMs</strong> tab,
+both configurations now carry a green <strong>Active</strong> badge.</p>
+<blockquote>
+<p><strong>The toggle flips back off?</strong> A line of the test was not a success. A model that does not call tools
+reads <em>Tool calling: the model did not use the provided tool …</em> — choose another model for this
+comparison, or compare two Optimize agents instead (<code>@OPGGT</code> and <code>@OPTIM</code> are the same pair in the
+Optimize class).</p>
+</blockquote>
+<h2 id="step-5-ask-both-the-same-question">Step 5 · Ask both the same question</h2>
+<p>Ask each agent in its <strong>own new session</strong>, so that neither sees the other's answer:</p>
+<ol>
+<li><strong>Reasoning</strong> → start a new session. Type <code>@</code>, choose <strong>@IDGGT</strong>, and ask:</li>
+</ol>
+<pre class="highlight"><code>Which five products have the lowest stock?</code></pre>
+<ol start="2">
+<li>Start another new session. Choose <strong>@IDEAT</strong> and ask the same question.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> Both answers should list the same five products:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Stock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Precor EFX 835 Elliptical</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Force USA G20 All-In-One Trainer</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Life Fitness Club Series+ Treadmill</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Life Fitness T5 Treadmill</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Assault AirRunner</td>
+<td>11</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Values as of December 2026.)</em></p>
+<p>Then compare the two sessions in <strong>Live Status</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Look at</th>
+<th>What it tells you about the model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The <strong>Executing Tool: …</strong> steps</td>
+<td>Which tools the model chose, and how many calls it needed</td>
+</tr>
+<tr>
+<td>The <code>base_readQuery</code> arguments</td>
+<td>The SQL it wrote — the same rows can come from different SQL</td>
+</tr>
+<tr>
+<td><strong>Last Turn</strong> In / Out</td>
+<td>How many tokens the model read and wrote for this answer</td>
+</tr>
+<tr>
+<td><strong>Turn Cost</strong></td>
+<td>What this answer cost at the configuration's price</td>
+</tr>
+</tbody>
+</table></div>
+<p>A model that reaches the right rows in fewer calls is both cheaper and faster on this kind of question.</p>
+<h2 id="step-6-read-what-a-turn-costs">Step 6 · Read what a turn costs</h2>
+<p><strong>In every session.</strong> The token counters at the top of the Live Status panel show <strong>Last Stmt</strong>, <strong>Last Turn</strong> and
+<strong>Session Total</strong> (each with <em>In</em> and <em>Out</em> tokens), and below them <strong>Turn Cost</strong> and <strong>Session Cost</strong> in
+dollars. They are counted from the tokens the provider reports, priced at the model that served the turn.</p>
+<p><strong>Across the deployment</strong> <em>(admin accounts)</em>. <strong>Administration</strong> → <strong>Cost</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cost Analytics</strong></td>
+<td><strong>Total Cost</strong>, <strong>Avg / Session</strong>, <strong>Avg / Turn</strong>, <strong>Sessions</strong>; <strong>Cost by Provider</strong>; <strong>Top 5 Expensive Models</strong></td>
+</tr>
+<tr>
+<td><strong>Model Cost Configuration</strong></td>
+<td>The price per model. The sync icon (<em>Sync pricing and availability</em>) checks the providers for model availability and fetches current prices; <strong>Add Manual Entry</strong> sets a price yourself — a manual price is never overwritten by a sync</td>
+</tr>
+<tr>
+<td><strong>Default Fallback Cost</strong></td>
+<td>The price, per 1M input and output tokens, <em>used for models not found in the pricing table</em></td>
+</tr>
+</tbody>
+</table></div>
+<p>This is where the banner from step 2 points (it calls the place <em>Cost Management</em>): a model without a price is
+billed at the <strong>Default Fallback Cost</strong>, so its <strong>Turn Cost</strong> is an estimate until you add its price. OpenRouter
+and Friendli publish their prices; the platform reads them directly. Other providers' prices come from
+LiteLLM's public price list.</p>
+<h2 id="step-7-optional-give-an-agent-a-fallback-llm">Step 7 · Optional: give an agent a fallback LLM</h2>
+<p>A fallback is the one configuration an agent may switch to when its own LLM is exhausted — rate-limited,
+overloaded, timed out after retries — or its provider is marked down.</p>
+<ol>
+<li><strong>Edit Profile</strong> on the agent → <strong>Provider Configuration</strong> → <strong>Fallback LLM</strong>.</li>
+<li>Choose a configuration. The list starts with <strong>None — no fallback</strong> and never offers the agent's own LLM.</li>
+<li>Press <strong>Save Profile</strong>.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What you will see when it acts</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A <strong>served by …</strong> chip on the answer</td>
+<td>The chat</td>
+</tr>
+<tr>
+<td>A <strong>Served by Fallback</strong> step</td>
+<td>Live Status</td>
+</tr>
+<tr>
+<td>The turn's cost, at the fallback's price</td>
+<td><strong>Turn Cost</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>The fallback acts only when the Resilience Envelope is on.</strong> The Docker Compose file switches it on
+(<code>TDA_RESILIENCE_ENVELOPE=1</code>); a server started with <code>python -m trusted_data_agent.main</code> has it off unless
+you add <code>TDA_RESILIENCE_ENVELOPE=1</code> to <code>.env</code> and restart. With it off, an exhausted LLM is reported as an
+error and the fallback is not used.</p>
+</blockquote>
+<p>The fallback is part of the agent's deployment record: changing it later shows up as a change to that
+agent's deployment (<a href="index.html#track-4--trust-and-governance">guide 18</a> covers signing).</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="02:1"> <span>Two LLM cards read <strong>✓ Credentials valid</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="02:2"> <span>You loaded a model list with the refresh icon and saw the <strong>Recommended</strong> and <strong>All Models</strong> groups.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="02:3"> <span>@IDGGT and @IDEAT are activated, on different configurations.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="02:4"> <span>Both returned the five products in step 5.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="02:5"> <span>You read a <strong>Turn Cost</strong> for each of them.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Please enter: …</em> when you press refresh</td>
+<td>A required credential field is empty</td>
+<td>Fill the fields named in the message</td>
+</tr>
+<tr>
+<td><em>Failed to fetch models: …</em></td>
+<td>Wrong key, wrong region or endpoint, or no network route to the provider</td>
+<td>Correct the credential; for a local host, check it answers from the machine the platform runs on</td>
+</tr>
+<tr>
+<td><em>No models found</em></td>
+<td>The account sees no models through this listing</td>
+<td>Amazon: try <strong>Inference Profiles</strong>. Azure: check <strong>Deployment Name</strong></td>
+</tr>
+<tr>
+<td><em>Please select a model</em></td>
+<td>No model chosen</td>
+<td>Refresh, then pick one</td>
+</tr>
+<tr>
+<td><em>Credential validation failed: …</em></td>
+<td>The test call failed; a new configuration was not kept</td>
+<td>Read the provider's message: key, model access, or quota</td>
+</tr>
+<tr>
+<td>Friendli: no model list, only a text box</td>
+<td>A <strong>Dedicated Endpoint URL</strong> is set</td>
+<td>Enter the endpoint ID, or clear the URL for serverless models</td>
+</tr>
+<tr>
+<td>A Gemini model ignores a Thinking Budget of <code>0</code></td>
+<td>The model refuses disabled thinking</td>
+<td>Expected; the platform runs it with thinking on</td>
+</tr>
+<tr>
+<td>An agent's activation toggle flips back off</td>
+<td>One line of its test failed</td>
+<td>Press <strong>Test</strong> and read the failing line</td>
+</tr>
+<tr>
+<td><strong>Turn Cost</strong> looks too low or too high</td>
+<td>The model has no price and the <strong>Default Fallback Cost</strong> applies</td>
+<td><strong>Administration</strong> → <strong>Cost</strong>: sync, or <strong>Add Manual Entry</strong></td>
+</tr>
+<tr>
+<td>The fallback never acts</td>
+<td>The Resilience Envelope is off</td>
+<td>Step 7</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>LLM configuration</strong> — provider + credentials + one model, named, tested on save, encrypted at rest.</li>
+<li><strong>Recommended models</strong> — a shipped, per-provider starting list, starred in the model picker; <strong>All
+  Models</strong> lists the rest of what your account can reach.</li>
+<li><strong>Thinking Budget</strong> — Gemini's reasoning-token setting; best-effort when set to <code>0</code>.</li>
+<li><strong>Judge</strong> — whether a configuration also scores answers and serves the answer gates.</li>
+<li><strong>Fallback LLM</strong> — the one alternative an agent may use when its LLM is unavailable; always disclosed on the
+  answer.</li>
+<li><strong>Turn Cost</strong> — tokens reported by the provider, priced at the model that served the turn.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="03-connect-a-data-source.html">Guide 03 · Connect a data source</a></td>
+<td>Test the demo database the starter agents just used</td>
+</tr>
+<tr>
+<td><a href="04-build-your-first-data-agent.html">Guide 04 · Build your first data agent</a></td>
+<td>Build an Optimize agent of your own on the LLM you prefer</td>
+</tr>
+<tr>
+<td><a href="05-choose-a-profile-class.html">Guide 05 · Choose a profile class</a></td>
+<td>See how the same question behaves in Ideate, Focus, Optimize and Coordinate</td>
+</tr>
+<tr>
+<td><a href="30-quotas-rate-limits-and-cost-tracking.html">Guide 30 · Quotas, rate limits and cost tracking</a></td>
+<td>Budgets and cost governance for a whole deployment</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/LLM_PROVIDER_ARCHITECTURE.md" target="_blank" rel="noopener">LLM provider architecture</a></td>
+<td>How providers, retries and fallbacks work underneath</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="01-zero-to-first-answer.html"><span>Previous</span>01 · From zero to a first answer</a><a class="next" href="03-connect-a-data-source.html"><span>Next</span>03 · Connect a data source</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/02-connect-an-llm-provider.md" target="_blank" rel="noopener"><code>docs/guides/howto/02-connect-an-llm-provider.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

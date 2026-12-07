@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · Ground an agent with a knowledge graph — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">09 · Ground an agent with a knowledge graph</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 09 · Track 2 — Building agents · about 20 minutes</p>
+    <h1>Ground an agent with a knowledge graph</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-ask-once-without-a-graph" class="lvl-2">Step 1 · Ask once without a graph</a><a href="#step-2-build-the-graph" class="lvl-2">Step 2 · Build the graph</a><a href="#step-3-read-the-graph-card" class="lvl-2">Step 3 · Read the graph card</a><a href="#step-4-switch-the-knowledge-graph-component-on-for-fit" class="lvl-2">Step 4 · Switch the Knowledge Graph component on for @FIT</a><a href="#step-5-ask-again-and-read-the-trace" class="lvl-2">Step 5 · Ask again and read the trace</a><a href="#step-6-verify-the-answer" class="lvl-2">Step 6 · Verify the answer</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#choosing-a-graph-store" class="lvl-2">Choosing a graph store</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>a <strong>knowledge graph</strong> of the <code>fitness_db</code> demo database — its tables, columns and join keys, plus the
+  business concepts an LLM read from them;</li>
+<li>that graph <strong>bound to @FIT</strong> as its active graph, with the <strong>Knowledge Graph</strong> component switched on;</li>
+<li>watched @FIT use it: a <strong>Knowledge Graph Enrichment</strong> step in Live Status and a <strong>Knowledge Graph</strong> row
+  in the context window;</li>
+<li>asked a question that crosses three tables — <code>SaleDetails</code>, <code>Products</code>, <code>ServiceTickets</code> — and checked
+  the answer against the database.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Ask without a graph] --&gt; B[2 · Build the graph]
+    B --&gt; C[3 · Read the card]
+    C --&gt; D[4 · Switch the component on]
+    D --&gt; E[5 · Ask again]
+    E --&gt; F[6 · Verify]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>An Optimize agent writes SQL against tables it has to discover: it lists tables, describes columns, and
+guesses how they join. A <strong>knowledge graph</strong> gives it that map before it plans. On every turn the
+platform takes the part of the graph that the question touches — the tables, their columns, the keys that
+join them, the business terms that name them — and puts it into the agent's context.</p>
+<pre class="mermaid">flowchart LR
+    Q[Question] --&gt; S[Subgraph the question touches]
+    G[(Knowledge graph&lt;br/&gt;bound to @FIT)] --&gt; S
+    S --&gt; P[Plan and SQL]
+    P --&gt; M[MCP server · fitness_db]</pre>
+<p>The graph has two layers, joined by <code>implements</code> links:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Node types</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logical — what the data <em>means</em></td>
+<td><code>database</code>, <code>entity</code>, <code>attribute</code></td>
+<td>Business view of each table and column</td>
+</tr>
+<tr>
+<td>Physical — what SQL <em>addresses</em></td>
+<td><code>schema</code>, <code>table</code>, <code>column</code></td>
+<td>Real names and types</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three things must line up for an agent to use a graph:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Where it is set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A graph exists</td>
+<td><strong>Intelligence</strong> → <strong>Knowledge Graphs</strong> — built by a constructor</td>
+</tr>
+<tr>
+<td>It is the agent's <strong>active</strong> graph</td>
+<td>The graph card — an agent can hold several graphs, only one is active</td>
+</tr>
+<tr>
+<td>The <strong>Knowledge Graph</strong> component is on for the agent</td>
+<td><strong>Edit Profile</strong> → <strong>Capabilities</strong> → <strong>Component Configuration</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong> exists, is activated and answers questions on
+  <code>fitness_db</code>.</li>
+<li>Everything in this guide is in the public core; no licence is needed.</li>
+<li>The constructor only <em>reads</em>: it lists tables and columns and, if you ask it to, runs <code>SELECT</code> statements.
+  It works against the read-only demo account.</li>
+</ul>
+<blockquote>
+<p><strong>Why the component is off.</strong> New agents made in the editor start with only a few components on. The
+Knowledge Graph component is not one of them, so the editor stored it <em>off</em> for @FIT. Step 4 switches it
+on.</p>
+</blockquote>
+<hr>
+<h2 id="step-1-ask-once-without-a-graph">Step 1 · Ask once without a graph</h2>
+<p>This is your baseline. Open <strong>Reasoning</strong>, start a new session, choose <strong>@FIT</strong> with <code>@</code>, and ask:</p>
+<pre class="highlight"><code>For the four product types with the most open service tickets, how many units were sold and what revenue did those sales bring in?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> You get an answer, and Live Status has <strong>no</strong> step named <strong>Knowledge Graph Enrichment</strong>.
+The agent found its way through the tables on its own — look at how many tool calls that took.</p>
+<h2 id="step-2-build-the-graph">Step 2 · Build the graph</h2>
+<ol>
+<li>Open <strong>Intelligence</strong> → the <strong>Knowledge Graphs</strong> tab.</li>
+<li>Press <strong>New</strong> and choose <strong>Knowledge Graph Constructor - Database Context</strong>. (The same constructor has a
+   card under <strong>Knowledge Graph Constructors</strong> further down; its <strong>Deploy</strong> button opens the same dialog.)</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Constructor</th>
+<th>Reads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Database Context</strong></td>
+<td>A database, through the MCP tools of an agent — the one for this guide</td>
+</tr>
+<tr>
+<td>AI-Native Data Product</td>
+<td>A deployed data product's own semantic catalog, over a database connection</td>
+</tr>
+<tr>
+<td>Declared Model (ISO/IEC 11179)</td>
+<td>A metadata registry stored with a model on Teradata</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li>Fill in the <strong>Knowledge Graph Constructor</strong> dialog:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target Profile</td>
+<td><strong>@FIT (Optimize)</strong></td>
+<td>The agent whose MCP tools read the schema. It becomes the graph's owner, and the graph becomes its active graph</td>
+</tr>
+<tr>
+<td>Graph Store Backend</td>
+<td>leave <strong>Use profile / system default</strong></td>
+<td>SQLite, built in. See <em>Choosing a graph store</em> below</td>
+</tr>
+<tr>
+<td>Knowledge Graph Name</td>
+<td><code>Fitness DB</code></td>
+<td>Left empty, the name is the database name</td>
+</tr>
+<tr>
+<td>Database Name</td>
+<td><code>fitness_db</code></td>
+<td>Required</td>
+</tr>
+<tr>
+<td>Description</td>
+<td><code>Sales, stock and service of the fitness store.</code></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>Include business analysis</td>
+<td>leave <strong>on</strong></td>
+<td>A second LLM pass adds business concepts, metrics and taxonomies</td>
+</tr>
+<tr>
+<td>Validate against the source data</td>
+<td>switch <strong>on</strong></td>
+<td>Reads the data once per table — date shapes, key uniqueness, row counts — with <code>SELECT</code> only</td>
+</tr>
+</tbody>
+</table></div>
+<p>Leave <strong>Schema discovery tools (advanced — defaults to auto)</strong> closed: the LLM picks which MCP tool lists
+   tables and which describes columns.</p>
+<ol start="4">
+<li>Press <strong>Generate Knowledge Graph</strong>. The status line moves through <em>Creating system session...</em>,
+   <em>Discovering database structure via MCP tools...</em> and, with business analysis on,
+   <em>Running business analysis (Turn 2)...</em>. Expect a minute or two.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The dialog shows <strong>Knowledge Graph Generated</strong> with three lines — <strong>Structural (tables,
+columns)</strong>, <strong>Semantic (business concepts)</strong> and <strong>Total</strong> — each as <em>N nodes, M relationships</em>. A banner
+reads <em>Knowledge Graph completed: … nodes and … relationships imported.</em> Press <strong>Done</strong>.</p>
+<blockquote>
+<p>The constructor worked in a <strong>system session</strong> — its short id is the last line of the result. Open it to
+see every tool call the discovery made.</p>
+</blockquote>
+<h2 id="step-3-read-the-graph-card">Step 3 · Read the graph card</h2>
+<p>A <strong>Fitness DB</strong> card is now in the Knowledge Graphs tab.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>On the card</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Optimize</strong> pill</td>
+<td>The class of the owning agent</td>
+</tr>
+<tr>
+<td><strong>SQLite</strong> badge</td>
+<td>The graph store it lives in</td>
+</tr>
+<tr>
+<td><strong>@FIT (owner)</strong> with a green dot</td>
+<td>This is @FIT's <strong>active</strong> graph. Click it to switch activation off and on</td>
+</tr>
+<tr>
+<td>Amber warning triangle next to it</td>
+<td>The Knowledge Graph component is off for @FIT, so the graph is not used yet. Step 4 removes it</td>
+</tr>
+<tr>
+<td>Pills such as <code>entity (…)</code>, <code>table (…)</code>, <code>attribute (…)</code>, <code>column (…)</code></td>
+<td>Nodes by type — one <code>entity</code> and one <code>table</code> per table, one <code>attribute</code> and one <code>column</code> per column</td>
+</tr>
+<tr>
+<td>Relationship pills such as <code>contains</code>, <code>implements</code>, <code>foreign_key</code></td>
+<td>How the nodes connect. <code>foreign_key</code> edges are the join keys</td>
+</tr>
+<tr>
+<td><strong>Assigned to profiles</strong> → <strong>Manage</strong></td>
+<td>Lets other agents use the same graph (<strong>Assign Profiles</strong> → <strong>Save Assignments</strong>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Press <strong>Inspect</strong>. A full-page view opens, titled <strong>Inspect:</strong> and the agent's name, and draws the graph.
+Find <code>ServiceTickets</code>: it links to both <code>Customers</code> and <code>Products</code>, and <code>SaleDetails</code> links to <code>Sales</code> and
+<code>Products</code>. Those links are what @FIT will be shown.</p>
+<blockquote>
+<p>The database holds two working tables next to the five business tables, <code>UDERIA_ACT_Customers</code> and
+<code>campaign_scratch</code> (as of December 2026). The constructor maps every table it finds, so they appear too.</p>
+</blockquote>
+<p><strong class="checkpoint">Checkpoint</strong> The card shows <strong>@FIT (owner)</strong> with a green dot, and <strong>Inspect</strong> draws a graph that
+contains <code>SaleDetails</code>, <code>Products</code> and <code>ServiceTickets</code>.</p>
+<h2 id="step-4-switch-the-knowledge-graph-component-on-for-fit">Step 4 · Switch the Knowledge Graph component on for @FIT</h2>
+<ol>
+<li>Open <strong>Anatomy</strong> → <strong>Agent Profiles</strong> → the <strong>Optimize</strong> tab.</li>
+<li>On the <strong>Fitness Analyst</strong> card, open <strong>More options</strong> ⋯ → <strong>Edit Profile</strong>.</li>
+<li>Choose <strong>Capabilities</strong> in the dialog's side bar. Under <strong>Component Configuration</strong>, find the
+   <strong>Knowledge Graph</strong> row and switch it on.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Control on the row</th>
+<th>Leave at</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intensity</td>
+<td><strong>Medium</strong></td>
+<td>How many columns per table the graph contributes to each turn: Low 6 · Medium 12 · High 24. A higher level costs more tokens per turn</td>
+</tr>
+<tr>
+<td>Ground on</td>
+<td><strong>Ground on: live draft</strong></td>
+<td>Every edit to the graph applies at once. <em>released version only</em> waits for a released ontology version</td>
+</tr>
+</tbody>
+</table></div>
+<p>The row carries <strong>Reset to default</strong> and no <strong>Auto</strong> mark: when @FIT was created, the editor stored
+   <em>off</em> for this component, so the switch is already yours. Switching it on keeps it yours. (<strong>Reset to
+   default</strong> would hand the switch back to the platform, which turns the component on for Optimize agents —
+   the toggle is the clearer way.)</p>
+<ol start="4">
+<li>Press <strong>Save Profile</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> Back in <strong>Intelligence</strong> → <strong>Knowledge Graphs</strong>, the amber triangle next to <strong>@FIT (owner)</strong>
+is gone.</p>
+<blockquote>
+<p>The graph store for an agent is chosen in the same dialog: <strong>AI Stack</strong> → <strong>KG Backend</strong>
+(<strong>Default (automatic)</strong>). It decides where <em>new</em> graphs for the agent are stored. A graph built with a
+store chosen in <strong>Graph Store Backend</strong> stays on that store; one built with <em>Use profile / system
+default</em> records no store and is read from wherever the agent's <strong>KG Backend</strong> points.</p>
+</blockquote>
+<h2 id="step-5-ask-again-and-read-the-trace">Step 5 · Ask again and read the trace</h2>
+<p>Start a new session, choose <strong>@FIT</strong>, and ask the question from step 1 again:</p>
+<pre class="highlight"><code>For the four product types with the most open service tickets, how many units were sold and what revenue did those sales bring in?</code></pre>
+<p>Read Live Status from the top:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Context Window Assembly</strong> with a <strong>Knowledge Graph</strong> row</td>
+<td>The context-window module that holds the graph's share of the budget, and how much of it was used</td>
+</tr>
+<tr>
+<td><strong>Knowledge Graph Enrichment (N nodes, M relationships)</strong></td>
+<td>The subgraph the question touched was put into the plan's context</td>
+</tr>
+<tr>
+<td>Its details: <strong>Graph</strong> · <strong>Grounded on</strong> · <strong>Seeded by</strong></td>
+<td>Which graph (<code>Fitness DB</code>), that it grounded on the live draft, and whether nodes were matched by words only or also by meaning</td>
+</tr>
+<tr>
+<td><strong>Calling LLM for Planning</strong> → the tool calls</td>
+<td>The plan, now written with the table schemas and join keys in view</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> The step <strong>Knowledge Graph Enrichment</strong> is in the trace, and the answer reads:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Product type</th>
+<th>Open tickets</th>
+<th>Units sold</th>
+<th>Revenue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stationary Bike</td>
+<td>7</td>
+<td>12</td>
+<td>11,583.96</td>
+</tr>
+<tr>
+<td>Treadmill</td>
+<td>5</td>
+<td>12</td>
+<td>28,236.97</td>
+</tr>
+<tr>
+<td>Elliptical</td>
+<td>4</td>
+<td>7</td>
+<td>10,919.00</td>
+</tr>
+<tr>
+<td>Home Gym</td>
+<td>4</td>
+<td>4</td>
+<td>2,796.99</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Values as of December 2026. The next type, with 3 open tickets, is a tie between Rower and Weights —
+that is why the question asks for four.)</em></p>
+<p>Compare with step 1: the number of tool calls, the tokens in the header, and whether the SQL needed a
+correction. The graph saves the discovery calls and names the joins up front; the larger the database, the
+larger that saving.</p>
+<h2 id="step-6-verify-the-answer">Step 6 · Verify the answer</h2>
+<p>Open the <code>base_readQuery</code> call and read the SQL. A correct query:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part of the answer</th>
+<th>Comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Product type</td>
+<td><code>Products.ProductType</code></td>
+</tr>
+<tr>
+<td>Open tickets</td>
+<td><code>ServiceTickets</code> rows with <code>Status = 'Open'</code>, joined to <code>Products</code> on <code>ProductID</code></td>
+</tr>
+<tr>
+<td>Units sold and revenue</td>
+<td><code>SaleDetails.Quantity</code> and <code>Quantity × UnitPrice</code>, joined to <code>Products</code> on <code>ProductID</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>SaleDetails</code> and <code>ServiceTickets</code> both point at <code>Products</code> through <code>ProductID</code>. Count tickets and sum sales
+<strong>each on its own</strong>, per product type, then put the two results side by side. Joining <code>SaleDetails</code>
+directly to <code>ServiceTickets</code> pairs every sale of a product with every ticket on it — on a larger database
+that multiplies the totals. The graph's join keys are what tell the agent to go through <code>Products</code>.</p>
+<p>If the agent's SQL is shaped differently but returns the same figures, that is fine.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="09:1"> <span>The <strong>Fitness DB</strong> card exists, with <strong>@FIT (owner)</strong> and a green dot.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="09:2"> <span>No amber triangle next to <strong>@FIT (owner)</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="09:3"> <span>The <strong>Knowledge Graph</strong> row is on in @FIT's <strong>Component Configuration</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="09:4"> <span>Live Status shows <strong>Knowledge Graph Enrichment</strong> for the question in step 5.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="09:5"> <span>The <strong>Context Window Assembly</strong> step lists a <strong>Knowledge Graph</strong> row.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="09:6"> <span>The answer matches the table in step 5.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Target Profile</strong> does not list @FIT</td>
+<td>The list holds only Optimize agents (and Ideate agents with MCP tools) that have an MCP server</td>
+<td>Guide 04, step 1 — check <strong>MCP server</strong></td>
+</tr>
+<tr>
+<td>Banner: <em>Please enter a database name.</em></td>
+<td><strong>Database Name</strong> is empty</td>
+<td>Enter <code>fitness_db</code></td>
+</tr>
+<tr>
+<td>Banner: <em>Knowledge graph feature is not enabled for your account tier.</em></td>
+<td>An administrator switched graphs off for your tier</td>
+<td>Ask an administrator; graphs are on for every tier by default</td>
+</tr>
+<tr>
+<td>Generation fails or reports <em>partially completed</em></td>
+<td>The LLM or the MCP server did not answer in time</td>
+<td>Open the system session to see which call failed; run the constructor again</td>
+</tr>
+<tr>
+<td>Pressing <strong>New</strong> or <strong>Deploy</strong> shows <em>No Default Profile configured…</em> or <em>Default profile is not yet activated…</em></td>
+<td>The constructor needs a working default agent</td>
+<td>Guide 01 — set and activate a default</td>
+</tr>
+<tr>
+<td>Amber triangle stays on the card</td>
+<td>The component is still off for @FIT, or the profile was not saved</td>
+<td>Step 4; press <strong>Save Profile</strong></td>
+</tr>
+<tr>
+<td>The <strong>Knowledge Graph</strong> row is greyed out with <em>Disabled globally</em></td>
+<td>An administrator switched the component off for the deployment</td>
+<td>Ask an administrator — <strong>Administration</strong> → <strong>Config</strong> → <strong>Features</strong> → <strong>Component Management</strong></td>
+</tr>
+<tr>
+<td>No <strong>Knowledge Graph Enrichment</strong> step</td>
+<td>The graph is not @FIT's active graph, or nothing in the question matched the graph</td>
+<td>Click <strong>@FIT (owner)</strong> on the card until the green dot shows; name a table or column in the question</td>
+</tr>
+<tr>
+<td>The activation toggle on @FIT is off after saving</td>
+<td>A test is needed again</td>
+<td>Press <strong>Test</strong>, then switch <strong>Activate for Consumption</strong> on (guide 04, step 2)</td>
+</tr>
+<tr>
+<td>Figures differ from step 5</td>
+<td>The SQL joined <code>SaleDetails</code> to <code>ServiceTickets</code> directly, or counted all tickets, not only open ones</td>
+<td>Read the SQL (step 6); ask again, saying <em>"count open tickets and sales separately per product type"</em></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="choosing-a-graph-store">Choosing a graph store</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Store</th>
+<th>When</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SQLite</strong> <em>(default)</em></td>
+<td>One server, any size you are likely to start with. Nothing to install</td>
+<td>Nothing — used when no other store is chosen</td>
+</tr>
+<tr>
+<td><strong>Neo4j</strong></td>
+<td>A graph database you already run, or graphs shared with other tools</td>
+<td><strong>Anatomy</strong> → <strong>Graph Stores</strong>: add and test a configuration; then pick it in the constructor's <strong>Graph Store Backend</strong>, or as the agent's <strong>KG Backend</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>By default the <code>user</code> tier may use SQLite only; <code>developer</code> may use SQLite and Neo4j; administrators may
+use both. Details: <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/KG_STORE_ABSTRACTION_ARCHITECTURE.md" target="_blank" rel="noopener">KG store abstraction</a>.</p>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Knowledge graph</strong> — a typed map of a data source: tables, columns, join keys and business concepts.</li>
+<li><strong>Constructor</strong> — a builder that fills a graph from a source. <em>Database Context</em> reads it through an
+  agent's MCP tools; with business analysis on, an LLM adds concepts, metrics and taxonomies.</li>
+<li><strong>Two layers</strong> — the logical layer (what the data means) and the physical layer (what SQL addresses),
+  linked by <code>implements</code>. The canonical form is described in
+  <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/ONTOLOGY_ARCHITECTURE.md" target="_blank" rel="noopener">Ontology architecture</a>.</li>
+<li><strong>Owner, assigned, active</strong> — a graph belongs to one agent, can be assigned to others, and each agent has
+  at most one <strong>active</strong> graph: the one used on its turns.</li>
+<li><strong>Knowledge Graph component</strong> — the switch that lets an agent use its graph. Off for new agents.</li>
+<li><strong>Knowledge Graph Enrichment</strong> — the per-turn step that puts the question's subgraph into the context;
+  the <strong>Knowledge Graph</strong> row of the context window is its budget. See
+  <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/KNOWLEDGE_GRAPH_ARCHITECTURE.md" target="_blank" rel="noopener">Knowledge graph architecture</a> and
+  <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/CONTEXT_WINDOW_ARCHITECTURE.md" target="_blank" rel="noopener">Context window architecture</a>.</li>
+<li><strong>Inspect</strong> — the full-page graph view; <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/KG_INSPECTOR_ARCHITECTURE.md" target="_blank" rel="noopener">KG inspector architecture</a>
+  explains how large graphs are drawn.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="10-control-what-the-agent-sees.html">Guide 10 · Control what the agent sees: tool surface, components, skills</a></td>
+<td>What each component costs per turn, and when to switch one off</td>
+</tr>
+<tr>
+<td><a href="11-tune-the-context-window.html">Guide 11 · Tune the context window</a></td>
+<td>Give the <strong>Knowledge Graph</strong> module more or less of the budget</td>
+</tr>
+<tr>
+<td><a href="31-choose-vector-and-graph-stores.html">Guide 31 · Choose vector and graph stores</a></td>
+<td>Move graphs to Neo4j for a shared or larger deployment</td>
+</tr>
+<tr>
+<td><a href="33-troubleshoot-a-bad-answer.html">Guide 33 · Troubleshoot a bad answer</a></td>
+<td>Use the enrichment step and the SQL to find where an answer went wrong</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="08-build-a-coordinate-agent.html"><span>Previous</span>08 · Build a Coordinate agent from experts</a><a class="next" href="10-control-what-the-agent-sees.html"><span>Next</span>10 · Control what the agent sees: tool surface, components, skills</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/09-ground-an-agent-with-a-knowledge-graph.md" target="_blank" rel="noopener"><code>docs/guides/howto/09-ground-an-agent-with-a-knowledge-graph.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

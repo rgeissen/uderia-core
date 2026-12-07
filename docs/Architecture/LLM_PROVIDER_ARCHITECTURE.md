@@ -262,7 +262,7 @@ wrapper). Calls without a marker are untouched, so agents still pass their activ
 
 - `handler.list_models(provider, credentials)` (behind `POST /models`) returns
   `[{name, recommended}]`. "Recommended" matches the `recommended_models` table patterns (wildcards
-  allowed); the UI's Recommended/All toggle filters on it. Friendli serverless falls back to
+  allowed); the UI's model list groups on it (★ Recommended first, then All Models; every model selectable). Friendli serverless falls back to
   `provider_available_models` when its live `/serverless/v1/models` call fails or no token is given.
 - `_PROVIDER_PRICING_SPECS` (OpenRouter, Friendli) maps a public, credential-free model-list URL to
   an extractor. `fetch_live_pricing_sync` serves the cost sync (no event loop);

@@ -50,7 +50,7 @@ This directory contains everything needed to integrate Uderia Platform with n8n 
 
 ```bash
 # Login to Uderia
-curl -X POST 'http://uderia.com/auth/login' \
+curl -X POST 'http://uderia.com/api/v1/auth/login' \
   -H 'Content-Type: application/json' \
   -d '{"username":"admin","password":"YOUR_PASSWORD"}' \
   | jq -r '.token'
@@ -267,7 +267,7 @@ Every Uderia query follows this pattern:
 ### Token Management
 
 **Check Token Status:**
-- Uderia UI → Administration → Access Tokens
+- Uderia UI → Anatomy → Advanced → Access Token Management
 - View expiry date and usage count
 
 **Regenerate Token:**
@@ -335,7 +335,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 #### 4. Connection Refused
 **Cause:** Uderia not running or wrong URL
 **Solution:**
-- Verify Uderia is running: `curl http://uderia.com/health`
+- Verify Uderia is running: `curl http://uderia.com/api/status` (answers `{"isConfigured": false, "authenticationRequired": true}` without a token)
 - Update base URLs in workflow nodes
 
 ### Debug Mode

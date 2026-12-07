@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>31 · Choose vector and graph stores — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">31 · Choose vector and graph stores</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 31 · Track 7 — Operating a deployment · about 30 minutes</p>
+    <h1>Choose vector and graph stores</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#which-vector-store" class="lvl-3">Which vector store</a><a href="#which-graph-store" class="lvl-3">Which graph store</a><a href="#which-session-store" class="lvl-3">Which session store</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-check-what-each-tier-may-use-administrator" class="lvl-2">Step 1 · Check what each tier may use (administrator)</a><a href="#step-2-read-the-vector-stores-tab" class="lvl-2">Step 2 · Read the Vector Stores tab</a><a href="#step-3-add-a-qdrant-store-and-test-it" class="lvl-2">Step 3 · Add a Qdrant store and test it</a><a href="#step-4-create-a-repository-on-qdrant-with-hybrid-search" class="lvl-2">Step 4 · Create a repository on Qdrant, with hybrid search</a><a href="#step-5-on-teradata-what-changes" class="lvl-2">Step 5 · On Teradata: what changes</a><a href="#step-6-add-a-neo4j-graph-store-and-test-it" class="lvl-2">Step 6 · Add a Neo4j graph store and test it</a><a href="#step-7-build-a-graph-on-neo4j" class="lvl-2">Step 7 · Build a graph on Neo4j</a><a href="#step-8-know-what-is-fixed-at-creation" class="lvl-2">Step 8 · Know what is fixed at creation</a><a href="#step-9-move-data-to-another-store" class="lvl-2">Step 9 · Move data to another store</a><a href="#step-10-choose-where-sessions-are-stored-operator" class="lvl-2">Step 10 · Choose where sessions are stored (operator)</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li><strong>decided</strong> where your knowledge repositories, knowledge graphs and conversations are stored — and why;</li>
+<li><em>as an administrator:</em> checked which stores each user tier may use;</li>
+<li>added a <strong>Qdrant</strong> vector store, tested it, and created a repository on it with <strong>hybrid search</strong>;</li>
+<li>read what changes on <strong>Teradata</strong>: server-side chunking and embedding, native BM25, and the one rule you
+  must never break there;</li>
+<li>added a <strong>Neo4j</strong> graph store, tested it, and built a graph on it;</li>
+<li>learned what is <strong>fixed when a repository or graph is created</strong>, and the paths that exist to move one;</li>
+<li><em>as an operator:</em> chosen the file or the Postgres store for sessions.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Governance] --&gt; B[2 · Read Vector Stores]
+    B --&gt; C[3 · Add Qdrant]
+    C --&gt; D[4 · Repository on Qdrant]
+    D -.-&gt; E[5 · Teradata]
+    D --&gt; F[6 · Add Neo4j]
+    F --&gt; G[7 · Graph on Neo4j]
+    G --&gt; H[8 · What is fixed]
+    H --&gt; I[9 · Move data]
+    I -.-&gt; J[10 · Sessions]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>The Uderia platform keeps three kinds of state in stores you can choose:</p>
+<pre class="mermaid">flowchart TB
+    KR[Knowledge repository] --&gt;|chosen per repository| VS[(Vector store&lt;br/&gt;ChromaDB · Teradata · Qdrant)]
+    KG[Knowledge graph] --&gt;|chosen per graph or per agent| GS[(Graph store&lt;br/&gt;SQLite · Neo4j)]
+    S[Conversations] --&gt;|chosen per deployment| SS[(Session store&lt;br/&gt;files · Postgres)]</pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Store</th>
+<th>Holds</th>
+<th>Where you choose it</th>
+<th>Built in, nothing to set up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Vector store</strong></td>
+<td>The chunks and vectors of <strong>knowledge repositories</strong></td>
+<td><strong>Vector Store</strong> in the repository dialog</td>
+<td><strong>Local ChromaDB</strong></td>
+</tr>
+<tr>
+<td><strong>Graph store</strong></td>
+<td><strong>Knowledge graphs</strong></td>
+<td><strong>Graph Store Backend</strong> in the constructor; <strong>KG Backend</strong> on the agent</td>
+<td><strong>Local SQLite (Default)</strong></td>
+</tr>
+<tr>
+<td><strong>Session store</strong></td>
+<td>Every conversation and its three histories</td>
+<td>An environment variable at start</td>
+<td>Files in <code>tda_sessions/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Planner repositories (<a href="07-teach-an-optimize-agent-with-planner-repositories.html">guide 07</a>) always live in the
+local ChromaDB; the vector store choice applies to knowledge repositories only.</p>
+<h3 id="which-vector-store">Which vector store</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>ChromaDB</strong> <em>(default)</em></th>
+<th><strong>Teradata</strong></th>
+<th><strong>Qdrant Cloud</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs</td>
+<td>Inside the server, on its disk (<code>.chromadb_rag_cache/</code>)</td>
+<td>In your Teradata system (Enterprise Vector Store)</td>
+<td>In your Qdrant Cloud cluster</td>
+</tr>
+<tr>
+<td>Who embeds</td>
+<td>The platform, with the repository's model (all-MiniLM-L6-v2 by default)</td>
+<td><strong>The Teradata server</strong> (Amazon Bedrock or Azure OpenAI models)</td>
+<td>The platform, as for ChromaDB</td>
+</tr>
+<tr>
+<td>Who chunks</td>
+<td>The platform</td>
+<td>The platform, <strong>or the Teradata server</strong> (<em>Server-Side</em> chunking)</td>
+<td>The platform</td>
+</tr>
+<tr>
+<td>Hybrid search (semantic + keyword)</td>
+<td>No — <strong>Search Mode</strong> is not offered</td>
+<td>Yes; <strong>native BM25 only on a server-side chunked repository</strong></td>
+<td>Yes — every collection is created ready for it</td>
+</tr>
+<tr>
+<td>Needs</td>
+<td>Nothing</td>
+<td>Host, REST API base URL, credentials</td>
+<td>Cluster URL and API key</td>
+</tr>
+<tr>
+<td>Choose it when</td>
+<td>One server; most deployments start here</td>
+<td>The documents belong next to your Teradata data, or the server should do the embedding</td>
+<td>You already run Qdrant, or several servers share one vector store</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="which-graph-store">Which graph store</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>SQLite + NetworkX</strong> <em>(default)</em></th>
+<th><strong>Neo4j</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs</td>
+<td>Inside the server, in <code>tda_auth.db</code></td>
+<td>Your Neo4j server, over Bolt</td>
+</tr>
+<tr>
+<td>Needs</td>
+<td>Nothing</td>
+<td>Bolt URI, user, password, database; the <code>neo4j</code> Python package (in <code>requirements.txt</code>)</td>
+</tr>
+<tr>
+<td>Choose it when</td>
+<td>One server, any graph size you are likely to start with</td>
+<td>You already run Neo4j, or other tools should read the same graphs</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="which-session-store">Which session store</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Files</strong> <em>(default)</em></th>
+<th><strong>Postgres</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Holds</td>
+<td>One JSON file per session under <code>tda_sessions/&lt;user&gt;/</code></td>
+<td>One row per session in the table <code>uderia_sessions</code></td>
+</tr>
+<tr>
+<td>Choose it when</td>
+<td>One server</td>
+<td>Several servers behind one address must see the same sessions</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="06-create-a-knowledge-repository-and-a-focus-agent.html">Guide 06</a>: you created a knowledge repository and
+  have <code>returns-policy.md</code> at hand. <a href="09-ground-an-agent-with-a-knowledge-graph.html">Guide 09</a>: you built a graph
+  with the constructor for @FIT.</li>
+<li>For steps 3–4: a <strong>Qdrant Cloud</strong> cluster — its URL (it ends in <code>:6333</code>) and an API key from the Qdrant
+  Cloud dashboard. No cluster? Read the steps; nothing else depends on them.</li>
+<li>For steps 6–7: a <strong>Neo4j</strong> server the Uderia platform's machine can reach over Bolt (default port 7687),
+  with a user and password. If the platform runs in Docker, <code>localhost</code> means the container, not your
+  computer — use an address the container can reach.</li>
+<li>Step 1 needs an administrator. Step 10 needs access to the server's environment and a restart.</li>
+<li><strong>Distribution.</strong> Every store in this guide — ChromaDB, Teradata, Qdrant, SQLite, Neo4j, files and Postgres
+  — is in the public core. The words <em>Teradata (Enterprise)</em> and <em>Neo4j (Enterprise)</em> on the governance
+  checkboxes are labels; they do not need the enterprise package or a licence.</li>
+</ul>
+<hr>
+<h2 id="step-1-check-what-each-tier-may-use-administrator">Step 1 · Check what each tier may use (administrator)</h2>
+<ol>
+<li>Open <strong>Administration</strong> → <strong>Config</strong> → <strong>Features</strong>.</li>
+<li>Scroll to <strong>Vector Store Governance</strong> and <strong>KG Store Governance</strong>.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Tier</th>
+<th>Setting</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vector Store Governance</td>
+<td>DEVELOPER and USER</td>
+<td><strong>Allowed Vector Store Backends</strong>: ChromaDB (Local) · Teradata (Enterprise) · Qdrant Cloud</td>
+<td>All three, for both tiers</td>
+</tr>
+<tr>
+<td>KG Store Governance</td>
+<td>DEVELOPER</td>
+<td><strong>Knowledge Graph feature enabled</strong>; <strong>Allowed Backends</strong>: SQLite + NetworkX (Local) · Neo4j (Enterprise)</td>
+<td>Enabled; both</td>
+</tr>
+<tr>
+<td>KG Store Governance</td>
+<td>USER</td>
+<td>the same</td>
+<td>Enabled; <strong>SQLite only</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Rules that hold for both sections:</p>
+<ul>
+<li>The <code>admin</code> tier always has every backend; these switches do not apply to it.</li>
+<li>The tiers are cumulative: unticking a backend for DEVELOPER unticks and greys it for USER.</li>
+<li>Vector store governance applies to knowledge repositories only — planner repositories are unaffected.</li>
+</ul>
+<ol start="3">
+<li>Change what you need and press <strong>Save Feature Settings</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A banner reads <em>Feature settings saved successfully</em>. A user of a restricted tier now sees the
+store's card on <strong>Anatomy</strong> marked <strong>Restricted</strong> with <em>Backend restricted by admin</em>, and the store is missing
+from the repository dialog's <strong>Vector Store</strong> list.</p>
+<h2 id="step-2-read-the-vector-stores-tab">Step 2 · Read the Vector Stores tab</h2>
+<p>Open <strong>Anatomy</strong> → <strong>Vector Stores</strong> (<em>Centralized vector store backends for knowledge repositories</em>). The
+filter row reads <strong>All · ChromaDB · Teradata · Qdrant</strong>.</p>
+<p>Every account starts with three cards. Each carries a <strong>Default</strong> badge and cannot be deleted:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Card</th>
+<th>Badge</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Local ChromaDB</strong></td>
+<td>ChromaDB</td>
+<td>Ready — <em>Local embedded database</em></td>
+</tr>
+<tr>
+<td><strong>Teradata Vector Store</strong></td>
+<td>Teradata</td>
+<td>An empty placeholder: no host, no credentials</td>
+</tr>
+<tr>
+<td><strong>Qdrant Cloud</strong></td>
+<td>Qdrant Cloud</td>
+<td>An empty placeholder: no URL, no key</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each card counts its repositories (<em>N collections</em>).</p>
+<p><strong class="checkpoint">Checkpoint</strong> You see the three cards. The two placeholders also appear in the repository dialog's
+<strong>Vector Store</strong> list — as <em>Teradata Vector Store (Teradata)</em> and <em>Qdrant Cloud (Qdrant)</em> — but they cannot
+store anything until they hold a connection. Fill one with <strong>Edit</strong>, or add your own as in step 3.</p>
+<h2 id="step-3-add-a-qdrant-store-and-test-it">Step 3 · Add a Qdrant store and test it</h2>
+<ol>
+<li>Press <strong>+ Add Vector Store</strong>. The dialog <strong>Add Vector Store</strong> opens.</li>
+<li>Fill it in:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>Qdrant production</code></td>
+</tr>
+<tr>
+<td>Backend Type</td>
+<td><strong>Qdrant Cloud</strong></td>
+</tr>
+<tr>
+<td>Qdrant Cloud URL</td>
+<td>your cluster endpoint, e.g. <code>https://your-cluster.cloud.qdrant.io:6333</code></td>
+</tr>
+<tr>
+<td>API Key</td>
+<td>the key from the Qdrant Cloud dashboard</td>
+</tr>
+<tr>
+<td>Prefer gRPC</td>
+<td>leave off (<em>faster for large payloads, requires gRPC port</em>)</td>
+</tr>
+<tr>
+<td>Embedding Model</td>
+<td>leave <strong>all-MiniLM-L6-v2 (fast, lightweight)</strong> — the platform embeds for Qdrant, as for ChromaDB</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li>Press <strong>Test Connection</strong>.</li>
+<li>Press <strong>Save</strong>. The dialog refuses to save new credentials that were not tested.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> Inside the dialog a green box reads <strong>✓ Connection successful</strong> after the test. After <strong>Save</strong>,
+a <strong>Qdrant production</strong> card with a <strong>Qdrant Cloud</strong> badge shows your URL and <em>0 collections</em>. Its <strong>Test</strong>
+button repeats the check; the header banner then reads <em>success</em>.</p>
+<blockquote>
+<p>The Vector Stores tab's banners show only the outcome word (<em>success</em>, <em>error</em>), not the message. The test
+result inside the dialog carries the full text — test there when you need to read why a connection failed.</p>
+</blockquote>
+<h2 id="step-4-create-a-repository-on-qdrant-with-hybrid-search">Step 4 · Create a repository on Qdrant, with hybrid search</h2>
+<ol>
+<li>Open <strong>Intelligence</strong> → <strong>Knowledge Repositories</strong> → <strong>New</strong> → <strong>Knowledge Repository - Document Storage</strong>.</li>
+<li>Fill in <strong>Create Knowledge Repository</strong> as in guide 06, step 2, with these differences:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repository Name</td>
+<td><code>Store policies (Qdrant)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Vector Store</strong></td>
+<td><strong>Qdrant production (Qdrant)</strong></td>
+<td>The list shows each store as <em>Name (Type)</em></td>
+</tr>
+<tr>
+<td><strong>Search Mode</strong></td>
+<td><strong>Hybrid</strong></td>
+<td>This section appears only for a store that supports hybrid search. <strong>Keyword Weight</strong> appears, default <strong>0.3</strong> (0 = pure semantic, 1 = pure keyword)</td>
+</tr>
+<tr>
+<td>Embedding Model</td>
+<td>leave <strong>all-MiniLM-L6-v2 (fast, lightweight)</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li>Drop <code>returns-policy.md</code> under <strong>Initial Documents</strong> and press <strong>Create Repository</strong>.</li>
+<li>On the new card press <strong>Re-index</strong> to lock the embedding model (guide 06, step 3).</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The card carries a yellow <strong>Hybrid Search</strong> badge next to <strong>Active</strong>. The line under the title
+starts with a violet <strong>Qdrant:</strong> badge, then the collection name and <em>| semantic chunking</em>. <strong>Embedding Model: all-MiniLM-L6-v2</strong> carries the green check after
+<strong>Re-index</strong>. On <strong>Anatomy</strong> → <strong>Vector Stores</strong>, <strong>Qdrant production</strong> now reads <em>1 collection</em>.</p>
+<p>To use it, give a Focus agent <strong>Query</strong> on this repository (guide 06, step 4). Retrieval works as before; the
+vectors are read from Qdrant.</p>
+<blockquote>
+<p>Search Mode is the one store setting you can change later: <strong>Edit</strong> on the repository card offers
+<strong>Semantic</strong>, <strong>Hybrid</strong> and <strong>Keyword</strong> for a store that supports them.</p>
+</blockquote>
+<h2 id="step-5-on-teradata-what-changes">Step 5 · On Teradata: what changes</h2>
+<p>Skip this step unless you store vectors in Teradata. Add the store as in step 3 with <strong>Backend Type</strong>
+<strong>Teradata Vector Store</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host</td>
+<td>The database host, e.g. <code>td-server.company.com</code>. Required</td>
+</tr>
+<tr>
+<td>Base URL (REST API)</td>
+<td>The vector store's REST endpoint. Required — the test answers <em>Base URL (REST API endpoint) is required for Teradata.</em> without it</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Where the platform keeps its objects</td>
+</tr>
+<tr>
+<td>Username + Password, <strong>or</strong> PAT Token (alternative)</td>
+<td>One of the two is required</td>
+</tr>
+<tr>
+<td>PEM Key Name (required with PEM), PEM Private Key (optional, for PAT auth)</td>
+<td>For PAT sign-in on VantageCloud Lake: the key name from the VantageCloud Console, and the key</td>
+</tr>
+<tr>
+<td>Embedding Model</td>
+<td><strong>amazon.titan-embed-text-v1 (AWS Bedrock)</strong> · <strong>amazon.titan-embed-text-v2:0 (AWS Bedrock v2)</strong> · <strong>text-embedding-ada-002 (Azure OpenAI)</strong>. On Teradata the model chosen here is the one used</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no field for Bedrock or Azure credentials. With none configured the Teradata server embeds with its
+own access — on <strong>VantageCloud Lake</strong>, its IAM role (<em>IAM pass-through</em>). The platform stores no embedding
+credentials.</p>
+<p>When you then choose this store in <strong>Create Knowledge Repository</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chunking Method</strong> switches to <strong>Server-Side - Teradata handles chunking &amp; embedding</strong></td>
+<td>The server cuts and embeds the files; the platform passes them through. The other methods (platform chunking) stay available</td>
+</tr>
+<tr>
+<td><strong>Server-Side Chunking Options</strong>: <strong>Chunk Size (characters)</strong> (default 2000), <strong>Header Trim (points)</strong> and <strong>Footer Trim (points)</strong> (default 0; <em>recommended: 55</em> for the footer of PDF pages)</td>
+<td>Server-side settings; <strong>Show Preview</strong> is not available</td>
+</tr>
+<tr>
+<td><strong>Enable Native BM25 (Hybrid Search) after ingestion</strong></td>
+<td>Builds the server's keyword index after upload (<em>Building BM25 index...</em>). <strong>Only a server-side chunked repository can have native BM25</strong></td>
+</tr>
+<tr>
+<td><strong>Search Mode</strong> → <strong>Hybrid</strong> shows <strong>BM25 Scoring Method</strong> (<strong>Reciprocal Rank Fusion (RRF) — recommended</strong>, <strong>Weighted Sum</strong>, <strong>Weighted RRF</strong>) and <strong>BM25 Weight</strong> (default 0.30)</td>
+<td>How the vector and keyword rankings are combined</td>
+</tr>
+<tr>
+<td>The card: <em>Chunks are stored in Teradata EVS. Count updates within ~90s of ingestion.</em></td>
+<td>The chunk count arrives late; it is not an empty repository</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Inspect</strong> on a Teradata hybrid repository shows <strong>Native BM25 (Hybrid Search)</strong>: <em>Native Teradata BM25 —
+active</em>, or <em>Python-side RRF (Native BM25 not enabled)</em> with an <strong>Enable Native BM25</strong> button. A repository
+chunked by the platform reads <em>Native BM25 not available — requires server-side chunking</em>: re-create it with
+server-side chunking to have it.</p>
+<blockquote>
+<p><strong>Never drop Teradata vector store objects with SQL.</strong> The objects named <code>vectorstoreV_*</code>,
+<code>vectorstore_*_index*</code> and <code>chunks_table_*</code> belong to the Enterprise Vector Store service. A <code>DROP TABLE</code> or
+<code>DROP VIEW</code> on them leaves entries in the data dictionary that can no longer be dropped, and they block
+<strong>every</strong> new vector store in that database until a DBA repairs the dictionary. Remove a repository with
+<strong>Delete</strong> on its card — the platform then destroys the vector store through the service and drops only its
+own staging table (<code>UDERIA_VS_*</code>).</p>
+</blockquote>
+<h2 id="step-6-add-a-neo4j-graph-store-and-test-it">Step 6 · Add a Neo4j graph store and test it</h2>
+<ol>
+<li>Open <strong>Anatomy</strong> → <strong>Graph Stores</strong>. The tab is headed <strong>Knowledge Graph Backends</strong>; the filter row reads
+   <strong>All · SQLite · Neo4j</strong>. The card <strong>Local SQLite (Default)</strong> is always there and cannot be deleted.</li>
+<li>Press <strong>+ Add KG Backend</strong>. The dialog <strong>Add KG Backend</strong> opens:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>Neo4j shared</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Backend Type</td>
+<td><strong>Neo4j</strong></td>
+<td><strong>SQLite (Local)</strong>. The list holds only the backends your tier may use</td>
+</tr>
+<tr>
+<td>Bolt URI</td>
+<td>your server, e.g. <code>bolt://neo4j.example.com:7687</code></td>
+<td><code>bolt://localhost:7687</code></td>
+</tr>
+<tr>
+<td>Username</td>
+<td>your Neo4j user</td>
+<td><code>neo4j</code></td>
+</tr>
+<tr>
+<td>Password</td>
+<td>its password</td>
+<td></td>
+</tr>
+<tr>
+<td>Database</td>
+<td>the target database</td>
+<td><code>neo4j</code></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li>Press <strong>Save</strong>. This dialog has no test; the card does.</li>
+<li>On the new card press <strong>Test</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A <strong>Neo4j shared</strong> card with a <strong>Neo4j</strong> badge shows <strong>URI</strong>, <strong>Username</strong> and <strong>Database</strong>,
+and its id (<em>ID: kg-…</em>). Under it, <strong>Test</strong> prints <strong>✓ Neo4j connection OK</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test prints</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✗ <em>neo4j package not installed</em></td>
+<td>The server's Python environment lacks the driver. <code>pip install -r requirements.txt</code> (or <code>pip install neo4j</code>), restart</td>
+</tr>
+<tr>
+<td>✗ <em>Neo4j unavailable: …</em></td>
+<td>The Bolt address is unreachable from the server</td>
+</tr>
+<tr>
+<td>✗ <em>Neo4j auth error: …</em></td>
+<td>Wrong user or password</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-7-build-a-graph-on-neo4j">Step 7 · Build a graph on Neo4j</h2>
+<ol>
+<li>Open <strong>Intelligence</strong> → <strong>Knowledge Graphs</strong> and start the constructor as in guide 09, step 2.</li>
+<li>In <strong>Knowledge Graph Constructor</strong>, set <strong>Graph Store Backend</strong> to <strong>Neo4j shared (Neo4j)</strong> (<em>Overrides the
+   profile's configured backend for this graph only.</em>). Name it <code>Fitness DB (Neo4j)</code>; fill the rest as in
+   guide 09.</li>
+<li>Press <strong>Generate Knowledge Graph</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The new graph card carries a <strong>Neo4j</strong> badge where guide 09's graph shows <strong>SQLite</strong>. In Neo4j
+the graph's nodes carry the label <code>KGEntity</code> and a <code>kg_id</code> property, so several graphs share one database.</p>
+<p>Which store a graph uses is decided in this order:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Source</th>
+<th>Set in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The store chosen for this graph</td>
+<td>The constructor's <strong>Graph Store Backend</strong>; the marketplace <strong>Fork</strong> dialog's <strong>Graph Store Backend</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>The agent's store</td>
+<td>Profile dialog → <strong>AI Stack</strong> → <strong>KG Backend</strong> (<strong>Default (automatic)</strong> = no choice)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Your default configuration</td>
+<td><strong>Local SQLite (Default)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>A graph built with an <strong>explicit</strong> store remembers it and always goes there. A graph built with <strong>Use profile
+/ system default</strong> records no store: it is read from wherever its agent's <strong>KG Backend</strong> points. Change an
+agent's KG Backend before it owns graphs — or choose the store explicitly in the constructor, as here.</p>
+<blockquote>
+<p>There is no <em>make default</em> switch for vector or graph stores. You choose per repository, per graph and per
+agent; <strong>Local ChromaDB</strong> and <strong>Local SQLite (Default)</strong> apply when nothing is chosen.</p>
+</blockquote>
+<h2 id="step-8-know-what-is-fixed-at-creation">Step 8 · Know what is fixed at creation</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Can change later</th>
+<th>Fixed at creation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Knowledge repository</td>
+<td>Name, description, <strong>Search Mode</strong> and <strong>Keyword Weight</strong> (<strong>Edit</strong> on the card); documents (<strong>Upload</strong>, <strong>Sync Now</strong>)</td>
+<td><strong>Vector Store</strong>, <strong>Embedding Model</strong>, <strong>Chunking Method</strong></td>
+</tr>
+<tr>
+<td>Vector store card</td>
+<td>Name, connection, credentials</td>
+<td><strong>Backend Type</strong> of the three built-in cards; a card that repositories use cannot be deleted</td>
+</tr>
+<tr>
+<td>Knowledge graph</td>
+<td>Its contents (constructor update, edits)</td>
+<td>The store it was built on, when chosen explicitly (step 7)</td>
+</tr>
+<tr>
+<td>Graph store card</td>
+<td>Name, connection</td>
+<td><strong>Backend Type</strong> (greyed in <strong>Edit KG Backend</strong>); <strong>Local SQLite (Default)</strong> cannot be deleted</td>
+</tr>
+<tr>
+<td>Session store</td>
+<td>—</td>
+<td>Read once at start from the environment</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Re-index</strong> re-embeds a repository's documents with <strong>its own</strong> model — it unifies the index (guide 06,
+step 3), it does not switch models. A different model means a new repository.</p>
+<h2 id="step-9-move-data-to-another-store">Step 9 · Move data to another store</h2>
+<p>There is no button that moves a repository or a graph between stores. These paths exist:</p>
+<p><strong>A knowledge repository</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>How</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Export and import over REST</td>
+<td><strong>Export</strong> on the repository card downloads a <code>.zip</code> (chunks with their vectors). Import it with the target store's id — <code>GET /api/v1/vectorstore/configurations</code> lists the ids: <code>curl -X POST http://localhost:5050/api/v1/rag/collections/import -H "Authorization: Bearer $JWT" -F file=@store-policies.zip -F vector_store_config_id=&lt;id&gt;</code></td>
+<td>The <strong>Import Collection</strong> button keeps the store recorded in the file; the REST field chooses another. The imported repository is not locked: press <strong>Re-index</strong></td>
+</tr>
+<tr>
+<td>Through an agent pack</td>
+<td>Import a pack that contains the repository (<a href="22-export-import-and-republish-an-agent-pack.html">guide 22</a>); the dialog <strong>Vector Store Backend</strong> offers <strong>Use Original (from export)</strong> or one of your stores</td>
+<td>Asked only when the pack holds knowledge repositories</td>
+</tr>
+<tr>
+<td>Into Teradata</td>
+<td>Create a new repository on the Teradata store and upload the source documents</td>
+<td>The server chunks and embeds with its own models, so vectors made by the platform are not the path in</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A knowledge graph</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rebuild</td>
+<td>Run the constructor again with <strong>Graph Store Backend</strong> set to the new store (step 7)</td>
+</tr>
+<tr>
+<td>Marketplace fork</td>
+<td>Publish the graph, then <strong>Fork</strong> it with <strong>Graph Store Backend</strong> set to the new store (<a href="23-publish-to-the-marketplace.html">Guide 23</a> · Publish to the marketplace; subscribe or fork)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Sessions.</strong> The platform reads one session store. It does not copy sessions between files and Postgres;
+after a switch, sessions kept by the other store are not listed.</p>
+<p>Back up a store outside the server with its own tools — <a href="32-upgrade-a-deployment-safely.html">guide 32</a> lists
+what lives on the host.</p>
+<h2 id="step-10-choose-where-sessions-are-stored-operator">Step 10 · Choose where sessions are stored (operator)</h2>
+<p>The session store has no screen. Set it in the server's environment — <code>.env</code> in the project root (read at
+start) or the container's environment — and restart:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TDA_SESSION_BACKEND</code></td>
+<td><code>file</code> <em>(default)</em> or <code>postgres</code></td>
+<td>Which store</td>
+</tr>
+<tr>
+<td><code>TDA_SESSION_PG_DSN</code></td>
+<td><code>postgresql://user:password@host:5432/dbname</code></td>
+<td>The Postgres database (falls back to <code>TDA_AUTH_DB_URL</code> when that is a Postgres URL)</td>
+</tr>
+<tr>
+<td><code>TDA_SESSIONS_DIR</code></td>
+<td>a folder</td>
+<td>Where the file store writes, instead of <code>tda_sessions/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> The server starts, and new conversations appear in the session list. If Postgres cannot be
+reached, the log reads <em>Postgres session backend unavailable (…); falling back to file backend</em> — the server
+keeps running on files.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="31:1"> <span><strong>Administration</strong> → <strong>Config</strong> → <strong>Features</strong> shows the backends each tier may use, as you want them.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="31:2"> <span><strong>Qdrant production</strong> tested <strong>✓ Connection successful</strong> and reads <em>1 collection</em>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="31:3"> <span><strong>Store policies (Qdrant)</strong> shows the <strong>Qdrant:</strong> and <strong>Hybrid Search</strong> badges and a locked embedding model.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="31:4"> <span><strong>Neo4j shared</strong> tested <strong>✓ Neo4j connection OK</strong>, and <strong>Fitness DB (Neo4j)</strong> carries a <strong>Neo4j</strong> badge.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="31:5"> <span>You can name the three settings a repository keeps for life: vector store, embedding model, chunking.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Save</strong> is refused and the banner reads <em>error</em></td>
+<td>New credentials were not tested (<em>Please test the connection before saving.</em>)</td>
+<td>Press <strong>Test Connection</strong> first</td>
+</tr>
+<tr>
+<td>Test: <em>Qdrant Cloud URL is required.</em> or <em>API Key is required.</em></td>
+<td>A field is empty</td>
+<td>Fill both</td>
+</tr>
+<tr>
+<td>Test: <em>Connection failed: …</em> (Qdrant)</td>
+<td>Wrong URL, port or key, or <strong>Prefer gRPC</strong> on without an open gRPC port</td>
+<td>Copy the endpoint with <code>:6333</code>; switch gRPC off</td>
+</tr>
+<tr>
+<td>Test: <em>Provide username/password or a PAT token.</em> or <em>Host is required.</em> (Teradata)</td>
+<td>Missing sign-in or host</td>
+<td>Fill them; add <strong>Base URL (REST API)</strong> too</td>
+</tr>
+<tr>
+<td>Test: <em>PEM Key Name is required when providing PEM content …</em></td>
+<td>A PEM key without its name</td>
+<td>Enter the key name from the VantageCloud Console</td>
+</tr>
+<tr>
+<td>Creating a repository fails right after choosing <strong>Qdrant Cloud (Qdrant)</strong> or <strong>Teradata Vector Store (Teradata)</strong></td>
+<td>You chose an empty built-in placeholder</td>
+<td><strong>Edit</strong> that card and fill it, or choose your own store</td>
+</tr>
+<tr>
+<td>No <strong>Search Mode</strong> section in the repository dialog</td>
+<td>The chosen store has no hybrid search (ChromaDB)</td>
+<td>Choose Qdrant or Teradata</td>
+</tr>
+<tr>
+<td><em>Native BM25 not available — requires server-side chunking</em></td>
+<td>The Teradata repository was chunked by the platform</td>
+<td>Re-create it with <strong>Server-Side</strong> chunking</td>
+</tr>
+<tr>
+<td>A store's card reads <strong>Restricted</strong> — <em>Backend restricted by admin</em></td>
+<td>Your tier may not use it</td>
+<td>Step 1 (administrator)</td>
+</tr>
+<tr>
+<td>The Graph Stores tab reads <em>Knowledge Graph feature is disabled for your tier.</em></td>
+<td><strong>Knowledge Graph feature enabled</strong> is off for your tier</td>
+<td>Step 1</td>
+</tr>
+<tr>
+<td><strong>Backend Type</strong> in <strong>Add KG Backend</strong> offers only SQLite</td>
+<td>Neo4j is not allowed for your tier — by default the <code>user</code> tier has SQLite only</td>
+<td>Step 1, or ask an administrator</td>
+</tr>
+<tr>
+<td>Constructor: <em>Graph store backend 'neo4j' is not available for your tier</em></td>
+<td>The same rule, at build time</td>
+<td>As above</td>
+</tr>
+<tr>
+<td>Neo4j test fails with <code>bolt://localhost:7687</code> while Neo4j runs on your computer</td>
+<td>The server runs in Docker; <code>localhost</code> is the container</td>
+<td>Use the host's address</td>
+</tr>
+<tr>
+<td>A graph appears empty after you changed an agent's <strong>KG Backend</strong></td>
+<td>The graph was built with <strong>Use profile / system default</strong> and is now read from the new store</td>
+<td>Set <strong>KG Backend</strong> back; rebuild with an explicit store (step 7)</td>
+</tr>
+<tr>
+<td><strong>Delete</strong> on a vector store card ends with the banner <em>error</em> and the card stays</td>
+<td>Repositories still use it — the server answers <em>Cannot delete: N collection(s) use this vector store: …</em></td>
+<td>Delete or move those repositories first (step 9)</td>
+</tr>
+<tr>
+<td>Postgres sessions are not used; the log reads <em>falling back to file backend</em></td>
+<td>The DSN is missing or the database unreachable</td>
+<td>Set <code>TDA_SESSION_PG_DSN</code>, check the network, restart</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Vector store</strong> — where a knowledge repository's chunks and vectors live: ChromaDB in the server, Teradata
+  Enterprise Vector Store, or Qdrant Cloud. Chosen per repository, for its life.</li>
+<li><strong>Server-side chunking and embedding</strong> — Teradata cuts and embeds the files itself; the platform holds no
+  embedding credentials (IAM pass-through on VantageCloud Lake).</li>
+<li><strong>Hybrid search</strong> — vector similarity combined with keyword matching. Qdrant offers it for every repository;
+  Teradata's native BM25 needs server-side chunking.</li>
+<li><strong>Graph store</strong> — where a knowledge graph lives: SQLite with NetworkX in the server, or Neo4j. Chosen per
+  graph, else per agent, else the default.</li>
+<li><strong>Governance</strong> — the administrator's per-tier list of allowed stores; <code>admin</code> is never restricted.</li>
+<li><strong>Session store</strong> — files by default, Postgres for several servers; chosen by environment at start.</li>
+</ul>
+<p>Details: <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/VECTOR_STORE_ABSTRACTION_ARCHITECTURE.md" target="_blank" rel="noopener">Vector store abstraction</a>,
+<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/KG_STORE_ABSTRACTION_ARCHITECTURE.md" target="_blank" rel="noopener">KG store abstraction</a>,
+<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/SESSION_ARCHITECTURE.md" target="_blank" rel="noopener">Session architecture</a>.</p>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="06-create-a-knowledge-repository-and-a-focus-agent.html">Guide 06 · Create a knowledge repository and a Focus agent</a></td>
+<td>Point a Focus agent at the repository on Qdrant</td>
+</tr>
+<tr>
+<td><a href="09-ground-an-agent-with-a-knowledge-graph.html">Guide 09 · Ground an agent with a knowledge graph</a></td>
+<td>Use the Neo4j graph to ground @FIT</td>
+</tr>
+<tr>
+<td><a href="22-export-import-and-republish-an-agent-pack.html">Guide 22 · Export, import and republish an agent pack</a></td>
+<td>Move agents with their repositories to another store</td>
+</tr>
+<tr>
+<td><a href="32-upgrade-a-deployment-safely.html">Guide 32 · Upgrade a deployment safely</a></td>
+<td>Back up the stores that live on the host — and the ones that do not</td>
+</tr>
+<tr>
+<td><a href="29-users-tiers-and-single-sign-on.html">Guide 29 · Users, tiers and single sign-on</a></td>
+<td>The tiers the store governance applies to</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="30-quotas-rate-limits-and-cost-tracking.html"><span>Previous</span>30 · Quotas, rate limits and cost tracking</a><a class="next" href="32-upgrade-a-deployment-safely.html"><span>Next</span>32 · Upgrade a deployment safely</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/31-choose-vector-and-graph-stores.md" target="_blank" rel="noopener"><code>docs/guides/howto/31-choose-vector-and-graph-stores.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

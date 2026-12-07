@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>33 · Troubleshoot a bad answer — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">33 · Troubleshoot a bad answer</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 33 · Track 7 — Operating a deployment · about 25 minutes</p>
+    <h1>Troubleshoot a bad answer</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#the-decision-tree" class="lvl-3">The decision tree</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-reproduce-the-bad-answer" class="lvl-2">Step 1 · Reproduce the bad answer</a><a href="#step-2-name-the-symptom" class="lvl-2">Step 2 · Name the symptom</a><a href="#step-3-read-the-trace-from-the-top" class="lvl-2">Step 3 · Read the trace from the top</a><a href="#step-4-reopen-an-earlier-turn" class="lvl-2">Step 4 · Reopen an earlier turn</a><a href="#step-5-read-the-context-window-and-the-counters" class="lvl-2">Step 5 · Read the context window and the counters</a><a href="#step-6-read-the-session-record-and-the-server-log" class="lvl-2">Step 6 · Read the session record and the server log</a><a href="#the-session-record" class="lvl-3">The session record</a><a href="#the-server-log" class="lvl-3">The server log</a><a href="#step-7-diagnose-from-a-script" class="lvl-2">Step 7 · Diagnose from a script</a><a href="#step-8-climb-the-fixes-ladder" class="lvl-2">Step 8 · Climb the fixes ladder</a><a href="#fixes-for-the-other-symptoms" class="lvl-3">Fixes for the other symptoms</a><a href="#when-the-agent-is-focus" class="lvl-2">When the agent is Focus</a><a href="#when-the-agent-is-coordinate" class="lvl-2">When the agent is Coordinate</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>taken an answer from <strong>@FIT</strong> that looks wrong and found, in its trace, the exact SQL that produced it;</li>
+<li>a <strong>decision tree</strong> from the symptom — wrong numbers, wrong table, empty result, a withheld answer, a slow
+  turn, a correction loop, a forgotten previous turn, a missing tool — to the place where its cause shows;</li>
+<li>used the five places a turn leaves evidence: <strong>Live Status</strong>, a <strong>reopened turn</strong>, the <strong>session record</strong>,
+  the <strong>server log</strong> and the <strong>REST task</strong>;</li>
+<li>a <strong>fixes ladder</strong>, cheapest first, and applied its first rung to the worked example;</li>
+<li>shorter checklists for <strong>Focus</strong> agents (retrieval) and <strong>Coordinate</strong> agents (routing).</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Reproduce] --&gt; B[2 · Name the symptom]
+    B --&gt; C[3 · Read the trace]
+    C --&gt; D[4 · Reopen a turn]
+    D --&gt; E[5 · Context and cost]
+    E --&gt; F[6 · Session record and log]
+    F --&gt; G[7 · Script it]
+    G --&gt; H[8 · Climb the fixes ladder]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>An Optimize answer is the last link of a chain: what the model was <strong>shown</strong> (tools, graph, history,
+stored examples), what it <strong>planned</strong>, the <strong>SQL</strong> it ran, the <strong>rows</strong> that came back, and the <strong>text</strong> it
+wrote from them. A wrong answer is a wrong link. Every link leaves a step in the trace, so troubleshooting
+is reading the trace until you find the first link that is wrong — then fixing <em>that</em> link, not the
+symptom.</p>
+<p>Most "wrong" answers are faithful answers to a wrong query: the database ran valid SQL, returned real rows,
+and the model reported them correctly. Nothing failed, so nothing is red. Only the SQL shows it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What it holds</th>
+<th>When to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Live Status</strong></td>
+<td>Every step of the turn as it runs</td>
+<td>Always first</td>
+</tr>
+<tr>
+<td>A <strong>reopened turn</strong></td>
+<td>The same steps for any earlier turn of the session</td>
+<td>The bad answer was not the last one</td>
+</tr>
+<tr>
+<td>The <strong>session record</strong></td>
+<td>The conversation, the UI history and every turn's full trace, as JSON</td>
+<td>Comparing turns; what the model was sent</td>
+</tr>
+<tr>
+<td>The <strong>server log</strong></td>
+<td>What the server decided, and every LLM prompt in full</td>
+<td>The trace is not enough; operators</td>
+</tr>
+<tr>
+<td>The <strong>REST task</strong></td>
+<td>The turn's steps as <code>events</code>, its trace and its answer</td>
+<td>Diagnosis from a script</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-decision-tree">The decision tree</h3>
+<pre class="mermaid">flowchart TD
+    S{What is wrong?} --&gt; N[Wrong numbers]
+    S --&gt; T[Wrong table, column or join]
+    S --&gt; E[Empty result]
+    S --&gt; W[Refused or withheld]
+    S --&gt; X[Slow or expensive]
+    S --&gt; L[Self-correction loop]
+    S --&gt; P[Ignores the previous turn]
+    S --&gt; O[Tool not offered]
+
+    N --&gt; N1[&quot;Tool Execution Intent: read the SQL&lt;br/&gt;Tool Execution Result: read the rows&quot;]
+    T --&gt; T1[&quot;Strategic Meta-Plan Generated&lt;br/&gt;Knowledge Graph Enrichment present?&quot;]
+    E --&gt; E1[&quot;Tool Execution Result: 0 rows&lt;br/&gt;read the WHERE clause&quot;]
+    W --&gt; W1[&quot;Grounding Gate · Guardrail ·&lt;br/&gt;Honesty Gate · Human Review&quot;]
+    X --&gt; X1[&quot;Context Window Assembly&lt;br/&gt;Last Turn · Turn Cost&lt;br/&gt;count the Calling LLM steps&quot;]
+    L --&gt; L1[&quot;Calling LLM for Self-Correction ·&lt;br/&gt;System Self-Correction ·&lt;br/&gt;Persistent Failure&quot;]
+    P --&gt; P1[&quot;Composer chip: Full context?&lt;br/&gt;Turn badge greyed out?&lt;br/&gt;Condensed: History?&quot;]
+    O --&gt; O1[&quot;Tool Surface:&lt;br/&gt;Offered · Held · Denied by authority&quot;]
+
+    N1 --&gt; F[Fixes ladder]
+    T1 --&gt; F
+    E1 --&gt; F
+    W1 --&gt; F
+    X1 --&gt; F
+    L1 --&gt; F
+    P1 --&gt; F
+    O1 --&gt; F</pre>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong> exists, is activated and answers on the
+  <code>fitness_db</code> demo database.</li>
+<li>Steps 6 and 7 read files on the server. On a container deployment, run them inside the container or
+  ask the person who runs it. Step 6 also has a route that works from a browser session.</li>
+<li>Step 7 (scripted diagnosis) needs an access token — <a href="24-drive-an-agent-from-the-rest-api.html">guide 24</a>,
+  step 2.</li>
+<li>Everything here is in the public core; no licence is needed.</li>
+</ul>
+<hr>
+<h2 id="step-1-reproduce-the-bad-answer">Step 1 · Reproduce the bad answer</h2>
+<p>Open <strong>Reasoning</strong>, start a new session, choose <strong>@FIT</strong> with <code>@</code>, and ask:</p>
+<pre class="highlight"><code>How much revenue did Accessory products bring in?</code></pre>
+<p>The correct figure is <strong>452.75</strong> — the sum of <code>Quantity × UnitPrice</code> over the 10 sale lines whose product
+type is <code>Accessory</code>. Two other figures are easy to get, and both look plausible:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>SQL shape</th>
+<th>Figure</th>
+<th>What it measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SUM(d.Quantity * d.UnitPrice)</code> from <code>SaleDetails</code>, joined to <code>Products</code></td>
+<td><strong>452.75</strong></td>
+<td>The accessory lines — correct</td>
+</tr>
+<tr>
+<td><code>SUM(s.TotalAmount)</code> from <code>Sales</code>, joined through <code>SaleDetails</code> to <code>Products</code></td>
+<td><strong>1,180.74</strong></td>
+<td>The whole receipt of every sale that contained an accessory</td>
+</tr>
+<tr>
+<td><code>SUM(d.UnitPrice)</code> from <code>SaleDetails</code>, joined to <code>Products</code></td>
+<td><strong>430.80</strong></td>
+<td>One unit per line — the quantity is ignored</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Values as of December 2026. All demo sales are from 2023.)</em></p>
+<p>Why the second figure is wrong: <code>Sales.TotalAmount</code> is the total of a whole sale, and <code>SaleDetails</code> has one
+row per product in it. Two sales mix accessories with other products:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Sale</th>
+<th><code>TotalAmount</code></th>
+<th>Its lines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1007</td>
+<td>242.90</td>
+<td>Adjustable Weight Bench 1 × 199.00 · BalanceFrom GoYoga Mat 2 × 21.95</td>
+</tr>
+<tr>
+<td>1011</td>
+<td>329.99</td>
+<td>Manduka PRO Yoga Mat 1 × 120.00 · Gaiam Essentials Yoga Block (Set of 2) 1 × 10.99 · Adjustable Weight Bench 1 × 199.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>Summing <code>TotalAmount</code> per accessory line counts the weight bench twice and sale 1011 twice. Over the whole
+store the two measures agree — <strong>90,801.15</strong> either way — so a quick total check does not reveal the
+mistake. Joining <code>Sales</code> to <code>SaleDetails</code> and summing <code>TotalAmount</code> gives <strong>91,704.03</strong>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> You have an answer from @FIT and know which of the three figures it gave. If it gave
+452.75, the agent got it right this time; follow the remaining steps on that turn anyway — the trace reads
+the same way.</p>
+<h2 id="step-2-name-the-symptom">Step 2 · Name the symptom</h2>
+<p>Pick the branch of the decision tree that matches, and read its row:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Look first at</th>
+<th>Typical causes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Wrong numbers</strong></td>
+<td><strong>Tool Execution Intent</strong> (the SQL) and <strong>Tool Execution Result</strong> (the rows)</td>
+<td>A wrong measure column (<code>TotalAmount</code> vs <code>Quantity × UnitPrice</code>); a join that repeats rows; a filter that is too wide or too narrow</td>
+</tr>
+<tr>
+<td><strong>Wrong table, column or join</strong></td>
+<td><strong>Strategic Meta-Plan Generated</strong> — the phases and any SQL in them; whether <strong>Knowledge Graph Enrichment</strong> appears</td>
+<td>No map of the schema. <code>fitness_db</code> holds a second customer table, <code>UDERIA_ACT_Customers</code> (38 rows), next to <code>Customers</code> (100 rows): <em>"How many customers do we have?"</em> answers 38 if the agent reads the wrong one</td>
+</tr>
+<tr>
+<td><strong>Empty result</strong></td>
+<td><strong>Tool Execution Result</strong> with no rows; then the <code>WHERE</code> clause</td>
+<td>A value the column never holds — <code>ProductType = 'Accessories'</code> finds 0 rows, the stored value is <code>Accessory</code>; a date range outside the data — every demo sale is from 2023, so <em>"last month"</em> is empty</td>
+</tr>
+<tr>
+<td><strong>Refused or withheld</strong></td>
+<td><strong>Grounding Gate</strong>, <strong>Guardrail</strong>, <strong>Honesty Gate</strong>, <strong>Human Review</strong></td>
+<td>A gate an administrator switched on acted. Its details say why — for example <em>Some figures could not be matched to the retrieved data</em></td>
+</tr>
+<tr>
+<td><strong>Slow or expensive</strong></td>
+<td><strong>Context Window Assembly</strong>, the <strong>Last Turn</strong> and <strong>Turn Cost</strong> counters, the number of <strong>Calling LLM for …</strong> steps</td>
+<td>All tools shown every turn; many correction rounds; a long history; a tool that hit the request ceiling</td>
+</tr>
+<tr>
+<td><strong>Self-correction loop</strong></td>
+<td><strong>Calling LLM for Self-Correction</strong>, <strong>System Self-Correction</strong>, <strong>System Self-Correction Failed</strong>, <strong>Persistent Failure</strong></td>
+<td>The same database error each round; a table or column the model keeps guessing</td>
+</tr>
+<tr>
+<td><strong>Ignores the previous turn</strong></td>
+<td>The context chip on the composer; the turn badges; a <em>Condensed:</em> <strong>History</strong> entry in the context window</td>
+<td><em>Turn summaries</em> mode; a turn marked out of context; history condensed away</td>
+</tr>
+<tr>
+<td><strong>Tool not offered</strong></td>
+<td><strong>Tool Surface</strong> — <em>Offered</em>, <em>Held</em>, <em>Denied by authority</em>, <em>Asked for, denied</em></td>
+<td><em>Relevant per turn</em> held it back; the tool is switched off for the agent; authority denies it</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>A wrong answer is not always red.</strong> The Grounding Gate checks that the answer's figures come from the
+rows the agent fetched. A wrong query returns real rows, so an answer of 1,180.74 <em>is</em> grounded — in the
+wrong rows. Gates catch invented figures and out-of-scope sources; reading the SQL catches wrong queries.</p>
+</blockquote>
+<p><strong class="checkpoint">Checkpoint</strong> You can name the symptom of your bad answer and the step you will open first. For the worked
+example: <em>wrong numbers</em>, <strong>Tool Execution Intent</strong>.</p>
+<h2 id="step-3-read-the-trace-from-the-top">Step 3 · Read the trace from the top</h2>
+<p>The <strong>Live Status</strong> panel holds the turn. The <strong>Filter</strong> chips under the counters — <strong>Context</strong>,
+<strong>Knowledge</strong>, <strong>Planning</strong>, <strong>Tools</strong>, <strong>Agent</strong>, <strong>Coordination</strong>, <strong>Assurance</strong>, <strong>System</strong> — narrow it to
+one kind of step. Read an Optimize turn in this order:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What to check</th>
+<th>A sign of trouble</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tool Surface</strong> — <em>offered N of M tools</em></td>
+<td>Is the tool the question needs under <em>Offered</em>?</td>
+<td>The tool is under <em>Held</em> and never <em>Found by the model</em></td>
+</tr>
+<tr>
+<td><strong>Context Window Assembly</strong></td>
+<td>What the context was spent on (step 5)</td>
+<td>One module takes most of the budget; a <em>Condensed:</em> line</td>
+</tr>
+<tr>
+<td><strong>Knowledge Graph Enrichment</strong></td>
+<td>Present only when a graph is bound and the question touched it (<a href="09-ground-an-agent-with-a-knowledge-graph.html">guide 09</a>)</td>
+<td>Absent on a question that names tables — the agent planned without a map</td>
+</tr>
+<tr>
+<td><strong>Knowledge Retrieved</strong></td>
+<td>Present only when the agent has knowledge repositories</td>
+<td>Chunks unrelated to the question</td>
+</tr>
+<tr>
+<td><strong>Calling LLM for Planning</strong> → <strong>Strategic Meta-Plan Generated</strong></td>
+<td>Each phase's goal, its tools and its arguments — the SQL is often already here</td>
+<td>A phase that reads the wrong table or the wrong measure</td>
+</tr>
+<tr>
+<td><strong>Plan Optimization</strong> · <em>FASTPATH initiated for '…'</em></td>
+<td>The plan settled the tool and its arguments; no tactical LLM call</td>
+<td>— (the SQL comes straight from the plan)</td>
+</tr>
+<tr>
+<td><strong>Calling LLM for Tactical Action</strong></td>
+<td>The tool chosen for a phase and its arguments</td>
+<td>A different tool than the plan named</td>
+</tr>
+<tr>
+<td><strong>Tool Execution Intent</strong></td>
+<td>The tool name and its arguments — for <code>base_readQuery</code>, the <code>sql</code></td>
+<td>Read the SQL. This is where most wrong answers are found</td>
+</tr>
+<tr>
+<td><strong>Tool Execution Result</strong></td>
+<td>The rows that came back</td>
+<td>0 rows; a figure you can already see is wrong</td>
+</tr>
+<tr>
+<td><strong>System Auto-Correction</strong></td>
+<td><em>Deterministic recovery applied (…)</em> — the platform repaired a call without an LLM</td>
+<td>— (expected)</td>
+</tr>
+<tr>
+<td><strong>Calling LLM for Self-Correction</strong> / <strong>System Self-Correction</strong></td>
+<td>A tool failed; the model proposed a fix</td>
+<td>The same proposal twice (step 2, <em>self-correction loop</em>)</td>
+</tr>
+<tr>
+<td><strong>Persistent Failure</strong></td>
+<td><em>Tool '…' failed after N attempts.</em></td>
+<td>The phase gave up — read the last error</td>
+</tr>
+<tr>
+<td><strong>Grounding Gate</strong></td>
+<td>Only when an administrator switched <strong>Grounding Enforcement</strong> on</td>
+<td>The answer was annotated or withheld</td>
+</tr>
+</tbody>
+</table></div>
+<p>On an agent with <strong>Plan Gate</strong> switched on (<strong>AI Stack</strong>, off by default), a simple question may show
+<strong>Plan Gate: Fast Lane — Strategic Planning Skipped</strong> in place of the planning call.</p>
+<p>For the worked example, open <strong>Tool Execution Intent</strong> of the <code>base_readQuery</code> call and compare its SQL with
+the three shapes in step 1:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The SQL contains</th>
+<th>@FIT reported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SUM(… Quantity * … UnitPrice)</code> and <code>FROM … SaleDetails</code></td>
+<td>452.75</td>
+</tr>
+<tr>
+<td><code>SUM(… TotalAmount)</code> and a join of <code>Sales</code> to <code>SaleDetails</code></td>
+<td>1,180.74</td>
+</tr>
+<tr>
+<td><code>SUM(… UnitPrice)</code> without <code>Quantity</code></td>
+<td>430.80</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then open <strong>Tool Execution Result</strong>: its single row carries the same figure the answer states. The model did
+not invent it; the query asked for it.</p>
+<p><strong class="checkpoint">Checkpoint</strong> You found the SQL behind the answer and can say which measure it summed.</p>
+<h2 id="step-4-reopen-an-earlier-turn">Step 4 · Reopen an earlier turn</h2>
+<p>The bad answer is often not the last one. Every turn's trace is kept.</p>
+<ol>
+<li>In the chat, hover the <strong>U</strong> avatar of the question you want. The tooltip reads
+   <em>Reload Plan &amp; Details for Turn N</em>.</li>
+<li>Click it.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The Live Status title changes to <strong>Optimize Engine - Turn N</strong> and the panel shows that
+turn's steps, from <strong>Tool Surface</strong> to the final answer, as they were recorded. The counters show that
+turn's tokens.</p>
+<p>Opening a session that is not running does the same for its last turn automatically. To return to live
+updates, ask the next question.</p>
+<h2 id="step-5-read-the-context-window-and-the-counters">Step 5 · Read the context window and the counters</h2>
+<p>Expand <strong>Context Window Assembly</strong>. The card reads:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>On the card</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Context Window (<em>type</em>)</strong></td>
+<td>The context window type the agent is bound to — <strong>Balanced</strong> is the default</td>
+</tr>
+<tr>
+<td><em>used</em>K / <em>budget</em>K tokens (<em>%</em>)</td>
+<td>How much of the budget this turn used</td>
+</tr>
+<tr>
+<td>A coloured bar and a label per module — <strong>System Prompt</strong>, <strong>Tool Definitions</strong>, <strong>Conversation History</strong>, <strong>Knowledge Documents</strong>, <strong>Knowledge Graph</strong>, <strong>Component Instructions</strong>, <strong>Findings</strong>, … each with its tokens</td>
+<td>Where the tokens went. A large <strong>Tool Definitions</strong> share means many tool definitions were shown</td>
+</tr>
+<tr>
+<td><strong>Condensed:</strong> <em>module (strategy, saved …K)</em></td>
+<td>A module did not fit and was shortened. A turn that "forgot" something often shows <strong>History</strong> here</td>
+</tr>
+<tr>
+<td>An amber <strong>RAG</strong> badge in the <em>Condensed:</em> line, with <em>N chunks</em></td>
+<td>History was offloaded and only the parts most similar to the question were brought back</td>
+</tr>
+<tr>
+<td><strong>Distilled:</strong> <em>N rows → metadata</em></td>
+<td>A large tool result was summarised for the model instead of shown in full</td>
+</tr>
+<tr>
+<td>A <em>Session override:</em> or <em>Profile override:</em> line</td>
+<td>A context limit lower than the model's own is in force</td>
+</tr>
+</tbody>
+</table></div>
+<p>The counters at the top of Live Status:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Counter</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Last Stmt</strong> — In / Out</td>
+<td>The most recent LLM call</td>
+</tr>
+<tr>
+<td><strong>Last Turn</strong> — In / Out</td>
+<td>All LLM calls of the turn</td>
+</tr>
+<tr>
+<td><strong>Session Total</strong> — In / Out</td>
+<td>The whole session</td>
+</tr>
+<tr>
+<td><strong>Turn Cost</strong> · <strong>Session Cost</strong></td>
+<td>The same in US dollars, from the model's price</td>
+</tr>
+</tbody>
+</table></div>
+<p>A slow or expensive turn is usually one of four things, each visible here:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A large <strong>Tool Definitions</strong> share, every turn</td>
+<td><strong>Tools in context</strong> is <em>All enabled tools</em></td>
+<td><strong>Edit Profile</strong> → <strong>Data sources</strong> → <strong>Tools in context</strong> → <em>Relevant per turn</em></td>
+</tr>
+<tr>
+<td>Many <strong>Calling LLM for Self-Correction</strong> steps</td>
+<td>A correction loop</td>
+<td>Step 2, <em>self-correction loop</em></td>
+</tr>
+<tr>
+<td>A long wait on one <strong>Tool Execution Result</strong>, then an error that the tool <em>exceeded the platform's 120-second request ceiling</em></td>
+<td>A query the database could not finish in time (the ceiling is <code>TDA_MCP_TOOL_TIMEOUT</code>)</td>
+<td>Ask for a narrower question; give the agent a graph so it joins on the declared keys</td>
+</tr>
+<tr>
+<td>A large <strong>Conversation History</strong> share</td>
+<td>A long conversation</td>
+<td>Start a new session, or hold <strong>Alt</strong> for one turn (step 8, <em>ignores the previous turn</em>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> You can say which module used most of the turn's context, and what the turn cost.</p>
+<h2 id="step-6-read-the-session-record-and-the-server-log">Step 6 · Read the session record and the server log</h2>
+<h3 id="the-session-record">The session record</h3>
+<p>On the default file backend each session is one JSON file:</p>
+<pre class="highlight"><code>tda_sessions/&lt;user_uuid&gt;/&lt;session_id&gt;.json</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chat_object</code></td>
+<td>The conversation as the LLM receives it — plain text, one entry per message</td>
+</tr>
+<tr>
+<td><code>session_history</code></td>
+<td>The conversation as the chat shows it — HTML</td>
+</tr>
+<tr>
+<td><code>last_turn_data.workflow_history</code></td>
+<td>One entry per turn: <code>user_query</code>, <code>profile_tag</code>, <code>turn_input_tokens</code>, <code>turn_output_tokens</code>, <code>turn_cost</code>, <code>tool_surface</code>, <code>kg_enrichment_event</code>, <code>grounding</code>, and the full <code>execution_trace</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>List the SQL of every turn of the most recent session:</p>
+<pre class="highlight"><code class="language-bash">f=$(ls -t tda_sessions/*/*.json | head -1)
+jq -r '.last_turn_data.workflow_history[]
+       | "Turn \(.turn) — \(.user_query)",
+         (.execution_trace[]
+          | select(.action.tool_name == "base_readQuery")
+          | "  [\(.result.status)] \(.action.arguments.sql)")' "$f"</code></pre>
+<p>Each <code>execution_trace</code> entry is an <code>action</code> (<code>tool_name</code>, <code>arguments</code>) and its <code>result</code> (<code>status</code>). The steps
+Live Status names appear there as <code>TDA_SystemLog</code> entries, with the step name in <code>action.arguments.message</code>:</p>
+<pre class="highlight"><code class="language-bash">jq -r '.last_turn_data.workflow_history[-1].execution_trace[]
+       | select(.action.tool_name == "TDA_SystemLog") | .action.arguments.message' "$f"</code></pre>
+<p>On a deployment with the Postgres session backend (<code>TDA_SESSION_BACKEND=postgres</code>) there are no files. The
+same turn is served, for your own sessions, by the route the reopened turn uses:</p>
+<pre class="highlight"><code>GET /api/session/&lt;session_id&gt;/turn/&lt;n&gt;/details</code></pre>
+<h3 id="the-server-log">The server log</h3>
+<p>The server writes its log to the terminal it was started from (<code>docker compose logs</code> for a container). Lines
+worth searching for:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Search for</th>
+<th>Tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Meta-planner generated plan (RAG cases:</code></td>
+<td>How many stored planner cases shaped the plan</td>
+</tr>
+<tr>
+<td><code>RAG retrieval: no planner repository bound</code></td>
+<td>The agent has no planner repository</td>
+</tr>
+<tr>
+<td><code>Component context enrichment injected into planner knowledge context</code></td>
+<td>The knowledge graph reached the plan</td>
+</tr>
+<tr>
+<td><code>FASTPATH REJECTED</code></td>
+<td>Why a phase was not run straight from the plan</td>
+</tr>
+<tr>
+<td><code>Using correction strategy:</code></td>
+<td>Which correction ran — <code>TableNotFoundStrategy</code>, <code>ColumnNotFoundStrategy</code>, <code>GenericCorrectionStrategy</code>, …</td>
+</tr>
+<tr>
+<td><code>[Cost Tracking]</code></td>
+<td>Provider, model, tokens and cost per call</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two more files sit under <code>logs/</code> in the project root:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logs/llm_conversation.log</code></td>
+<td>Every LLM call: <code>--- REASON FOR CALL ---</code> and the response</td>
+</tr>
+<tr>
+<td><code>logs/llm_conversation_history.log</code></td>
+<td>The full context of every call: user, session, history, system prompt and prompt</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>llm_conversation_history.log</code> answers <em>"did the model see it?"</em>: search it for the session id, then for
+the previous turn's answer or the table name you expected.</p>
+<p><strong class="checkpoint">Checkpoint</strong> You printed the SQL of the worked example's turn from the session record, and found the
+<code>Meta-planner generated plan</code> line for it in the log.</p>
+<h2 id="step-7-diagnose-from-a-script">Step 7 · Diagnose from a script</h2>
+<p>When you drive @FIT over REST (<a href="24-drive-an-agent-from-the-rest-api.html">guide 24</a>), the finished task carries
+the same evidence. With <code>UDERIA_URL</code>, <code>UDERIA_TOKEN</code> and <code>TASK_ID</code> set as in guide 24:</p>
+<pre class="highlight"><code class="language-bash">curl -s "$UDERIA_URL/api/v1/tasks/$TASK_ID" -H "Authorization: Bearer $UDERIA_TOKEN" \
+  | python3 -c '
+import json, sys
+task = json.load(sys.stdin)
+for e in task["events"]:
+    d = e.get("event_data") or {}
+    if not isinstance(d, dict) or not d.get("step"):
+        continue
+    print(d["step"])
+    if d["step"] == "Tool Execution Intent":
+        print("   ", (d.get("details") or {}).get("arguments", {}).get("sql"))
+print("answer:", task["result"]["final_answer_text"])'</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>In the task</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>events[].event_data.step</code></td>
+<td>The step names Live Status shows, in order</td>
+</tr>
+<tr>
+<td><code>events[]</code> with <code>event_type</code> <code>token_update</code></td>
+<td>Running token totals after each LLM call</td>
+</tr>
+<tr>
+<td><code>result.execution_trace</code></td>
+<td>The same <code>action</code> / <code>result</code> list as the session record</td>
+</tr>
+<tr>
+<td><code>intermediate_data</code></td>
+<td>Each successful tool result: <code>{tool_name, data}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A test can then assert on the SQL, not only on the answer: <em>the statement reads <code>SaleDetails</code></em>, <em>it never
+sums <code>TotalAmount</code></em>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The script prints the step names, the SQL of each tool call, and the answer.</p>
+<h2 id="step-8-climb-the-fixes-ladder">Step 8 · Climb the fixes ladder</h2>
+<p>Fix the first wrong link, with the cheapest rung that holds. Try a rung, ask again, read the trace again.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rung</th>
+<th>Fix</th>
+<th>Holds for</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Rephrase</strong> — name the table, the column, the measure</td>
+<td>This question</td>
+<td>The question box</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Change what the model sees</strong> — <strong>Tools in context</strong>, or switch a tool on</td>
+<td>Every question about that tool</td>
+<td><strong>Edit Profile</strong> → <strong>Data sources</strong> → <strong>Tools in context</strong>; <strong>Resources</strong> → <strong>MCP Tools &amp; Prompts</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Add a knowledge graph</strong></td>
+<td>Every question about those tables — names, columns, join keys up front</td>
+<td><a href="09-ground-an-agent-with-a-knowledge-graph.html">Guide 09</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Add planner repository cases</strong> — store the correct SQL for a question shape</td>
+<td>Every similar question; the stored case shapes the plan</td>
+<td><a href="07-teach-an-optimize-agent-with-planner-repositories.html">Guide 07 · Teach an Optimize agent with planner repositories</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>A stronger model</strong></td>
+<td>Judgement the lower rungs cannot supply</td>
+<td><a href="02-connect-an-llm-provider.html">Guide 02</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Tighten the gates</strong> — grounding and guardrails from <em>watch</em> to <em>enforce</em></td>
+<td>Answers that must not leave unchecked</td>
+<td><a href="19-set-answer-gates-and-posture-modes.html">Guide 19 · Set answer gates and posture modes</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Apply rung 1 to the worked example. In the same session, ask:</p>
+<pre class="highlight"><code>How much revenue did Accessory products bring in? Compute it from SaleDetails as Quantity times UnitPrice.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The answer is <strong>452.75</strong>, and <strong>Tool Execution Intent</strong> shows <code>SUM</code> over <code>Quantity</code> times
+<code>UnitPrice</code> from <code>SaleDetails</code>.</p>
+<p>Rung 1 fixed one answer. For the agent to get it right without being told, use rung 3 or 4: a graph tells
+@FIT which table holds the sale lines and how they join; a stored case for <em>revenue by product type</em> gives
+it the correct statement to adapt.</p>
+<h3 id="fixes-for-the-other-symptoms">Fixes for the other symptoms</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>First fix</th>
+<th>If it persists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong table</td>
+<td>Name it: <em>"using the Customers table"</em></td>
+<td>Rung 3 — the graph lists the tables and what each holds</td>
+</tr>
+<tr>
+<td>Empty result</td>
+<td>Name the stored value or the period: <em>"product type Accessory"</em>, <em>"in 2023"</em></td>
+<td>Rung 3 — the graph names the tables and columns; built with <strong>Validate against the source data</strong> on, it also carries the date shapes it sampled</td>
+</tr>
+<tr>
+<td>Refused or withheld</td>
+<td>Read the gate's details; if the gate was right, the answer was wrong — go back to step 3</td>
+<td>Rung 6 the other way: a gate set too strict for this agent</td>
+</tr>
+<tr>
+<td>Self-correction loop</td>
+<td>Read the last error under <strong>Persistent Failure</strong>; name the right table or column</td>
+<td>Rung 3; rung 5</td>
+</tr>
+<tr>
+<td>Ignores the previous turn</td>
+<td>Below</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Tool not offered</td>
+<td><strong>Tools in context</strong> → <em>All enabled tools</em> for one test; if that fixes it, keep <em>Relevant per turn</em> and name the tool's subject in the question</td>
+<td>Check the tool is switched on under <strong>Edit Profile</strong> → <strong>Resources</strong> → <strong>MCP Tools &amp; Prompts</strong>; a tool <em>Denied by authority</em> is a decision of the agent's owner, not a bug</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>When the agent ignores the previous turn:</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Where</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The context chip on the composer reads <strong>Turn summaries</strong> or <strong>Turn summaries · locked</strong></td>
+<td>Below the question box</td>
+<td>Click it (or press <strong>Shift + Alt</strong>) until it reads <strong>Full context</strong></td>
+</tr>
+<tr>
+<td>The previous turn's number badge is greyed out</td>
+<td>Beside its <strong>U</strong> avatar; its tooltip reads <em>Click to toggle context validity</em></td>
+<td>Click the badge to bring the turn back into context</td>
+</tr>
+<tr>
+<td>The <strong>CTX</strong> dot in the top status bar was clicked</td>
+<td>Its confirmation, <strong>Purge Agent Memory?</strong>, archives the context of all past turns</td>
+<td>Ask again, naming what you meant</td>
+</tr>
+<tr>
+<td><strong>History</strong> under <em>Condensed:</em> in the context window</td>
+<td>Step 5</td>
+<td>Start a new session for a new topic; <a href="11-tune-the-context-window.html">Guide 11</a> · Tune the context window</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="when-the-agent-is-focus">When the agent is Focus</h2>
+<p>A Focus agent answers from documents, not SQL. Its trace:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Stage: Retrieval - Searching Knowledge (N collections)</strong></td>
+<td>Which collections were searched. A missing one is not assigned to the agent</td>
+</tr>
+<tr>
+<td><strong>Stage: Reranking - N documents processed (…)</strong></td>
+<td>Present when <strong>LLM Reranking</strong> is on for the collection</td>
+</tr>
+<tr>
+<td><strong>Stage: Retrieval - N chunks retrieved in … ms</strong></td>
+<td>Each chunk with its <strong>Relevance</strong> and <strong>Source</strong>. The answer can only be as good as these chunks. (Reopening a past turn shows this as <strong>Knowledge Retrieved (N chunks)</strong>)</td>
+</tr>
+<tr>
+<td><strong>LLM Synthesis Execution</strong> → <strong>LLM Synthesis Results</strong></td>
+<td>The answer being written from them</td>
+</tr>
+<tr>
+<td><strong>Grounding Gate</strong> · <strong>Citation Check</strong> · <strong>Honesty Gate</strong></td>
+<td>Present when those checks are on and acted</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>No relevant knowledge found. Try rephrasing or check your knowledge repositories.</em></td>
+<td>No chunk reached the relevance threshold</td>
+<td>Rephrase with the documents' own words; or lower <strong>Min Relevance Score</strong> — <strong>Edit Profile</strong> → <strong>Resources</strong> → <strong>Advanced Settings</strong> (the global default, <strong>Document Retrieval Minimum Relevance</strong> under <strong>Administration</strong> → <strong>Config</strong> → <strong>AI &amp; Knowledge</strong>, is <code>0.30</code>)</td>
+</tr>
+<tr>
+<td>The answer quotes the wrong document</td>
+<td>The wrong chunks scored highest</td>
+<td>Read <strong>Source</strong> on each chunk; switch on <strong>LLM Reranking</strong> for the collection; remove the misleading document</td>
+</tr>
+<tr>
+<td>The answer misses part of the topic</td>
+<td>Too few chunks</td>
+<td>Raise <strong>Max Documents</strong> (1–20; the global default is 3)</td>
+</tr>
+<tr>
+<td>The answer adds facts that are in no chunk</td>
+<td>The model filled a gap</td>
+<td><a href="19-set-answer-gates-and-posture-modes.html">Guide 19 · Set answer gates and posture modes — the grounding gate checks answers against the retrieved chunks</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Building a Focus agent and its repositories: <a href="06-create-a-knowledge-repository-and-a-focus-agent.html">Guide 06</a> · Create a knowledge repository and a Focus agent.</p>
+<h2 id="when-the-agent-is-coordinate">When the agent is Coordinate</h2>
+<p>A Coordinate agent's answer is an expert's answer, or a synthesis of several
+(<a href="08-build-a-coordinate-agent.html">guide 08</a>). Find out which expert answered, then troubleshoot that expert.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LLM Routing Execution</strong></td>
+<td>Which experts the coordinator chose and what it asked each</td>
+</tr>
+<tr>
+<td><strong>Invoking Expert: @TAG</strong></td>
+<td>The expert that ran. Its full turn is in its own session, indented under the coordinator's session in the session list</td>
+</tr>
+<tr>
+<td><strong>Expert @TAG Completed (…s)</strong> / <strong>Expert @TAG Failed</strong></td>
+<td>Whether it answered</td>
+</tr>
+<tr>
+<td><strong>Synthesis Skipped</strong> or <strong>LLM Synthesis Execution</strong> → <strong>LLM Synthesis Results</strong></td>
+<td>The expert's answer passed through as it was, or was rewritten with others</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The wrong expert answered</td>
+<td>Routing reads the experts' <strong>Description</strong> fields; two overlap</td>
+<td>Sharpen the descriptions (guide 08)</td>
+</tr>
+<tr>
+<td>No expert was invoked</td>
+<td>The coordinator answered from its own model</td>
+<td>Make the descriptions say plainly what each expert knows</td>
+</tr>
+<tr>
+<td>The expert's own answer is right, the final answer is not</td>
+<td>The synthesis call rewrote or dropped figures</td>
+<td>Compare <strong>Expert @TAG Completed</strong> with the answer; for lists, switch on <strong>Full data</strong> for that Optimize expert (guide 08, step 8)</td>
+</tr>
+<tr>
+<td>The expert's own answer is wrong</td>
+<td>The fault is in the expert</td>
+<td>Open the expert's session and start again at step 3 of this guide</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="33:1"> <span>You know which of 452.75, 1,180.74 or 430.80 @FIT reported, and why.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="33:2"> <span>You found the SQL in <strong>Tool Execution Intent</strong> and the figure in <strong>Tool Execution Result</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="33:3"> <span>You reopened an earlier turn from its <strong>U</strong> avatar.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="33:4"> <span>You read the <strong>Context Window Assembly</strong> card and the <strong>Last Turn</strong> counter.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="33:5"> <span>You printed a turn's SQL from the session record or from a REST task.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="33:6"> <span>After rung 1, @FIT answered <strong>452.75</strong>.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Live Status is empty</td>
+<td>The panel was hidden, or you are viewing another session</td>
+<td>Open the session; click a <strong>U</strong> avatar — reopening a turn opens the panel</td>
+</tr>
+<tr>
+<td>Clicking the <strong>U</strong> avatar does nothing</td>
+<td>The question has no answer yet, so it has no turn number</td>
+<td>Wait for the answer; only answered turns can be reopened</td>
+</tr>
+<tr>
+<td>No step named <strong>Tool Execution Intent</strong></td>
+<td>The turn ran no tool — it answered from the plan, from findings of an earlier turn, or from the model</td>
+<td>Read <strong>Strategic Meta-Plan Generated</strong>; if the figure came from an earlier turn, reopen that turn</td>
+</tr>
+<tr>
+<td><code>tda_sessions/</code> holds no file for the session</td>
+<td>The deployment uses the Postgres session backend</td>
+<td>Use <code>GET /api/session/&lt;session_id&gt;/turn/&lt;n&gt;/details</code></td>
+</tr>
+<tr>
+<td>The REST task answers <code>404</code></td>
+<td>Tasks are kept for 24 hours (<code>TDA_TASK_RETENTION_HOURS</code>)</td>
+<td>Read the session record instead</td>
+</tr>
+<tr>
+<td><code>logs/llm_conversation_history.log</code> does not exist</td>
+<td>The server runs in a container</td>
+<td>Read it inside the container, or from the mounted project directory</td>
+</tr>
+<tr>
+<td>Rung 1 still gives the wrong figure</td>
+<td>The model ignored the instruction</td>
+<td>Read the SQL again; try rung 5 on this question to see whether a stronger model follows it</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Trace</strong> — the ordered steps of a turn; the same list in Live Status, the session record
+  (<code>execution_trace</code>) and the REST task (<code>events</code>).</li>
+<li><strong>Tool Execution Intent</strong> and <strong>Tool Execution Result</strong> — the call as sent, and what came back: the two
+  steps that settle most wrong-number questions.</li>
+<li><strong>Reopened turn</strong> — any earlier turn's trace, loaded again from the session.</li>
+<li><strong>Context window snapshot</strong> — the per-module budget of the turn, with condensation and the <strong>RAG</strong> badge;
+  see <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/CONTEXT_WINDOW_ARCHITECTURE.md" target="_blank" rel="noopener">Context window architecture</a>.</li>
+<li><strong>Session record</strong> — <code>chat_object</code>, <code>session_history</code> and <code>last_turn_data.workflow_history</code>; see
+  <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/SESSION_ARCHITECTURE.md" target="_blank" rel="noopener">Session architecture</a>.</li>
+<li><strong>Self-correction</strong> — the platform's retry of a failed tool call, with or without an LLM; see
+  <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/FUSION_OPTIMIZER_ARCHITECTURE.md" target="_blank" rel="noopener">Fusion Optimizer architecture</a>.</li>
+<li><strong>Grain</strong> — what one row of a table stands for. <code>Sales</code> has one row per sale, <code>SaleDetails</code> one per product
+  in a sale; summing a per-sale figure over per-line rows counts it more than once.</li>
+<li><strong>Fixes ladder</strong> — from rephrasing one question to changing what every turn sees; climb only as far as
+  the fix needs.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="09-ground-an-agent-with-a-knowledge-graph.html">Guide 09 · Ground an agent with a knowledge graph</a></td>
+<td>Give @FIT the schema, the join keys and the stored values up front</td>
+</tr>
+<tr>
+<td><a href="07-teach-an-optimize-agent-with-planner-repositories.html">Guide 07 · Teach an Optimize agent with planner repositories</a></td>
+<td>Store the correct SQL so similar questions start from it</td>
+</tr>
+<tr>
+<td><a href="10-control-what-the-agent-sees.html">Guide 10 · Control what the agent sees: tool surface, components, skills</a></td>
+<td>Fewer tools and components per turn: cheaper and fewer wrong picks</td>
+</tr>
+<tr>
+<td><a href="19-set-answer-gates-and-posture-modes.html">Guide 19 · Set answer gates and posture modes</a></td>
+<td>Hold back answers that cannot be traced to their data</td>
+</tr>
+<tr>
+<td><a href="17-read-the-trust-circle.html">Guide 17 · Read the Trust Circle in ten minutes</a></td>
+<td>Find the turns behind a red station, then troubleshoot them here</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="32-upgrade-a-deployment-safely.html"><span>Previous</span>32 · Upgrade a deployment safely</a><span></span></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/33-troubleshoot-a-bad-answer.md" target="_blank" rel="noopener"><code>docs/guides/howto/33-troubleshoot-a-bad-answer.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

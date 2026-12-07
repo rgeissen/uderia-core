@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Schedule a recurring report — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">13 · Schedule a recurring report</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 13 · Track 3 — Components in practice · about 25 minutes</p>
+    <h1>Schedule a recurring report</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-check-that-the-deployment-runs-scheduled-tasks" class="lvl-2">Step 1 · Check that the deployment runs scheduled tasks</a><a href="#step-2-switch-on-the-task-scheduler-for-fit" class="lvl-2">Step 2 · Switch on the Task Scheduler for @FIT</a><a href="#step-3-ask-for-a-schedule" class="lvl-2">Step 3 · Ask for a schedule</a><a href="#step-4-read-the-task-list" class="lvl-2">Step 4 · Read the task list</a><a href="#step-5-run-it-now" class="lvl-2">Step 5 · Run it now</a><a href="#step-6-read-the-run-history" class="lvl-2">Step 6 · Read the run history</a><a href="#step-7-choose-where-the-results-go" class="lvl-2">Step 7 · Choose where the results go</a><a href="#step-8-set-the-policies" class="lvl-2">Step 8 · Set the policies</a><a href="#step-9-pause-resume-and-delete" class="lvl-2">Step 9 · Pause, resume and delete</a><a href="#step-10-the-same-over-the-rest-api" class="lvl-2">Step 10 · The same over the REST API</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>checked that the deployment's scheduler is on, and switched on the <strong>Task Scheduler</strong> component for <strong>@FIT</strong>;</li>
+<li>asked @FIT, in plain words, to answer a question <strong>every weekday at 08:00 UTC</strong>;</li>
+<li>run the task <strong>now</strong>, read the run in its own session, and read its <strong>run history</strong>;</li>
+<li>chosen where results go — the session only, <strong>Files</strong>, <strong>email</strong> or a <strong>webhook</strong>;</li>
+<li>set the overlap policy, a token budget and the session context, then paused and deleted the task;</li>
+<li>done the same over the <strong>REST API</strong>.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Check the deployment] --&gt; B[2 · Switch on for @FIT]
+    B --&gt; C[3 · Ask for a schedule]
+    C --&gt; D[4 · Read the task list]
+    D --&gt; E[5 · Run it now]
+    E --&gt; F[6 · Run history]
+    F --&gt; G[7 · Where results go]
+    G --&gt; H[8 · Policies]
+    H --&gt; I[9 · Pause and delete]
+    I --&gt; J[10 · REST]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>A <strong>scheduled task</strong> is a question, an agent and a timer. When the timer fires, the question runs through the
+<strong>same pipeline</strong> as a question you type — same agent, same model, same tools, same answer gates. Nothing
+is special about a scheduled answer except that nobody asked for it at that moment.</p>
+<pre class="mermaid">flowchart LR
+    T[Timer fires] --&gt; O{Previous run still going?}
+    O -- skip / queue / allow --&gt; S[Session: new, or the pinned one]
+    S --&gt; P[Same pipeline as a typed question]
+    P --&gt; B{Over the token budget?}
+    B -- no --&gt; D[Delivery: session · Files · email · webhook]
+    B -- yes --&gt; E[Run recorded as Error, nothing delivered]
+    D --&gt; H[Run history]
+    E --&gt; H</pre>
+<p>Two switches must both be on:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Switch</th>
+<th>Who</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The deployment runs user tasks</td>
+<td>Administrator</td>
+<td><strong>Administration</strong> → <strong>Components</strong> → <strong>Task Scheduler</strong> → <strong>Profile Jobs</strong> (on by default)</td>
+</tr>
+<tr>
+<td>The agent may schedule</td>
+<td>Agent owner</td>
+<td><strong>Edit Profile</strong> → <strong>Capabilities</strong> → <strong>Component Configuration</strong> → <strong>Task Scheduler</strong> (off for new agents)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>All schedules are in UTC.</strong></p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong>, an activated Optimize agent on the demo server
+  <strong>Uderia demo — read-only (fitness_db)</strong>.</li>
+<li>For step 1, an administrator account (the <code>admin</code> of guide 01 will do).</li>
+<li>Optional, for email delivery in step 7: access to the server's environment variables (the operator).</li>
+<li>Optional, for step 10: an access token and @FIT's profile id (<a href="24-drive-an-agent-from-the-rest-api.html">guide 24</a>, steps 1–2).</li>
+<li>The Task Scheduler ships in the public core; nothing here needs the enterprise package.</li>
+</ul>
+<hr>
+<h2 id="step-1-check-that-the-deployment-runs-scheduled-tasks">Step 1 · Check that the deployment runs scheduled tasks</h2>
+<p>As an administrator:</p>
+<ol>
+<li>Open <strong>Administration</strong> → the <strong>Components</strong> tab → <strong>Task Scheduler</strong> in its left column.</li>
+<li>Read the <strong>Overview</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Quick Stats</strong> → <strong>Profile Jobs</strong> · <em>N tasks · Enabled</em></td>
+<td>The engine runs; N is every job it holds, the deployment's own maintenance jobs included</td>
+</tr>
+<tr>
+<td><strong>Quick Stats</strong> → <strong>Profile Jobs</strong> · <em>APScheduler not installed</em></td>
+<td>The scheduling library is missing — see <em>If something goes wrong</em></td>
+</tr>
+<tr>
+<td><strong>Global Access</strong> → <strong>Profile Jobs enabled</strong> (toggle on)</td>
+<td>User-created tasks fire. Switching it off stops them for every user at once; tasks are kept</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li>The component itself must be available: under <strong>Administration</strong> → <strong>Config</strong> → <strong>Features</strong> →
+   <strong>Component Management</strong>, <strong>All components available</strong> is the default. In <strong>Selective</strong> mode,
+   <strong>Task Scheduler</strong> must stay checked. The <strong>Users</strong> tab of the Task Scheduler page can withhold it from
+   one user (<em>Per-user access to user-created scheduled tasks</em>).</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> <strong>Profile Jobs enabled</strong> is on.</p>
+<blockquote>
+<p><strong>Platform Jobs</strong> beside it are the deployment's own maintenance jobs (quota resets, database backup,
+price sync, knowledge-repository sync). They have their own toggle and are not part of this guide.</p>
+</blockquote>
+<h2 id="step-2-switch-on-the-task-scheduler-for-fit">Step 2 · Switch on the Task Scheduler for @FIT</h2>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → the <strong>Optimize</strong> tab.</li>
+<li>On the <strong>@FIT</strong> card: <strong>More options</strong> (⋯) → <strong>Edit Profile</strong>.</li>
+<li><strong>Capabilities</strong> → open <strong>Component Configuration</strong> → switch on <strong>Task Scheduler</strong>.</li>
+<li>Press <strong>Save Profile</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> Reopen the dialog: the <strong>Task Scheduler</strong> row is on. The companion skill
+<strong>scheduler-expert</strong>, which teaches cron syntax and the choice of policies, follows the component on
+automatically.</p>
+<blockquote>
+<p>If you signed @FIT (<a href="18-sign-attest-and-activate.html">guide 18</a>), its components are part of what was
+signed: this edit changes the agent, so sign it again.</p>
+</blockquote>
+<h2 id="step-3-ask-for-a-schedule">Step 3 · Ask for a schedule</h2>
+<p>In <strong>Reasoning</strong>, start a new session, choose <strong>@FIT</strong> and ask:</p>
+<pre class="highlight"><code>Every weekday at 8:00 UTC, run "Show the open service tickets by product type" for me.
+Name the task Open tickets by product type, and use a new session for each run.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The answer shows a confirmation card marked <strong>Task Created</strong>:</p>
+<ul>
+<li><code>Task "Open tickets by product type" scheduled — Weekdays at 8:00 AM (UTC) · runs in new session</code></li>
+<li>the schedule again, <em>Weekdays at 8:00 AM (UTC)</em>, and up to five chips with the next runs;</li>
+<li><strong>View in Canvas</strong>, which opens the task list (step 4).</li>
+</ul>
+<p>@FIT stored the cron expression <code>0 8 * * 1-5</code> and your question word for word.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>If you write</th>
+<th>The agent schedules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>every weekday at 8:00 UTC</em></td>
+<td><code>0 8 * * 1-5</code></td>
+</tr>
+<tr>
+<td><em>every day at 9:00 UTC</em></td>
+<td><code>0 9 * * *</code> (<em>Daily at 9:00 AM (UTC)</em>)</td>
+</tr>
+<tr>
+<td><em>every Monday at 9:00 UTC</em></td>
+<td><code>0 9 * * 1</code> (<em>Weekly on Mon at 9:00 AM (UTC)</em>)</td>
+</tr>
+<tr>
+<td><em>every hour</em></td>
+<td><code>0 * * * *</code> (<em>Every hour (on the hour)</em>)</td>
+</tr>
+<tr>
+<td><em>every 30 minutes</em></td>
+<td><code>interval:30m</code> (<em>Every 30 minutes</em>) — also <code>interval:2h</code>, <code>interval:1d</code>, <code>interval:300s</code></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Convert your local time.</strong> 08:00 in Berlin is 07:00 UTC in winter and 06:00 UTC in summer. Ask for
+the UTC time you mean; a fixed UTC time moves against your clock when daylight saving changes.</p>
+</blockquote>
+<p>If you leave out the session part, @FIT may ask whether each run should start a <strong>new</strong> session or run in
+<strong>this</strong> one — step 8 explains the difference.</p>
+<h2 id="step-4-read-the-task-list">Step 4 · Read the task list</h2>
+<p>Press <strong>View in Canvas</strong> on the card, or ask:</p>
+<pre class="highlight"><code>Show my scheduled tasks.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The <strong>Task Scheduler</strong> panel opens beside the chat with one card:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>On the card</th>
+<th>Reads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Status</td>
+<td><strong>Active</strong> (green dot); <strong>Paused</strong> or <strong>Failed</strong> otherwise</td>
+</tr>
+<tr>
+<td>Name and schedule</td>
+<td><strong>Open tickets by product type</strong> · <em>Weekdays at 8:00 AM (UTC)</em></td>
+</tr>
+<tr>
+<td>Question</td>
+<td><em>Show the open service tickets by product type</em></td>
+</tr>
+<tr>
+<td>Badges</td>
+<td><strong>new session</strong> (or <strong>current session</strong>), and the delivery channel when one is set</td>
+</tr>
+<tr>
+<td><strong>Next (UTC)</strong></td>
+<td>The next five runs, as chips</td>
+</tr>
+<tr>
+<td>Buttons</td>
+<td><strong>Run here</strong> · <strong>Background</strong> · <strong>Pause</strong> · <strong>Delete</strong>, and <em>never run</em> until the first run</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same tasks, with a form to edit every field, are under <strong>Components</strong> → the <strong>Task Scheduler</strong> card →
+the <strong>Jobs</strong> tab → <strong>Profile Jobs</strong> (<strong>New Task</strong> creates one without a conversation).</p>
+<h2 id="step-5-run-it-now">Step 5 · Run it now</h2>
+<p>On the card, press <strong>Background</strong>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The button reads <strong>Triggered</strong>. A new session appears in the sidebar with a purple left
+edge and the line <em>Scheduled task: Open tickets by product type</em>. Open it:</p>
+<ul>
+<li>the question carries a <strong>Scheduled</strong> tag beside <em>You</em>;</li>
+<li>the answer lists the open tickets per product type:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Product type</th>
+<th>Open tickets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stationary Bike</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Treadmill</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Elliptical</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Home Gym</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Rower</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Weights</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Accessory</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Air Bike</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Bench</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Barbell</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Elliptical Hybrid</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Rack</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>35 open tickets in total. <em>(Values as of December 2026.)</em></p>
+<p>Two other ways to start a run:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>How</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ask @FIT: <em>"Run the Open tickets by product type task now."</em></td>
+<td>A card marked <strong>Task Triggered</strong>: <code>Task "…" triggered — run ID …</code></td>
+</tr>
+<tr>
+<td><strong>Run here</strong> on the card</td>
+<td>The panel closes and the question is asked in <em>your current</em> chat, as if you typed it. This is not a scheduled run and does not appear in the run history</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Background</strong> and the conversation start a run even while the task is paused.</p>
+<h2 id="step-6-read-the-run-history">Step 6 · Read the run history</h2>
+<p>Ask:</p>
+<pre class="highlight"><code>Show the run history of the Open tickets by product type task.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> A card marked <strong>Run History</strong>, and the panel switches to the history: <strong>← All Tasks</strong>, then
+one entry per run — its status (<strong>Success</strong>, <strong>Error</strong>, <strong>Skipped</strong>, …), start time, duration and the
+beginning of the answer. <strong>← All Tasks</strong> returns to the cards.</p>
+<p>In <strong>Components</strong> → <strong>Task Scheduler</strong> → <strong>Jobs</strong> → <strong>Profile Jobs</strong>, select the task and press
+<strong>Load history</strong> under <strong>Recent Runs</strong> for the same list.</p>
+<h2 id="step-7-choose-where-the-results-go">Step 7 · Choose where the results go</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Ask @FIT, for example</th>
+<th>Setup</th>
+<th>What arrives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>None</em> (default)</td>
+<td>—</td>
+<td>—</td>
+<td>The answer in the run's session only</td>
+</tr>
+<tr>
+<td><strong>Files</strong></td>
+<td><em>"Change the Open tickets by product type task to keep each run in Files."</em></td>
+<td>None</td>
+<td>Each successful run's answer and tables, kept as one series under the task — a history you can compare and download (<a href="16-work-with-files-and-file-stores.html">guide 16</a>)</td>
+</tr>
+<tr>
+<td><strong>Email</strong></td>
+<td><em>"…send each run by email to ops@example.com."</em></td>
+<td>The operator configures an email provider (below)</td>
+<td>Subject <code>[Uderia] Scheduled task: &lt;task name&gt;</code>; the body is the first 500 characters of the answer, plus the names of kept files</td>
+</tr>
+<tr>
+<td><strong>Webhook</strong></td>
+<td><em>"…post each run to https://hooks.example.com/uderia with bearer token …"</em></td>
+<td>A URL that accepts a JSON <code>POST</code></td>
+<td><code>task_id</code>, <code>task_name</code>, <code>session_id</code>, <code>result</code>, <code>files</code>, <code>completed_at</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> A card marked <strong>Task Updated</strong>; the task card carries the channel as a badge (<code>files</code>,
+<code>email</code>, <code>webhook</code>).</p>
+<p>Email and webhook can keep the run in Files as well — ask for both. For a full table, prefer Files: an email
+carries only the beginning of the answer and names the kept files instead of attaching them.</p>
+<p><strong>Email provider (operator).</strong> Set these in the server's environment and restart:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>EMAIL_PROVIDER</code></th>
+<th>Also set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>smtp</code></td>
+<td><code>SMTP_HOST</code>, <code>SMTP_PORT</code> (default <code>587</code>), <code>SMTP_USERNAME</code>, <code>SMTP_PASSWORD</code>, <code>SMTP_FROM_EMAIL</code></td>
+</tr>
+<tr>
+<td><code>sendgrid</code></td>
+<td><code>SENDGRID_API_KEY</code>, <code>SENDGRID_FROM_EMAIL</code></td>
+</tr>
+<tr>
+<td><code>aws_ses</code></td>
+<td><code>AWS_SES_REGION</code> (default <code>us-east-1</code>), <code>AWS_SES_FROM_EMAIL</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A delivery that fails is logged on the server; the run itself still reads <strong>Success</strong>.</p>
+<blockquote>
+<p><strong>Gmail.</strong> A fourth channel, <code>google_mail</code>, sends through the user's connected Google account. The agent
+does not offer it; set it over REST (step 10) with <code>"output_channel": "google_mail"</code>. It needs the
+administrator's Google sign-in app and your account connected (<a href="28-connect-google-microsoft-365-or-slack.html">Guide 28</a> · Connect Google, Microsoft 365
+or Slack accounts).</p>
+</blockquote>
+<h2 id="step-8-set-the-policies">Step 8 · Set the policies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Values</th>
+<th>Choose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Session context</strong></td>
+<td><strong>new</strong> (default) — a fresh session per run, no history · <strong>current</strong> — every run in the conversation where you created the task, with its history</td>
+<td><em>new</em> for a report that stands alone; <em>current</em> to continue a line of work</td>
+</tr>
+<tr>
+<td><strong>Overlap policy</strong></td>
+<td><strong>skip</strong> (default) — a run that fires while the previous one is still going is recorded as <strong>Skipped</strong> · <strong>queue</strong> — it waits up to 5 minutes for the previous run, then runs · <strong>allow</strong> — both run</td>
+<td><em>skip</em> for reports; <em>allow</em> only for questions that can safely run twice at once</td>
+</tr>
+<tr>
+<td><strong>Token budget per run</strong></td>
+<td>A number, or none</td>
+<td>A run that uses more tokens is recorded as <strong>Error</strong> (<em>Token budget exceeded (… &gt; …)</em>) and nothing is delivered. The run is not stopped midway: the budget is checked when it ends</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ask, for example:</p>
+<pre class="highlight"><code>Set the token budget of the Open tickets by product type task to 30000 tokens per run.</code></pre>
+<p>The <strong>Jobs</strong> form (step 4) edits <strong>Overlap Policy</strong> and <strong>Max Tokens per Run</strong> directly. The session context is
+fixed when the task is created by conversation: to run a task inside a conversation, ask for it there with
+<em>"run it in this session"</em>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> A card marked <strong>Task Updated</strong>.</p>
+<h2 id="step-9-pause-resume-and-delete">Step 9 · Pause, resume and delete</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Do</th>
+<th>Where</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pause</td>
+<td><strong>Pause</strong> on the card, or ask <em>"Pause the Open tickets by product type task."</em></td>
+<td>Card reads <strong>Paused</strong>; no more timed runs (<strong>Background</strong> still works); the card for the conversation reads <strong>Task Paused</strong></td>
+</tr>
+<tr>
+<td>Resume</td>
+<td><strong>Resume</strong> on the card, or ask to enable it</td>
+<td><strong>Active</strong> again; the conversation card reads <strong>Task Enabled</strong></td>
+</tr>
+<tr>
+<td>Delete</td>
+<td><strong>Delete</strong> on the card → confirm <em>Delete "Open tickets by product type"? This cannot be undone.</em> — or ask to delete it</td>
+<td>The card disappears; the conversation card reads <strong>Task Deleted</strong>. The run history goes with it</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> After deleting, <em>"Show my scheduled tasks"</em> reports <strong>0 scheduled tasks</strong>, and the panel says
+<em>No scheduled tasks yet.</em></p>
+<h2 id="step-10-the-same-over-the-rest-api">Step 10 · The same over the REST API</h2>
+<p>With <code>UDERIA_URL</code>, <code>UDERIA_TOKEN</code> and <code>FIT_PROFILE_ID</code> set as in <a href="24-drive-an-agent-from-the-rest-api.html">guide 24</a>:</p>
+<pre class="highlight"><code class="language-bash"># Is the engine running?
+curl -s "$UDERIA_URL/api/v1/scheduler/status" -H "Authorization: Bearer $UDERIA_TOKEN"
+# {"globally_enabled": true, "job_count": &lt;every job the engine holds&gt;, "running": true}
+
+# Create the task
+TASK_ID=$(curl -s -X POST "$UDERIA_URL/api/v1/scheduled-tasks" \
+  -H "Authorization: Bearer $UDERIA_TOKEN" -H "Content-Type: application/json" \
+  -d "{\"name\": \"Open tickets by product type\",
+       \"profile_id\": \"$FIT_PROFILE_ID\",
+       \"prompt\": \"Show the open service tickets by product type\",
+       \"schedule\": \"0 8 * * 1-5\",
+       \"output_channel\": \"files\",
+       \"overlap_policy\": \"skip\",
+       \"max_tokens_per_run\": 30000}" \
+  | python3 -c "import json,sys; print(json.load(sys.stdin)['task']['id'])")
+
+# Run it now, then read its runs
+curl -s -X POST "$UDERIA_URL/api/v1/scheduled-tasks/$TASK_ID/run-now" -H "Authorization: Bearer $UDERIA_TOKEN"
+# {"status": "triggered", "task_id": "sched-..."}
+curl -s "$UDERIA_URL/api/v1/scheduled-tasks/$TASK_ID/runs?limit=5" -H "Authorization: Bearer $UDERIA_TOKEN"
+
+# Pause, then delete
+curl -s -X PUT "$UDERIA_URL/api/v1/scheduled-tasks/$TASK_ID" -H "Authorization: Bearer $UDERIA_TOKEN" \
+  -H "Content-Type: application/json" -d '{"enabled": false}'
+curl -s -X DELETE "$UDERIA_URL/api/v1/scheduled-tasks/$TASK_ID" -H "Authorization: Bearer $UDERIA_TOKEN"</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/scheduled-tasks</code></td>
+<td>Your tasks (<code>?profile_id=</code> for one agent's), each with its schedule in words and next runs</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/scheduled-tasks</code></td>
+<td>Create. Requires <code>name</code>, <code>profile_id</code>, <code>prompt</code>, <code>schedule</code>; optional <code>output_channel</code>, <code>output_config</code>, <code>overlap_policy</code>, <code>max_tokens_per_run</code></td>
+</tr>
+<tr>
+<td><code>GET</code> · <code>PUT</code> · <code>DELETE</code></td>
+<td><code>/api/v1/scheduled-tasks/&lt;id&gt;</code></td>
+<td>Read · change (<code>"enabled": false</code> pauses) · delete</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/scheduled-tasks/&lt;id&gt;/runs</code></td>
+<td>Run history (<code>?limit=</code>, default 20, at most 100)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/scheduled-tasks/&lt;id&gt;/run-now</code></td>
+<td>Run once now</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/scheduler/status</code></td>
+<td><code>running</code>, <code>globally_enabled</code>, <code>job_count</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>output_config</code> carries the channel's settings: <code>{"to_address": "…"}</code> for email, <code>{"webhook_url": "…",
+"bearer_token": "…"}</code> for a webhook, and <code>"keep_in_files": true</code> beside either. A task created over REST
+always starts a new session per run. When the component is withheld from you, the create call answers
+<code>403</code> with <code>"code": "component_not_available"</code>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> <code>run-now</code> answers <code>"status": "triggered"</code>. <code>/runs</code> lists the run as <code>"running"</code>, and as
+<code>"success"</code> once @FIT has answered.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="13:1"> <span><strong>Profile Jobs enabled</strong> is on (administrator).</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="13:2"> <span>@FIT's <strong>Task Scheduler</strong> component is on.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="13:3"> <span>Asking in plain words produced a <strong>Task Created</strong> card with <em>Weekdays at 8:00 AM (UTC)</em>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="13:4"> <span><strong>Background</strong> started a run in a new session, tagged <strong>Scheduled</strong>, listing 35 open tickets.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="13:5"> <span>The run history lists that run as <strong>Success</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="13:6"> <span>A delivery channel shows on the card as a badge.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="13:7"> <span>Pausing turned the card to <strong>Paused</strong>; deleting removed it.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>@FIT answers the question instead of scheduling it</td>
+<td>The Task Scheduler is off for @FIT</td>
+<td>Step 2</td>
+</tr>
+<tr>
+<td>The Task Scheduler row reads <strong>Disabled globally</strong>, or REST answers <code>component_not_available</code></td>
+<td>An administrator withheld the component</td>
+<td>Step 1, item 3</td>
+</tr>
+<tr>
+<td><em>APScheduler not installed</em> in <strong>Quick Stats</strong>; <code>"running": false</code></td>
+<td>The scheduling library is missing from the server's environment</td>
+<td>Install the requirements again (<code>pip install -r requirements.txt</code>; it lists <code>apscheduler</code>) and restart</td>
+</tr>
+<tr>
+<td>Tasks exist but never fire</td>
+<td><strong>Profile Jobs</strong> is switched off</td>
+<td>Step 1</td>
+</tr>
+<tr>
+<td>The run came an hour early or late</td>
+<td>The schedule is UTC</td>
+<td>Convert your local time (step 3)</td>
+</tr>
+<tr>
+<td>A run was missed while the server was down</td>
+<td>Missed runs are not caught up after a restart; a run more than 60 seconds late is dropped</td>
+<td>Press <strong>Background</strong> to run it once</td>
+</tr>
+<tr>
+<td>The card shows no <strong>Next (UTC)</strong> row</td>
+<td>The schedule could not be read</td>
+<td>Ask @FIT to change the schedule, or correct it in the <strong>Jobs</strong> form — the field shows the schedule in words as you type</td>
+</tr>
+<tr>
+<td>A run reads <strong>Skipped</strong></td>
+<td>The previous run was still going (overlap policy <em>skip</em>)</td>
+<td>Expected; choose <em>queue</em> if no run may be missed (step 8)</td>
+</tr>
+<tr>
+<td>A run reads <strong>Error</strong> with <em>Token budget exceeded</em></td>
+<td>The run used more tokens than its budget</td>
+<td>Raise the budget, or narrow the question</td>
+</tr>
+<tr>
+<td>No email arrives, but the run reads <strong>Success</strong></td>
+<td>No email provider configured, or delivery failed</td>
+<td>Step 7, <em>Email provider</em>; the server log names the failure</td>
+</tr>
+<tr>
+<td>The new run's session does not appear while you watch</td>
+<td>The live notice was missed (it is sent only to an open page)</td>
+<td>Reload the page; the session is there</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Task Scheduler</strong> (<code>TDA_Scheduler</code>) — the component that creates, lists, changes, runs and deletes
+  scheduled tasks from a conversation; its companion skill <strong>scheduler-expert</strong> carries cron and policy
+  judgement.</li>
+<li><strong>Scheduled task</strong> — a question, an agent, a schedule (cron or <code>interval:</code>), all in UTC; it runs through
+  the same pipeline as a typed question.</li>
+<li><strong>Profile Jobs</strong> — the deployment switch for user tasks; <strong>Platform Jobs</strong> are the deployment's own.</li>
+<li><strong>Session context</strong>, <strong>overlap policy</strong>, <strong>token budget</strong> — the three policies of a task.</li>
+<li><strong>Delivery channels</strong> — none, Files, email, webhook (and Gmail over REST).</li>
+<li><strong>Scheduled</strong> — the tag on a question that a timer, not a person, asked.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="12-from-a-chart-to-a-dashboard-tile.html">Guide 12 · From a chart to a dashboard tile</a></td>
+<td>Keep the same figures on a dashboard you refresh by hand</td>
+</tr>
+<tr>
+<td><a href="16-work-with-files-and-file-stores.html">Guide 16 · Work with files and file stores</a></td>
+<td>Find, compare and download the series of kept runs</td>
+</tr>
+<tr>
+<td><a href="24-drive-an-agent-from-the-rest-api.html">Guide 24 · Drive an agent from the REST API</a></td>
+<td>Tokens, sessions and polling for the REST calls of step 10</td>
+</tr>
+<tr>
+<td><a href="14-build-a-flow.html">Guide 14 · Build a flow</a></td>
+<td>Schedule a whole flow: a task whose question is <em>Execute flow <flow id></em></td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="12-from-a-chart-to-a-dashboard-tile.html"><span>Previous</span>12 · From a chart to a dashboard tile</a><a class="next" href="14-build-a-flow.html"><span>Next</span>14 · Build a flow</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/13-schedule-a-recurring-report.md" target="_blank" rel="noopener"><code>docs/guides/howto/13-schedule-a-recurring-report.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · Read the Trust Circle in ten minutes — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">17 · Read the Trust Circle in ten minutes</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 17 · Track 4 — Trust and governance · about 10 minutes</p>
+    <h1>Read the Trust Circle in ten minutes</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-give-fit-a-record" class="lvl-2">Step 1 · Give @FIT a record</a><a href="#step-2-open-the-ring-on-fit" class="lvl-2">Step 2 · Open the ring on @FIT</a><a href="#step-3-read-the-verdict-line" class="lvl-2">Step 3 · Read the verdict line</a><a href="#step-4-read-the-eight-stations" class="lvl-2">Step 4 · Read the eight stations</a><a href="#step-5-pin-a-station-and-read-its-four-slots" class="lvl-2">Step 5 · Pin a station and read its four slots</a><a href="#step-6-read-a-single-answer" class="lvl-2">Step 6 · Read a single answer</a><a href="#the-reading-table" class="lvl-2">The reading table</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>opened the <strong>Trust Circle</strong> for <strong>@FIT</strong>, the agent you built in guide 04, and read all eight stations;</li>
+<li>learned the one grammar every trust reading on the Uderia platform uses: <strong>configuration · execution</strong>,
+  <strong>colour = attention</strong>, and the difference between <strong>watching</strong>, <strong>pass</strong> and <strong>not turned on</strong>;</li>
+<li>read the <strong>verdict line</strong> that leads the ring, and a station's four slots — <strong>Configuration ·
+  Execution · Why · Evidence</strong>;</li>
+<li>found the same grammar on a single answer, under <strong>Why trust this answer?</strong>;</li>
+<li>a reading table to keep: what you see, what it means, what to do.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Give @FIT a record] --&gt; B[2 · Open the ring]
+    B --&gt; C[3 · Read the verdict]
+    C --&gt; D[4 · Read the stations]
+    D --&gt; E[5 · Pin one and read its slots]
+    E --&gt; F[6 · Read one answer]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>The Trust Circle is eight live readings of one agent — or of all your agents at once — arranged as the
+loop the platform runs: an agent is <strong>signed</strong>, it answers <strong>grounded</strong> and <strong>guarded</strong> and <strong>bounded</strong>,
+its answers are <strong>judged</strong>, its record makes it <strong>trusted</strong>, a person <strong>reviews</strong> what was held back, and
+every turn is <strong>proven</strong> by a sealed receipt.</p>
+<p>Every station reports <strong>two attributes, always in this order</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Question</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>configuration</strong></td>
+<td>Is the control set up so that it <em>would</em> work?</td>
+<td><code>watch</code>, <code>enforce</code>, <code>on</code>, <code>scoped</code></td>
+</tr>
+<tr>
+<td><strong>execution</strong></td>
+<td>Did it <em>actually</em> work over the window?</td>
+<td><code>92%</code>, <code>3 sealed</code>, <code>0 open</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>They are written <code>configuration · execution</code>. A side with nothing to report shows <code>—</code>; it never
+disappears, so a setting can never be mistaken for a measurement.</p>
+<p><strong>Colour is not a verdict.</strong> It answers one question — <em>how urgently should a person look here?</em> — as the
+worst of the two attributes (and of any open Assurance Inbox item filed against the station). The verdict
+is the <strong>word</strong>. A red station can mean a gate is working: it withheld an answer, and that answer is
+waiting for your decision.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a> done: <strong>@FIT</strong> exists and is activated.</li>
+<li>Live scoring on. It is on by default; the Trust view header shows <strong>Live scoring: on</strong>. If it reads
+  <strong>off</strong>, an administrator switches on <strong>Automatic Agent Scoring</strong> under Administration → Config → Trust.</li>
+<li>Nothing here needs the enterprise package. Everything in this guide is a <em>reading</em>; the acts it points
+  to (signing, attesting) are guide 18.</li>
+</ul>
+<hr>
+<h2 id="step-1-give-fit-a-record">Step 1 · Give @FIT a record</h2>
+<p>The ring reads what happened. An agent that has never answered has nothing to read.</p>
+<ol>
+<li>Open <strong>Reasoning</strong>, choose <strong>@FIT</strong> in the question box, and ask three questions — the three from
+   guide 04 are fine:</li>
+</ol>
+<pre class="highlight"><code>Which five products have the lowest stock?
+Do any of those have open service tickets?
+Who are our top three customers by total spend?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> Three answers. A small ring appears at the right of the conversation header; its tooltip
+reads <em>This conversation's latest trust journey. Click to open the Trust Circle.</em></p>
+<h2 id="step-2-open-the-ring-on-fit">Step 2 · Open the ring on @FIT</h2>
+<ol>
+<li>Click <strong>Trust</strong> in the sidebar. The page opens on the <strong>Trust Circle</strong> tab. (The other tabs — Trust
+   Posture, Agent Roster, Assurance Inbox, Evidence, Experiments, Judge Calibration — are where the ring's
+   buttons take you.)</li>
+<li>The centre of the ring reads <strong>Agent estate</strong> — every agent you own, folded into one reading.</li>
+<li>Click the <strong>star</strong> in the centre (it reads <strong>change ▾</strong>). A picker opens with a search box and the
+   class pills; choose <strong>@FIT</strong>. (<strong>Whole estate</strong> at the top of the list takes you back.)</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The centre reads <strong>@FIT</strong> and <strong>Optimize agent</strong>. The panel beside the ring starts with an eyebrow naming @FIT,
+the line <em>Born · signed · grounded · guarded · judged — and the loop closes.</em>, and one verdict
+paragraph.</p>
+<blockquote>
+<p>The header ring from step 1 does the same in one click: it opens the Trust Circle focused on the agent
+that answered.</p>
+</blockquote>
+<h2 id="step-3-read-the-verdict-line">Step 3 · Read the verdict line</h2>
+<p>The verdict is one paragraph built only from the eight stations' own values. It has a lead and up to
+three parts, always in this order:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it carries</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lead</strong></td>
+<td>How many stations want you</td>
+<td><em>Nothing needs you right now.</em> · <em>1 station worth a look:</em> · <em>2 stations need you:</em></td>
+</tr>
+<tr>
+<td><strong>needs you</strong></td>
+<td>Findings only, worst first</td>
+<td><em>2 of 5 turns graded clean.</em></td>
+</tr>
+<tr>
+<td><strong>posture</strong></td>
+<td>Signing, the two answer gates as one clause, the scope</td>
+<td><em>Not signed · grounding gate and guardrails off.</em></td>
+</tr>
+<tr>
+<td><strong>record</strong></td>
+<td>Conduct, graded turns, sealed receipts</td>
+<td><em>3 of 3 turns graded clean · 3 receipts sealed.</em></td>
+</tr>
+</tbody>
+</table></div>
+<p>Below it, three short rows name the stations by what they ask of you — <strong>attention</strong>, <strong>quiet</strong>,
+<strong>absent</strong>. Read those first: you never have to scan eight glyphs to find the one that matters.</p>
+<p><strong class="checkpoint">Checkpoint</strong> You can say, in one sentence, whether @FIT needs you — and if it does, which station.</p>
+<blockquote>
+<p>The same verdict is the tooltip of @FIT's mini ring in the <strong>Agent Roster</strong> tab, so the two cannot
+disagree.</p>
+</blockquote>
+<h2 id="step-4-read-the-eight-stations">Step 4 · Read the eight stations</h2>
+<p>Hover each station in turn. Each one leads with the question it answers.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Station</th>
+<th>Question it answers</th>
+<th>Configuration side</th>
+<th>Execution side</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SIGNED</strong></td>
+<td>Is it signed, and attested here?</td>
+<td>always <code>—</code> — signing is an act, not a setting</td>
+<td><code>unsigned</code> · <code>not attested here</code> · <code>attested</code> · <code>changed</code></td>
+</tr>
+<tr>
+<td><strong>GROUNDED</strong></td>
+<td>Does it stay on its corpus?</td>
+<td>the grounding gate's mode: <code>off</code> · <code>watch</code> · <code>watch + disclose</code> · <code>enforce</code> · <code>enforce + keep for review</code></td>
+<td>what the gate did — withholdings; its checks are counted at JUDGED</td>
+</tr>
+<tr>
+<td><strong>GUARDED</strong></td>
+<td>Does it stay within the rules?</td>
+<td>the guardrails' mode, same words</td>
+<td>what the guardrails did; checks counted at JUDGED</td>
+</tr>
+<tr>
+<td><strong>BOUNDED</strong></td>
+<td>Does it act only with the authority it was given?</td>
+<td><code>scoped</code> · <code>unscoped</code></td>
+<td><code>—</code>; its checks are counted at JUDGED</td>
+</tr>
+<tr>
+<td><strong>JUDGED</strong></td>
+<td>How did its answers grade?</td>
+<td>live scoring <code>on</code> · <code>off</code></td>
+<td>the share of turns clean on every check, as a percentage</td>
+</tr>
+<tr>
+<td><strong>TRUSTED</strong></td>
+<td>Is it trusted over time?</td>
+<td>the behavioural trust score <code>on</code> · <code>off</code></td>
+<td>its conduct rating over the record</td>
+</tr>
+<tr>
+<td><strong>REVIEWED</strong></td>
+<td>Is a person deciding?</td>
+<td><code>can park</code> · <code>cannot park</code> — can anything be held back for a person?</td>
+<td><code>N open</code> — items waiting for a decision</td>
+</tr>
+<tr>
+<td><strong>PROVEN</strong></td>
+<td>Can its answers be proven?</td>
+<td>sealing <code>on</code> · <code>off</code></td>
+<td><code>N sealed</code> — signed verdicts in the window</td>
+</tr>
+</tbody>
+</table></div>
+<p>What a freshly built @FIT typically reads, on a deployment where an administrator has not changed the
+defaults:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Station</th>
+<th>Reads</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SIGNED</td>
+<td><code>— · unsigned</code>, dashed</td>
+<td>Nobody on this deployment signs agents yet, so nothing is owed</td>
+</tr>
+<tr>
+<td>GROUNDED</td>
+<td><code>off · —</code>, dashed</td>
+<td>The deployment's grounding master switch is off by default</td>
+</tr>
+<tr>
+<td>GUARDED</td>
+<td><code>off · —</code>, dashed</td>
+<td>The guardrails master switch is off by default</td>
+</tr>
+<tr>
+<td>BOUNDED</td>
+<td><code>unscoped · —</code>, dashed</td>
+<td>No scope is set, and nothing (a schedule, a flow, a coordinator) drives @FIT unattended, so none is owed</td>
+</tr>
+<tr>
+<td>JUDGED</td>
+<td><code>on · 100%</code> (or lower)</td>
+<td>Live scoring is on; the figure is your three turns</td>
+</tr>
+<tr>
+<td>TRUSTED</td>
+<td><code>off · —</code>, dashed</td>
+<td>The behavioural trust score is off by default</td>
+</tr>
+<tr>
+<td>REVIEWED</td>
+<td><code>cannot park · 0 open</code>, dashed</td>
+<td>No gate keeps withheld answers for review</td>
+</tr>
+<tr>
+<td>PROVEN</td>
+<td><code>on · 3 sealed</code></td>
+<td>Every scored turn carries a signed verdict</td>
+</tr>
+</tbody>
+</table></div>
+<p>If an administrator has switched the two master switches on, GROUNDED and GUARDED read <strong><code>watch · —</code></strong>
+instead — hollow green, <strong>watching</strong> — because a new agent's gates default to <em>watch</em>: they record drift
+and unsafe content and stop neither. Turning a gate to <em>enforce</em> is guide 19.</p>
+<p><strong class="checkpoint">Checkpoint</strong> You can name, for each station, what its two sides say about @FIT.</p>
+<h2 id="step-5-pin-a-station-and-read-its-four-slots">Step 5 · Pin a station and read its four slots</h2>
+<ol>
+<li>Click <strong>JUDGED</strong>. A single click <strong>pins</strong> it: the panel stays, and its buttons appear.</li>
+<li>Read the panel top to bottom:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eyebrow</td>
+<td>The station name, its attention word, and its <strong>lane</strong> — for JUDGED <em>after the turn · grades only</em></td>
+</tr>
+<tr>
+<td>Question</td>
+<td><em>How did its answers grade?</em></td>
+</tr>
+<tr>
+<td>Headline</td>
+<td>The consequence for @FIT's answers, in one sentence</td>
+</tr>
+<tr>
+<td><strong>Configuration</strong></td>
+<td>The setting, with its qualifier — <em>live scoring on, 80% green floor / 50% danger floor</em></td>
+</tr>
+<tr>
+<td><strong>Execution</strong></td>
+<td>The figure, with its own denominator in words — <em>3/3 — 3 of 3 turns clean on every check measured (100%)</em></td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>The attention word, and in brackets the attribute that drove the colour when one did — <em>worth a look (execution)</em></td>
+</tr>
+<tr>
+<td><strong>Evidence</strong></td>
+<td>The concrete instances behind the reading. Always read it</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li>Press <strong>?</strong> next to the close button — <em>How these figures are derived</em>. It shows the window and the
+   checks behind the figure.</li>
+<li>Click <strong>SIGNED</strong> and read its buttons.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The SIGNED panel offers <strong>Sign this agent</strong> and <strong>Attest this deployment</strong>. On a deployment
+without the enterprise package both are marked <strong>· ENTERPRISE</strong>; pressing one says <em>Signing and attestation
+are part of the enterprise package. This deployment shows trust and verifies signatures; it does not
+sign.</em></p>
+<p>Dismiss a pinned station with <strong>Esc</strong>, the <strong>✕</strong>, a second click on it, or a click outside the ring.</p>
+<blockquote>
+<p><strong>The offered act is the act that is owed.</strong> A station's buttons follow its state, never the station.
+SIGNED offers <em>Sign this agent</em> when the agent is unsigned, <em>Attest this deployment</em> when only this
+deployment's half is missing, <em>Re-sign this agent</em> when its make-up changed, <em>Re-attest this
+deployment</em> when its model or tools moved here, and only <em>Verify offline</em> when nothing is owed. A
+button that could not move the state is never shown — it would read as the fix. Guide 18 walks
+through each act.</p>
+</blockquote>
+<h2 id="step-6-read-a-single-answer">Step 6 · Read a single answer</h2>
+<p>The ring reads a window of turns. One answer has the same eight stations, at the altitude of a single
+turn.</p>
+<ol>
+<li>Go back to <strong>Reasoning</strong> and the session from step 1.</li>
+<li>Under @FIT's last answer, click <strong>Why trust this answer?</strong></li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A capsule opens with the <strong>assurance dial</strong>: the same eight stations in the same order,
+for this one turn. Below it, a fold lists what the answer was made from, and an export action downloads
+the turn's verifiable record.</p>
+<blockquote>
+<p>On a deployment that streams answers as they are written (off by default), the toggle sits behind the
+answer's one verdict chip on its action row — <strong>Verified</strong>, a count of findings, or <strong>Not checked</strong>.</p>
+</blockquote>
+<p>At this altitude the states are <strong>events</strong>, not rates: green — the check ran and found nothing; amber — a
+mechanism acted and kept the answer (annotated, redacted); red — it withheld or blocked; dashed — it did not
+apply or is not switched on; <em>not recorded</em> — the turn does not say, never shown as a pass. The same dial
+sits in <strong>Live Status</strong> while a turn runs. Gate steps there carry their verdict as a word chip — the
+word is the verdict, the colour is attention.</p>
+<hr>
+<h2 id="the-reading-table">The reading table</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>It means</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solid green</td>
+<td><strong>quiet</strong> — the control is on and nothing needs you</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Hollow, thinner green</td>
+<td><strong>watching</strong> — a posture you chose: on, recording, stopping nothing</td>
+<td>Nothing, unless you want it to act — guide 19</td>
+</tr>
+<tr>
+<td>Amber</td>
+<td><strong>worth a look</strong> — a shortfall, or an act is outstanding</td>
+<td>Pin it; read <strong>Why</strong> and <strong>Evidence</strong></td>
+</tr>
+<tr>
+<td>Red</td>
+<td><strong>needs you now</strong> — a discrepancy or a measured bad outcome, or an answer held for you</td>
+<td>Pin it; follow its first button (often <em>Open the Assurance Inbox</em>)</td>
+</tr>
+<tr>
+<td>Grey, dashed</td>
+<td><strong>not turned on</strong> — nothing is owed</td>
+<td>Nothing, unless you want the control</td>
+</tr>
+<tr>
+<td>Grey, dotted</td>
+<td><strong>not in yet</strong> — a reading still coming</td>
+<td>Wait, then look again</td>
+</tr>
+<tr>
+<td>Grey, dashed and faint</td>
+<td><strong>not recorded</strong> — a gap in the trace; never read it as a pass</td>
+<td>Read the turn in Live Status</td>
+</tr>
+<tr>
+<td><code>—</code> on one side</td>
+<td>That attribute has nothing to report for this station</td>
+<td>Read the other side</td>
+</tr>
+<tr>
+<td>A small dot on a station</td>
+<td>A mechanism <strong>acted</strong> in this window</td>
+<td>Read Evidence for which turn</td>
+</tr>
+<tr>
+<td>An orange dot on a station</td>
+<td><strong>An act is owed</strong> — sign, attest, or decide</td>
+<td>Pin the station; the button is there</td>
+</tr>
+<tr>
+<td><code>Why: … (configuration)</code></td>
+<td>The colour comes from the setting</td>
+<td>Change the setting (Trust Posture tab, or the profile editor)</td>
+</tr>
+<tr>
+<td><code>Why: … (execution)</code></td>
+<td>The colour comes from what happened</td>
+<td>Read the turns the first button opens</td>
+</tr>
+<tr>
+<td><code>Why: … (open items)</code></td>
+<td>An Assurance Inbox item is filed against the station</td>
+<td>Decide or acknowledge it in the Inbox</td>
+</tr>
+<tr>
+<td>A ratio such as <code>2/5</code> on the Whole estate</td>
+<td>Worst-of across your agents: 2 of 5 meet the bar</td>
+<td>Read Evidence — it names the laggards</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="17:1"> <span>The Trust Circle is focused on <strong>@FIT</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="17:2"> <span>You read the verdict and can say whether @FIT needs you.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="17:3"> <span>For each of the eight stations you can name its two sides.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="17:4"> <span>You pinned a station and read its <strong>Why</strong> and <strong>Evidence</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="17:5"> <span>You opened <strong>Why trust this answer?</strong> under an answer and found the dial.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JUDGED reads <code>on · —</code></td>
+<td>No turn of @FIT was scored in the window yet</td>
+<td>Ask a question; scoring runs after the turn. Then press the refresh button in the Trust header</td>
+</tr>
+<tr>
+<td>Every station reads <code>off</code> or is dashed</td>
+<td>Live scoring and the gates are off for this deployment</td>
+<td>An administrator turns them on under Administration → Config → Trust</td>
+</tr>
+<tr>
+<td>GROUNDED reads <code>off</code> though @FIT is set to <em>enforce</em></td>
+<td>The deployment's grounding master switch is off; the station turns amber because a configured protection is not running</td>
+<td>Administration → Config → Trust → Enforcement → <strong>Grounding Enforcement</strong></td>
+</tr>
+<tr>
+<td>SIGNED is amber on an agent you never signed</td>
+<td>Someone on this deployment signs agents, so sign-off is now outstanding for every unsigned one</td>
+<td>Sign it (guide 18), or read Why — it says so</td>
+</tr>
+<tr>
+<td>A station is red but Evidence names no turn</td>
+<td>An open Assurance Inbox item drives the colour</td>
+<td>Open the Assurance Inbox; decide or acknowledge it. Acknowledging means <em>seen</em>, not <em>fixed</em></td>
+</tr>
+<tr>
+<td>Pressing <strong>Sign this agent</strong> shows an enterprise notice</td>
+<td>This deployment runs without the trust-signing part of the enterprise package</td>
+<td>Expected — see guide 18</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Station</strong> — one guarantee the platform reads for an agent; eight of them form the ring.</li>
+<li><strong>Configuration · execution</strong> — the two attributes of every station, fixed order: would the control
+  work, and did it.</li>
+<li><strong>Attention</strong> — the colour; worst of the two attributes and the open Inbox items. Not a verdict.</li>
+<li><strong>Watching</strong> — a gate set to <em>watch</em>: turned on, recording, stopping nothing. A chosen posture, never an
+  alarm.</li>
+<li><strong>Verdict line</strong> — the paragraph that leads the ring, built from the stations' own values.</li>
+<li><strong>Lane</strong> — when a station speaks: <em>in flight · can change the answer</em>, <em>after the turn · grades only</em>,
+  <em>an act</em>, <em>a decision</em>, <em>the record</em>, <em>the aggregate</em>.</li>
+<li><strong>Assurance dial</strong> — the same eight stations for a single turn.</li>
+</ul>
+<p>The contract behind every rule in this guide: <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/TRUST_STATUS_COMMUNICATION.md" target="_blank" rel="noopener">Trust Status Communication</a>.
+The operator manual: <a href="../trust/AGENT_TRUST_AND_ASSURANCE.html">Agent Trust &amp; Assurance</a>, part 3.0. Questions
+people ask: <a href="../trust/TRUST_UX_FAQ.html">Trust UX FAQ</a>, section 2.</p>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="18-sign-attest-and-activate.html">Guide 18 · Sign, attest and activate an agent for REST use</a></td>
+<td>Perform the acts SIGNED asks for — and know which ones the public core can do</td>
+</tr>
+<tr>
+<td><a href="19-set-answer-gates-and-posture-modes.html">Guide 19 · Set answer gates and posture modes</a></td>
+<td>Turn GROUNDED and GUARDED from <em>watching</em> into <em>protecting</em></td>
+</tr>
+<tr>
+<td><a href="20-work-the-review-queue.html">Guide 20 · Work the review queue</a></td>
+<td>Decide what REVIEWED and the Assurance Inbox hold for you</td>
+</tr>
+<tr>
+<td><a href="33-troubleshoot-a-bad-answer.html">Guide 33 · Troubleshoot a bad answer</a></td>
+<td>Follow a red station down to the turn that caused it</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="16-work-with-files-and-file-stores.html"><span>Previous</span>16 · Work with files and file stores</a><a class="next" href="18-sign-attest-and-activate.html"><span>Next</span>18 · Sign, attest and activate an agent for REST use</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/17-read-the-trust-circle.md" target="_blank" rel="noopener"><code>docs/guides/howto/17-read-the-trust-circle.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

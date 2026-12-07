@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 · Work with files and file stores — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">16 · Work with files and file stores</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 16 · Track 3 — Components in practice · about 25 minutes</p>
+    <h1>Work with files and file stores</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-check-that-files-is-on-for-fit" class="lvl-2">Step 1 · Check that Files is on for @FIT</a><a href="#step-2-write-a-small-price-list" class="lvl-2">Step 2 · Write a small price list</a><a href="#step-3-attach-it-to-a-question" class="lvl-2">Step 3 · Attach it to a question</a><a href="#step-4-read-how-the-file-was-used" class="lvl-2">Step 4 · Read how the file was used</a><a href="#step-5-keep-the-result-and-the-attachment" class="lvl-2">Step 5 · Keep the result and the attachment</a><a href="#step-6-find-a-file-again-and-take-it-out" class="lvl-2">Step 6 · Find a file again, and take it out</a><a href="#step-7-let-fit-use-files-itself" class="lvl-2">Step 7 · Let @FIT use Files itself</a><a href="#step-8-stores-policy-and-capacity-administrator" class="lvl-2">Step 8 · Stores, policy and capacity (administrator)</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li><strong>attached a CSV</strong> of your own to a question and had <strong>@FIT</strong> compare it with the live prices in <code>fitness_db</code>;</li>
+<li><strong>kept</strong> the answer's table and the attachment in <strong>Files</strong>, and found them again in the <strong>Files</strong> panel,
+  with where each came from;</li>
+<li><strong>downloaded</strong> a kept file through the one governed exit, in the format you chose;</li>
+<li>switched on <strong>the agent's own Files tool</strong>, so @FIT can find, read and save files itself;</li>
+<li><em>as an administrator:</em> seen where files are stored, how stores, encryption, quotas and capacity are
+  governed, and how to bind an agent to a store.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Check @FIT] --&gt; B[2 · Make a CSV]
+    B --&gt; C[3 · Attach and ask]
+    C --&gt; D[4 · Read the trace]
+    D --&gt; E[5 · Keep]
+    E --&gt; F[6 · Find and download]
+    F --&gt; G[7 · The agent&#x27;s own tool]
+    G --&gt; H[8 · Stores and capacity]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p><strong>Files</strong> is a builtin component. Everything a conversation produces that is a <em>file</em> lives there: a table,
+chart or answer you <strong>kept</strong>, a file an agent <strong>saved</strong>, an export, and <strong>every attachment</strong> you add to a
+question. Three bindings decide what happens to a file:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Decided by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who sees, downloads and deletes it</td>
+<td><strong>You</strong> — the user who owns it</td>
+</tr>
+<tr>
+<td>Where its bytes live</td>
+<td><strong>The agent of the turn</strong> — its file store, else the administrator's default store, else <strong>Platform local</strong></td>
+</tr>
+<tr>
+<td>Where it came from</td>
+<td><strong>The conversation and turn</strong> — the agent, the model, the question and the answer's evidence are copied onto the file</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two lifetimes keep things tidy:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lifetime</th>
+<th>What</th>
+<th>When it goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Deleted with the conversation</em></td>
+<td>An attachment you did not keep</td>
+<td>When its conversation is deleted</td>
+</tr>
+<tr>
+<td><em>Kept</em></td>
+<td>Anything you pressed <strong>Keep</strong> on, or an agent saved</td>
+<td>Only when you delete it — it then waits in <strong>Recently deleted</strong> before it is purged</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every file is <strong>encrypted at rest</strong> by default: each file has its own key, and the store sees only
+ciphertext under an opaque name. The only way a file leaves the platform is <strong>Download</strong>, which the
+administrator's policy governs.</p>
+<p>Files is on for every agent. What is <strong>off</strong> by default is the agent's own tool, <code>TDA_Files</code>: you keep files
+<em>from</em> an agent's answers, and the agent cannot see them until you switch the tool on (step 7).</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong>, an activated Optimize agent on the demo server
+  <strong>Uderia demo — read-only (fitness_db)</strong>.</li>
+<li>A plain-text editor, or a shell, to write a three-line CSV file.</li>
+</ul>
+<p>Everything in this guide works in the public core, the cloud stores in step 8 included. Only <strong>external key
+managers</strong> (AWS KMS, Azure Key Vault, Google Cloud KMS, HashiCorp Vault) need the enterprise package; without
+it the platform's own key wraps every file.</p>
+<hr>
+<h2 id="step-1-check-that-files-is-on-for-fit">Step 1 · Check that Files is on for @FIT</h2>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Optimize</strong> → on the <strong>@FIT</strong> card, <strong>More options</strong> (⋯) → <strong>Edit Profile</strong>.</li>
+<li>Open <strong>Capabilities</strong> → <strong>Component Configuration</strong>. Find <strong>Files</strong>: its toggle is on. An agent made in
+   the editor starts with Files on.</li>
+<li>Under the Files row, leave the second toggle — <em>The agent can list, read and save files itself
+   (TDA_Files)</em> — <strong>off</strong> for now. You switch it on in step 7.</li>
+<li>Open <strong>AI Stack</strong> → <strong>Provider Configuration</strong> → <strong>File Store</strong>. Leave <strong>Default — Platform local</strong>.</li>
+<li>Press <strong>Save Profile</strong> (or close the dialog if you changed nothing).</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The note under <strong>File Store</strong> reads <em>New files from this agent are stored in </em><em>Platform
+local</em><em>, encrypted. Files already kept stay where they are.</em></p>
+<h2 id="step-2-write-a-small-price-list">Step 2 · Write a small price list</h2>
+<p>Create a file called <code>price_changes.csv</code> with exactly these lines:</p>
+<pre class="highlight"><code class="language-csv">ProductName,NewPrice
+Endurance 720 E Elliptical,1049.00
+Commercial 1750 Treadmill,1799.00
+Concept2 Model D Rower,900.00</code></pre>
+<p>From a shell:</p>
+<pre class="highlight"><code class="language-bash">printf 'ProductName,NewPrice\nEndurance 720 E Elliptical,1049.00\nCommercial 1750 Treadmill,1799.00\nConcept2 Model D Rower,900.00\n' &gt; price_changes.csv</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The file has four lines: a header and three products.</p>
+<h2 id="step-3-attach-it-to-a-question">Step 3 · Attach it to a question</h2>
+<ol>
+<li><strong>Reasoning</strong> → start a new session. Type <code>@</code> and choose <strong>@FIT</strong>.</li>
+<li>Press the <strong>paperclip</strong> (<em>Attach files to your message</em>) at the left of the question box. With Files on
+   for the agent, a menu opens: <strong>From your computer…</strong> and <strong>From Files…</strong>. Choose <strong>From your computer…</strong>
+   and pick <code>price_changes.csv</code>. (You can also drop the file on the question box.)</li>
+<li>A chip with the file name appears above the box. Ask:</li>
+</ol>
+<pre class="highlight"><code>Compare the new prices in the attached file with the current prices in fitness_db. Show product, current price, new price, the change and the change in percent.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The answer holds a table like this:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Current price</th>
+<th>New price</th>
+<th>Change</th>
+<th>Change %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Endurance 720 E Elliptical</td>
+<td>999.00</td>
+<td>1,049.00</td>
+<td>+50.00</td>
+<td>+5.0 %</td>
+</tr>
+<tr>
+<td>Commercial 1750 Treadmill</td>
+<td>1,899.00</td>
+<td>1,799.00</td>
+<td>−100.00</td>
+<td>−5.3 %</td>
+</tr>
+<tr>
+<td>Concept2 Model D Rower</td>
+<td>900.00</td>
+<td>900.00</td>
+<td>0.00</td>
+<td>0.0 %</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Current prices as of December 2026.)</em> The new prices come from your file; the current ones from the
+database.</p>
+<p>What the platform accepts as an attachment:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Types</td>
+<td><code>.pdf</code> <code>.txt</code> <code>.docx</code> <code>.md</code> · images <code>.jpg</code> <code>.jpeg</code> <code>.png</code> <code>.gif</code> <code>.webp</code> · tables <code>.csv</code> <code>.tsv</code> <code>.xlsx</code></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>Up to 50 MB per file, up to 5 files per message</td>
+</tr>
+<tr>
+<td>A table</td>
+<td>Read as a table: the model sees a header line <code>[N rows · M columns]</code> and the rows, at most 500 rows — longer tables say how many are shown</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Encrypted in the agent's store, listed in Files under <strong>Uploads</strong>, deleted with the conversation unless you keep it</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-4-read-how-the-file-was-used">Step 4 · Read how the file was used</h2>
+<p>Open the <strong>Live Status</strong> panel for the turn:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tool Execution Intent</strong></td>
+<td>The SQL @FIT ran — it names the three products from your file, for example in a <code>WHERE ProductName IN (…)</code></td>
+</tr>
+<tr>
+<td><strong>Tool Execution Result</strong></td>
+<td>The three current prices</td>
+</tr>
+<tr>
+<td><strong>Context Window Assembly</strong></td>
+<td>The attachment's text took a share of the context window, beside the conversation and the tools</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Attachments as verified sources (deployment switch).</strong> When the administrator starts the platform with
+<code>TDA_ATTACHMENT_SOURCES=1</code> (in <code>.env</code>, or the compose file's environment), the platform reads an
+attachment itself and vouches for it: the chip reads <strong>read · CSV · 1 table · 3 rows</strong> as soon as the
+upload returns and <strong>used as source · CSV · 1 table · 3 rows</strong> after the turn, Live Status shows a step
+<strong>Attachments Read as Sources</strong>, the grounding check holds the answer to the file, and the compute tool can
+work on its rows. Per agent, <strong>Trust</strong> → <strong>Attachment Sources</strong> adds one option: <em>Transcribe unreadable
+images with the model</em> — recorded as <em>unverified</em>. The switch is off by default; without it the file still
+reaches the model as in step 3.</p>
+</blockquote>
+<h2 id="step-5-keep-the-result-and-the-attachment">Step 5 · Keep the result and the attachment</h2>
+<ol>
+<li>Under the answer's table, in the row of acts, press <strong>Keep</strong>.</li>
+<li>In the question bubble above, the attachment chip carries its own <strong>Keep</strong> (<em>Deleted with the
+   conversation unless you keep it</em>). Press it.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The table's button now reads <strong>Kept · Open</strong>, and a line says <em>Kept as …csv.</em> The chip reads
+<strong>Kept</strong> (<em>Kept in Files — it stays when the conversation is deleted</em>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You can keep</th>
+<th>With</th>
+<th>What becomes a file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A table in an answer</td>
+<td><strong>Keep</strong> under the table</td>
+<td>A CSV, built by the server from the stored answer</td>
+</tr>
+<tr>
+<td>A chart</td>
+<td><strong>Keep</strong> under the chart</td>
+<td>Two files: the chart as PNG and its data as CSV</td>
+</tr>
+<tr>
+<td>The whole answer</td>
+<td><strong>Keep answer</strong> in the answer's action row</td>
+<td>The answer as Markdown</td>
+</tr>
+<tr>
+<td>An attachment</td>
+<td><strong>Keep</strong> on its chip</td>
+<td>The same file — its lifetime changes, nothing is copied</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keeping the same content twice is recognised: the platform offers the existing file first, with
+<strong>Keep another copy</strong> if you really want a second one. The <strong>Keep</strong> acts appear only when Files is on for
+the agent that answered.</p>
+<h2 id="step-6-find-a-file-again-and-take-it-out">Step 6 · Find a file again, and take it out</h2>
+<ol>
+<li>Open the <strong>Workspace</strong> in the <strong>Resource Panel</strong>. Its <strong>Files</strong> section lists your eight newest
+   files; press <strong>All files (N) →</strong>. The <strong>Files</strong> panel opens.</li>
+<li>Narrow the list with the search box (<em>Search files</em>) or the chips: <strong>All</strong>, <strong>Tables</strong>, <strong>Documents</strong>,
+   <strong>Images</strong>, <strong>Exports</strong>, <strong>Uploads</strong>, <strong>Recently deleted</strong>.</li>
+<li>Select the kept table. The detail shows a preview and <strong>Where this came from</strong>: <strong>Conversation</strong>,
+   <strong>Turn</strong> (with your question), <strong>Agent</strong>, <strong>Model</strong>, <strong>Evidence</strong> and <strong>Stored in</strong>. <strong>Used in</strong> lists the
+   turns that read the file.</li>
+<li>Press <strong>Download</strong> — the button names the default format. The arrow beside it lists the others:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Download as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A table</td>
+<td><strong>CSV</strong> (<em>UTF-8, opens cleanly in Excel; formulas neutralised</em>) or <strong>XLSX</strong></td>
+</tr>
+<tr>
+<td>A document</td>
+<td><strong>Markdown</strong>, <strong>DOCX</strong> or <strong>PDF</strong></td>
+</tr>
+<tr>
+<td>Anything else</td>
+<td>As kept</td>
+</tr>
+</tbody>
+</table></div>
+<p>With evidence recorded for the answer, <strong>With evidence (zip)</strong> adds <em>the file and the evidence of its
+   answer, verifiable offline</em>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The CSV opens in your spreadsheet with the three rows of step 3.</p>
+<p>Other acts in the detail: <strong>Ask about this file</strong> attaches it to the conversation, <strong>Open in Canvas</strong>,
+<strong>Add to knowledge</strong> (a document into a knowledge repository), <strong>Rename</strong>, <strong>Delete</strong> (to <strong>Recently
+deleted</strong>, with <strong>Undo</strong>). To attach a kept file to a <em>new</em> question, use the paperclip → <strong>From Files…</strong>:
+<em>Anything you kept — attached by reference, no copy is made.</em></p>
+<p>The same list, without the preview, is in <strong>Components</strong> → <strong>Files</strong> → the <strong>Files</strong> tab: rename, keep,
+download, delete and restore per file.</p>
+<h2 id="step-7-let-fit-use-files-itself">Step 7 · Let @FIT use Files itself</h2>
+<ol>
+<li><strong>Edit Profile</strong> on @FIT → <strong>Capabilities</strong> → <strong>Component Configuration</strong> → under <strong>Files</strong>, switch on
+   <em>The agent can list, read and save files itself (TDA_Files)</em>. Press <strong>Save Profile</strong>.</li>
+<li>Start a <strong>new</strong> session — the CSV is not attached here — and ask @FIT:</li>
+</ol>
+<pre class="highlight"><code>Read price_changes.csv from my Files. Which product gets cheaper, and by how much?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> Live Status shows <code>TDA_Files</code> calls — <code>list</code> to find the file, then <code>read</code> — and the answer
+names the <strong>Commercial 1750 Treadmill</strong>, <strong>100.00</strong> cheaper (from 1,899.00 to 1,799.00) once @FIT has
+fetched the current price.</p>
+<ol start="3">
+<li>Ask:</li>
+</ol>
+<pre class="highlight"><code>Save that comparison as price_review_2026-12.md in my Files.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The Files panel lists <code>price_review_2026-12.md</code> under <strong>Documents</strong>, with <strong>@FIT</strong> as its agent.</p>
+<p>What the switch gives the agent:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list</code></td>
+<td>Finds a file by words of its name, its conversation or its question</td>
+</tr>
+<tr>
+<td><code>read</code></td>
+<td>Reads a kept file into the turn — a table as columns and rows, which the compute tool can combine with query results; a document as its text</td>
+</tr>
+<tr>
+<td><code>save</code></td>
+<td>Keeps something it produced in this turn: text it wrote (<code>.md</code>, <code>.csv</code>, <code>.json</code>, <code>.sql</code>, <code>.txt</code>), or a query result of the turn as CSV, without retyping its rows</td>
+</tr>
+</tbody>
+</table></div>
+<p>Switching the tool on also brings in its companion skill, <strong>files-expert</strong> (what is worth keeping, how to
+name it); with the tool off the agent carries neither and pays no tokens for them. The switch is part of the
+agent's signed configuration: on a signed agent it reads as a change, and needs a re-sign
+(<a href="18-sign-attest-and-activate.html">guide 18</a>, Part C).</p>
+<h2 id="step-8-stores-policy-and-capacity-administrator">Step 8 · Stores, policy and capacity (administrator)</h2>
+<p>Everything here is under <strong>Administration</strong> → <strong>Components</strong> → <strong>Files</strong>. Beside <strong>Overview</strong> (the global
+switch) and <strong>Users</strong> (per-user overrides) the component has four tabs of its own:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What you decide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Stores</strong></td>
+<td><em>Where files are stored.</em> <strong>Add store</strong> walks through <strong>Backend</strong> → <strong>Connection</strong> → <strong>Encryption and capacity</strong> → <strong>Test connection</strong> → <strong>Save store</strong> (offered only after a passing test, which writes, reads back and deletes one small object). Per store: <strong>Test</strong>, <strong>Make default</strong>, <strong>Edit</strong>, <strong>Delete</strong> (refused while it holds files). <strong>Move files between stores</strong> with <strong>Count what would move</strong> first</td>
+</tr>
+<tr>
+<td><strong>Policy</strong></td>
+<td><em>Who may keep and download files</em>, per tier: <strong>Keep files</strong>, <strong>Stores its agents may use</strong>, <strong>Downloads</strong> (<strong>Allowed</strong> · <strong>Except files from a data source</strong> · <strong>Off</strong>), space per user. Globally: <strong>Require encryption</strong>, how long <strong>Recently deleted</strong> keeps files, <strong>Largest file</strong>, the warning threshold, the capacity of <strong>Platform local</strong></td>
+</tr>
+<tr>
+<td><strong>Keys</strong></td>
+<td><em>Who holds the key to every file</em>: the platform key, or — with the enterprise package — an external key manager; <strong>Test</strong>, then <strong>Use for new files</strong></td>
+</tr>
+<tr>
+<td><strong>Capacity</strong></td>
+<td>Space per store, what the tiers' quotas promise against what is provisioned, per-user overrides, the largest consumers</td>
+</tr>
+</tbody>
+</table></div>
+<p>The backends, all in the public core:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Backend</th>
+<th>Where the bytes go</th>
+<th>Credentials</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Local or mounted folder</strong></td>
+<td>A folder on the host — <strong>Platform local</strong> is <code>tda_files/</code> (or <code>TDA_FILES_DIR</code>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>S3-compatible</strong></td>
+<td>A bucket on AWS or any S3-compatible endpoint</td>
+<td>Access key and secret key, else the host's role</td>
+</tr>
+<tr>
+<td><strong>Azure Blob Storage</strong></td>
+<td>A container</td>
+<td>Connection string, account key, SAS token, or the host's managed identity</td>
+</tr>
+<tr>
+<td><strong>Google Cloud Storage</strong></td>
+<td>A bucket</td>
+<td>Service-account key, else the host's default credentials</td>
+</tr>
+</tbody>
+</table></div>
+<p>The defaults on a new deployment:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep files</td>
+<td>On for <code>user</code> and <code>developer</code>; administrators are never gated</td>
+</tr>
+<tr>
+<td>Stores a <code>user</code> or <code>developer</code> agent may use</td>
+<td><strong>Platform local</strong> only</td>
+</tr>
+<tr>
+<td>Downloads</td>
+<td><strong>Allowed</strong></td>
+</tr>
+<tr>
+<td>Space per user</td>
+<td>1,024 MB (<code>user</code>), 5,120 MB (<code>developer</code>), no limit (<code>admin</code>)</td>
+</tr>
+<tr>
+<td>Largest file</td>
+<td>50 MB</td>
+</tr>
+<tr>
+<td><strong>Recently deleted</strong> keeps files</td>
+<td>30 days</td>
+</tr>
+<tr>
+<td>Warning</td>
+<td>At 80 % of a store or a quota</td>
+</tr>
+<tr>
+<td>Require encryption</td>
+<td>On (locked on in hardened mode)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Binding an agent to a store</strong> is the <strong>File Store</strong> field of step 1: it lists the stores your tier may
+use. A change applies to <em>new</em> files only — a file is always read from the store it was written to; moving
+existing files is the administrator's <strong>Move files between stores</strong>. The store is part of the agent's
+<em>deployment</em> half: on an attested agent, changing it asks for a re-attest (<a href="18-sign-attest-and-activate.html">guide 18</a>, Part C).</p>
+<p><strong class="checkpoint">Checkpoint</strong> The <strong>Stores</strong> tab lists <strong>Platform local</strong> — <em>Always available</em>, <strong>Default</strong> while no other
+store is the default, <strong>Encrypted</strong> — with the number of files it holds.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="16:1"> <span>@FIT compared your CSV with the database and the figures match step 3.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="16:2"> <span>The answer's table reads <strong>Kept · Open</strong>, and the attachment chip reads <strong>Kept</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="16:3"> <span>The Files panel shows both, with <strong>Where this came from</strong> filled in.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="16:4"> <span>A download opened as CSV (or XLSX) on your machine.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="16:5"> <span>With the agent tool on, @FIT found <code>price_changes.csv</code> by itself and saved <code>price_review_2026-12.md</code>.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The paperclip opens the file picker directly, with no menu</td>
+<td>Files is off for the agent in the question box</td>
+<td>Step 1; the attachment still works, only <strong>From Files…</strong> and <strong>Keep</strong> are missing</td>
+</tr>
+<tr>
+<td><em>Maximum 5 files per message.</em> or <em>File "…" exceeds 50MB limit.</em></td>
+<td>The upload limits</td>
+<td>Split the files across questions</td>
+</tr>
+<tr>
+<td>No <strong>Keep</strong> under the table</td>
+<td>Files is off for the agent that answered, or the answer has no table</td>
+<td>Step 1; ask for the result <em>as a table</em></td>
+</tr>
+<tr>
+<td><em>This answer is not saved yet — try again in a moment.</em></td>
+<td>You pressed <strong>Keep</strong> while the turn was still being stored</td>
+<td>Wait a second and press again</td>
+</tr>
+<tr>
+<td><em>Files is full (… of …). Delete files or ask an admin for more space.</em></td>
+<td>Your quota is used up</td>
+<td>Empty <strong>Recently deleted</strong>, delete files, or ask for more space (<strong>Capacity</strong> tab)</td>
+</tr>
+<tr>
+<td><em>The store … is full …</em></td>
+<td>The store's provisioned capacity is reached</td>
+<td>Administrator: raise its capacity, or move files to another store</td>
+</tr>
+<tr>
+<td><em>Downloads are off for your tier.</em> or <em>Downloads of files that came from a data source are off for your tier.</em></td>
+<td>The tier's download policy</td>
+<td>Use the file in a conversation (<strong>Ask about this file</strong>), or ask the administrator (<strong>Policy</strong> tab)</td>
+</tr>
+<tr>
+<td><em>Keeping files is turned off for your tier.</em></td>
+<td><strong>Keep files</strong> is off for your tier</td>
+<td>Administrator: <strong>Policy</strong> tab</td>
+</tr>
+<tr>
+<td>@FIT says it cannot see your files</td>
+<td>The agent tool is off</td>
+<td>Step 7</td>
+</tr>
+<tr>
+<td>The comparison mixes up products</td>
+<td>The model matched names loosely</td>
+<td>Read the SQL in <strong>Tool Execution Intent</strong>; ask again naming the column: <em>"match on ProductName"</em></td>
+</tr>
+<tr>
+<td>A cloud store reads <em>… is not installed on this deployment</em></td>
+<td>Its Python SDK is missing</td>
+<td><code>pip install</code> the package named in the message, restart</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Files</strong> — the component that holds every kept result, saved file, export and attachment, encrypted, with
+  where it came from.</li>
+<li><strong>Keep</strong> — turns a part of an answer, or an attachment, into a kept file.</li>
+<li><strong>File store</strong> — where the bytes live: Platform local, a mounted folder, S3, Azure Blob or Google Cloud
+  Storage; chosen per agent, defaulting to the administrator's default store.</li>
+<li><strong>Download</strong> — the one governed exit: the tier's policy decides, and every download is audited.</li>
+<li><strong><code>TDA_Files</code></strong> — the agent's own <code>list</code> · <code>read</code> · <code>save</code>, off until you switch it on per agent.</li>
+<li><strong>Attachment sources</strong> — the deployment switch that makes the platform read an attachment itself and hold
+  the answer to it.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="18-sign-attest-and-activate.html">Guide 18 · Sign, attest and activate</a></td>
+<td>What the agent tool and the file store do to a signed agent</td>
+</tr>
+<tr>
+<td><a href="22-export-import-and-republish-an-agent-pack.html">Guide 22 · Export, import and republish an agent pack</a></td>
+<td>Hand an agent — with its Files settings — to another account; the file store binding stays behind</td>
+</tr>
+<tr>
+<td><a href="33-troubleshoot-a-bad-answer.html">Guide 33 · Troubleshoot a bad answer</a></td>
+<td>When a comparison with an attached file comes out wrong</td>
+</tr>
+<tr>
+<td><a href="13-schedule-a-recurring-report.html">Guide 13 · Schedule a recurring report</a></td>
+<td>Keep every run's answer in Files as a series</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="15-use-agent-memory-across-sessions.html"><span>Previous</span>15 · Use Agent Memory across sessions</a><a class="next" href="17-read-the-trust-circle.html"><span>Next</span>17 · Read the Trust Circle in ten minutes</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/16-work-with-files-and-file-stores.md" target="_blank" rel="noopener"><code>docs/guides/howto/16-work-with-files-and-file-stores.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

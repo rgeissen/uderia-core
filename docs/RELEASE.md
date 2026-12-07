@@ -76,7 +76,7 @@ Verify the running version:
 ```bash
 # Server log line at startup:
 #   Uderia version: v1.19
-# Or in the UI: open the info/About modal (logo) → "Version v1.19".
+# Or in the UI: open the user menu (avatar, top right) → **Info** → "Version v1.19".
 ```
 
 ## What a version bump does to the database

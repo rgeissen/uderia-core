@@ -193,6 +193,14 @@ def extract_title(content: str, filename: str) -> str:
 
 # ── Core processing ───────────────────────────────────────────────────────────
 
+def howto_page(rel_path: str, title: str) -> str | None:
+    """The line that names a how-to guide's web page, or None for any other document."""
+    m = re.match(r"^docs/guides/howto/(\d\d-[^/]+)\.md$", rel_path)
+    if not m:
+        return None
+    return f"[How-to guide: {title} — step-by-step web page: /static/howto/{m.group(1)}.html]"
+
+
 def process_docs(source_files: list[dict], model: SentenceTransformer) -> tuple[bytes, dict]:
     """Chunk, embed, and pack all source files into a collection ZIP (in-memory bytes).
 
@@ -238,6 +246,11 @@ def process_docs(source_files: list[dict], model: SentenceTransformer) -> tuple[
         if not chunks:
             skipped += 1
             continue
+        # A how-to guide is also served as a web page (static/howto/, scripts/render_howto_guides.py);
+        # every chunk names it, so an answer drawn from a guide can point the reader to the walkthrough.
+        howto = howto_page(rel_path, title)
+        if howto:
+            chunks = [f"{howto}\n{c}" for c in chunks]
 
         # Stable document ID derived from rel_path (project-root-relative).
         # rel_path is portable across machines so a build on the developer's

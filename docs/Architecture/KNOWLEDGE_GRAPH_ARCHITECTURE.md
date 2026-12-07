@@ -1,6 +1,6 @@
 # Knowledge Graph Component Architecture: Context-Enriching Entity-Relationship System
 
-> Pluggable graph store abstraction (SQLite + NetworkX default, Neo4j enterprise option), D3.js force-directed visualization, automatic context injection (guardrail) on every engine, LLM-driven entity management, and multi-profile management UI — every graph identified by its `kg_id`, owned by a `(profile_id, user_uuid)` pair for multi-user isolation.
+> Pluggable graph store abstraction (SQLite + NetworkX default, Neo4j optional — both in the public core), D3.js force-directed visualization, automatic context injection (guardrail) on every engine, LLM-driven entity management, and multi-profile management UI — every graph identified by its `kg_id`, owned by a `(profile_id, user_uuid)` pair for multi-user isolation.
 
 *Last updated: 2026-10-30.*
 

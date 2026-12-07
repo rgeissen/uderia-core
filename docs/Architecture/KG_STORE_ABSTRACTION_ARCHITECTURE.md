@@ -6,7 +6,7 @@
 
 ## Overview
 
-The Uderia Platform's **KG Store Abstraction Layer** decouples all knowledge graph storage, traversal, and query operations from any specific graph database or library. It defines a single synchronous interface that all backends implement, enables capability-based negotiation for optional features (graph algorithms, native Cypher queries, full-text search, adaptive subgraph extraction, semantic search), and ships with two backends: **SQLite + NetworkX** (local/embedded, default) and **Neo4j** (enterprise graph database).
+The Uderia Platform's **KG Store Abstraction Layer** decouples all knowledge graph storage, traversal, and query operations from any specific graph database or library. It defines a single synchronous interface that all backends implement, enables capability-based negotiation for optional features (graph algorithms, native Cypher queries, full-text search, adaptive subgraph extraction, semantic search), and ships with two backends: **SQLite + NetworkX** (local/embedded, default) and **Neo4j** (an external graph database for shared or larger deployments; optional, in the public core).
 
 The abstraction makes it possible to add new graph backends without touching any agent, route, or UI code — only the backend module and a one-line registry call are required.
 

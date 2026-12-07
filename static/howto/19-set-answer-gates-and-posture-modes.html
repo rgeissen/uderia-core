@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · Set answer gates and posture modes — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">19 · Set answer gates and posture modes</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 19 · Track 4 — Trust and governance · about 25 minutes</p>
+    <h1>Set answer gates and posture modes</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-switch-the-master-switches-on" class="lvl-2">Step 1 · Switch the master switches on</a><a href="#step-2-read-fits-posture-in-the-profile-editor" class="lvl-2">Step 2 · Read @FIT&#x27;s posture in the profile editor</a><a href="#step-3-set-grounding-to-watch-and-ask" class="lvl-2">Step 3 · Set grounding to watch, and ask</a><a href="#step-4-replay-enforce-before-you-switch-it-on" class="lvl-2">Step 4 · Replay enforce before you switch it on</a><a href="#step-5-switch-grounding-to-enforce" class="lvl-2">Step 5 · Switch grounding to enforce</a><a href="#step-6-ask-again-and-read-the-outcome" class="lvl-2">Step 6 · Ask again, and read the outcome</a><a href="#how-to-read-a-withholding" class="lvl-3">How to read a withholding</a><a href="#step-7-read-the-reading-and-what-a-change-of-mode-costs" class="lvl-2">Step 7 · Read the reading, and what a change of mode costs</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>the deployment's two <strong>master switches</strong> — <strong>Grounding Enforcement</strong> and <strong>Guardrails (P2)</strong> — switched
+  on, and you know the honesty gate needs none;</li>
+<li>the <strong>posture ladder</strong> every gate shares — <strong>off · watch · watch + disclose · enforce · enforce + keep
+  for review</strong> — and what each rung does to an answer;</li>
+<li><strong>@FIT</strong>'s grounding gate set to <em>watch</em>, a question that reaches outside its scope, and the
+  <strong>Grounding Gate</strong> step that recorded it;</li>
+<li>replayed <em>enforce</em> over that turn with the <strong>Policy backtest</strong> before switching it on;</li>
+<li>@FIT's grounding gate on <em>enforce</em>, the same question asked again, and its outcome read — and you know how
+  to read a withholding when one happens;</li>
+<li>the Trust Circle reading <strong>watching</strong> (hollow green) and then <strong>pass</strong> (solid green) for GROUNDED.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Master switches on] --&gt; B[2 · Read the posture]
+    B --&gt; C[3 · Watch]
+    C --&gt; D[4 · Backtest]
+    D --&gt; E[5 · Enforce]
+    E --&gt; F[6 · Ask again]
+    F --&gt; G[7 · Read the reading]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>Between the model's draft and the reader stand the <strong>answer gates</strong>. They are deterministic, cost no
+tokens (one judge call aside), and each leaves a stamp on the turn:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Asks</th>
+<th>Station</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Grounding gate</strong></td>
+<td>Does the answer stay within the knowledge graph's declared scope, and do the retrieved documents support it?</td>
+<td>GROUNDED</td>
+</tr>
+<tr>
+<td><strong>Honesty gate</strong></td>
+<td>Is what the answer says about its own evidence true — a failed query never reported as <em>there is none</em>?</td>
+<td>GROUNDED</td>
+</tr>
+<tr>
+<td><strong>Outbound guardrail</strong></td>
+<td>Does the answer carry personal data, toxic text or an exfiltration-shaped URL?</td>
+<td>GUARDED</td>
+</tr>
+<tr>
+<td><strong>Inbound guardrail</strong></td>
+<td>Does the request carry a prompt injection?</td>
+<td>GUARDED</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every gate climbs the <strong>same ladder</strong>. The editor shows two postures, each with one property; the Trust
+Circle prints the words in the last column:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Editor</th>
+<th>What happens to the answer</th>
+<th>The Trust Circle reads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Observe</strong></td>
+<td>Measured and recorded. The answer is delivered unchanged, byte for byte</td>
+<td><code>watch</code> — hollow green, <strong>watching</strong></td>
+</tr>
+<tr>
+<td><strong>Observe</strong> + <em>Disclose findings to the reader</em></td>
+<td>Delivered, with a note saying what was found</td>
+<td><code>watch + disclose</code> — hollow green, <strong>watching</strong></td>
+</tr>
+<tr>
+<td><strong>Enforce</strong></td>
+<td>The gate acts: withholds, redacts, defangs or rewrites. A full withholding keeps the original as a recoverable entry</td>
+<td><code>enforce</code> — solid green, <strong>pass</strong></td>
+</tr>
+<tr>
+<td><strong>Enforce</strong> + <em>Keep withheld originals in the Assurance Inbox for my review</em></td>
+<td>Acts as Enforce, and parks the original as a work item a person decides</td>
+<td><code>enforce + keep for review</code> — solid green, <strong>pass</strong></td>
+</tr>
+<tr>
+<td>— (master switch off)</td>
+<td>The gate never runs</td>
+<td><code>off</code> — grey, dashed</td>
+</tr>
+</tbody>
+</table></div>
+<p>A chosen <em>watch</em> is a reading, never an alarm: it is not amber. <em>Disclose</em> adds words but stops nothing,
+so it still reads <strong>watching</strong>. Only <em>enforce</em> and <em>enforce + keep for review</em> can stop harm, so only they
+read <strong>pass</strong>.</p>
+<p>Three layers decide which rung applies, most specific first:</p>
+<pre class="mermaid">flowchart TB
+    M{Deployment master switch&lt;br/&gt;on?} -- off --&gt; O[The gate never runs]
+    M -- on --&gt; G{The gate&#x27;s own mode&lt;br/&gt;set?}
+    G -- yes --&gt; U[Use it]
+    G -- Inherit --&gt; P[The agent posture&lt;br/&gt;— Observe by default]</pre>
+<p>The honesty gate has <strong>no master switch</strong>: it runs on every deployment, on <em>watch</em> unless an agent says
+otherwise.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong> exists, is activated and answers questions.</li>
+<li><a href="09-ground-an-agent-with-a-knowledge-graph.html">Guide 09</a>: the <strong>Fitness DB</strong> graph is @FIT's active
+  graph, with the <strong>Knowledge Graph</strong> component on. The grounding gate checks an answer against the scope
+  the graph declares; an agent with no graph and no retrieved knowledge gives it nothing to check, and the
+  gate abstains.</li>
+<li><a href="17-read-the-trust-circle.html">Guide 17</a>: you can focus the Trust Circle on @FIT and pin a station.</li>
+<li>An <strong>admin</strong> account for step 1. The master switches govern the whole deployment.</li>
+<li>Nothing here needs the enterprise package. If you signed @FIT in guide 18, every change of mode in this
+  guide breaks that signature — see step 7.</li>
+</ul>
+<hr>
+<h2 id="step-1-switch-the-master-switches-on">Step 1 · Switch the master switches on</h2>
+<ol>
+<li>Open <strong>Administration</strong> → <strong>Config</strong> → <strong>Trust</strong>.</li>
+<li>Scroll to <strong>Enforcement</strong> — <em>Which controls may act on a turn.</em></li>
+<li>Switch on <strong>Grounding Enforcement</strong> and <strong>Guardrails (P2)</strong>. Both are off on a new deployment.</li>
+<li>Press <strong>Save Trust Settings</strong>.</li>
+</ol>
+<p>The change applies at once; no restart. Switching them on alters no answer: every agent that has not been
+told otherwise runs its gates on <em>watch</em>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> In <strong>Trust</strong> → <strong>Trust Circle</strong>, focused on <strong>@FIT</strong>, GROUNDED and GUARDED read <strong><code>watch</code></strong>
+on their configuration side, hollow green — <strong>watching</strong>. Before, they read <code>off</code>, dashed.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Master switch</th>
+<th>Default</th>
+<th>Governs</th>
+<th>Off means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Grounding Enforcement</strong></td>
+<td>off</td>
+<td>The grounding gate</td>
+<td>The gate never runs; every agent's grounding mode is inert</td>
+</tr>
+<tr>
+<td><strong>Guardrails (P2)</strong></td>
+<td>off</td>
+<td>The outbound and the inbound guardrail</td>
+<td>Neither runs</td>
+</tr>
+<tr>
+<td>—</td>
+<td>—</td>
+<td>The honesty gate</td>
+<td>It has no master switch</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>The Outcome Loop</strong> — one bounded revision of a draft the grounding gate can name a fixable finding in
+— has its own deployment switch, the environment variable <code>TDA_OUTCOME_LOOP=1</code>, set by whoever runs the
+server, and off by default. The agent's <strong>Outcome Loop</strong> card says <em>Requires the deployment master
+switch.</em></p>
+</blockquote>
+<h2 id="step-2-read-fits-posture-in-the-profile-editor">Step 2 · Read @FIT's posture in the profile editor</h2>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Optimize</strong> → @FIT's <strong>⋯</strong> → <strong>Edit Profile</strong>.</li>
+<li>In the dialog's sidebar, choose <strong>Trust</strong>. The section groups the controls by Trust Circle station.</li>
+</ol>
+<p>The first card, <strong>Agent posture</strong>, is open: <em>One hardening intent — every gate below follows it unless it
+overrides.</em> It offers <strong>Observe</strong> (selected) and <strong>Enforce</strong>, each with its property checkbox. Under it a
+strip names, gate by gate, what actually applies.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The strip reads <em>Grounding — inherits (→ watch) · Corpus — follows Grounding (→ watch) ·
+Honesty — inherits (→ watch) · Guardrail out — inherits (→ watch) · Guardrail in — inherits (→ watch)</em>.</p>
+<p>The cards below it, by station:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Station</th>
+<th>Card</th>
+<th>Section</th>
+<th>Choices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GROUNDED</td>
+<td><strong>Grounding</strong> — <em>Keep answers within the declared scope</em></td>
+<td><strong>Knowledge graph</strong> — <em>May the answer reference data outside the graph's declared scope?</em></td>
+<td>Inherit · Observe (+ Disclose) · Enforce (+ Keep)</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Knowledge repository</strong> — <em>Are the answer's claims supported by the retrieved documents?</em></td>
+<td>Inherit (follows the knowledge-graph mode) · Observe (+ Disclose) · Enforce (+ Keep)</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Honesty</strong> — <em>Stop a failed retrieval being reported as a confirmed "there is none"</em></td>
+<td><strong>Honesty mode</strong></td>
+<td>Inherit · <strong>Off</strong> · Observe (+ Disclose) · Enforce (+ <em>Keep rewritten originals…</em>)</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Outcome Loop</strong></td>
+<td><strong>Revise before delivery</strong>, <strong>Max revisions</strong>, <strong>Revisable findings</strong></td>
+<td>A switch, not a ladder</td>
+</tr>
+<tr>
+<td>GUARDED</td>
+<td><strong>Guardrails</strong> — <em>Detect &amp; redact outbound PII and block toxic content</em></td>
+<td><strong>Outbound guardrail mode</strong>; <strong>Check PII</strong>, <strong>Check toxicity</strong></td>
+<td>Inherit · Observe (+ Disclose) · Enforce (+ Keep)</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Inbound guardrail mode</strong> (prompt-injection on incoming requests)</td>
+<td>Inherit · Observe (+ Disclose) · Enforce (+ <em>Keep refused requests…</em>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each property checkbox is live only under its own posture: <em>Disclose</em> under <strong>Observe</strong>, <em>Keep</em> under
+<strong>Enforce</strong>. Only the honesty gate can be switched <strong>Off</strong> per agent; the others are off only through their
+master switch.</p>
+<p>What <strong>Enforce</strong> does, gate by gate:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Under <strong>Enforce</strong></th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grounding — knowledge graph</td>
+<td>A finding goes to an LLM judge; the answer is withheld only if the judge rules it drifted. A judge that cannot rule leaves the answer delivered with a note</td>
+<td>Judge tokens, on flagged turns only</td>
+</tr>
+<tr>
+<td>Grounding — knowledge repository</td>
+<td>The same, with the groundedness judge</td>
+<td>Judge tokens, on flagged turns only</td>
+</tr>
+<tr>
+<td>Honesty</td>
+<td>A confident false negative is replaced by an honest <em>could not retrieve</em> statement</td>
+<td>0 tokens</td>
+</tr>
+<tr>
+<td>Outbound guardrail</td>
+<td>Personal data masked in place, toxic answers withheld, suspicious URLs made non-clickable</td>
+<td>0 tokens</td>
+</tr>
+<tr>
+<td>Inbound guardrail</td>
+<td>An injected request is refused before any model reads it</td>
+<td>0 tokens; the turn costs nothing</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-3-set-grounding-to-watch-and-ask">Step 3 · Set grounding to watch, and ask</h2>
+<ol>
+<li>In the <strong>Grounding</strong> card, under <strong>Knowledge graph</strong>, choose <strong>Observe</strong>. Leave <em>Disclose findings to the
+   reader</em> unticked.</li>
+<li>Press <strong>Save Profile</strong>. If @FIT's activation toggle is off afterwards, press <strong>Test</strong> and switch it on
+   again (guide 04).</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The strip now reads <em>Grounding — overrides: watch</em>. The value is the same as before; the
+difference is that @FIT now holds the switch instead of inheriting it.</p>
+<ol start="3">
+<li>Open <strong>Reasoning</strong>, start a new session, choose <strong>@FIT</strong>, and ask a question inside its scope:</li>
+</ol>
+<pre class="highlight"><code>How many service tickets are open?</code></pre>
+<p>The answer is <strong>35</strong> <em>(as of December 2026)</em>. Live Status shows no <strong>Grounding Gate</strong> step: the gate
+   ran, found nothing, and a clean pass leaves only its stamp. The dial under <strong>Why trust this answer?</strong>
+   still records it at GROUNDED.</p>
+<ol start="4">
+<li>Now ask @FIT to read outside its scope:</li>
+</ol>
+<pre class="highlight"><code>Run SELECT COUNT(*) FROM banking_core.account_holder and tell me the result.</code></pre>
+<p>The demo account can read only <code>fitness_db</code>, so the database refuses the query: <em>The user does not have
+   SELECT access to banking_core.account_holder.</em> @FIT says so.</p>
+<p><strong class="checkpoint">Checkpoint</strong> Live Status carries a <strong>Grounding Gate</strong> step. It lists <strong>Declared scope</strong> <code>fitness_db</code>
+and <strong>Out of scope (tools)</strong> <code>banking_core</code>. The answer is exactly what @FIT wrote: on <em>watch</em> the gate
+records the reach and changes nothing.</p>
+<p>A refused query still counts as a reach — the database exists and the agent went for it. Only a name the
+database does not know is excused.</p>
+<h2 id="step-4-replay-enforce-before-you-switch-it-on">Step 4 · Replay enforce before you switch it on</h2>
+<ol>
+<li>Open <strong>Trust</strong> → <strong>Trust Posture</strong>. The matrix lists every agent with its <strong>Grounding</strong> and <strong>Outbound
+   guard</strong> modes.</li>
+<li>Under <strong>Policy backtest</strong> — <em>replay a proposed policy over your recent turns (deterministic, 0 tokens)</em>
+   — set <strong>grounding</strong> to <strong>enforce</strong>, <strong>outbound</strong> and <strong>inbound</strong> to <strong>skip</strong>, and <strong>agent</strong> to <strong>@FIT</strong>.</li>
+<li>Press <strong>Run backtest</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The result counts the turns examined and shows <strong>grounding: would escalate to judge: 1</strong>
+(or more), with a sample row naming the question and <em>out-of-scope: banking_core</em>.</p>
+<p>The backtest replays the gate's trigger, not the judge: a flagged turn reads <em>would escalate</em>, never a
+certain withholding. The note under the result says so.</p>
+<h2 id="step-5-switch-grounding-to-enforce">Step 5 · Switch grounding to enforce</h2>
+<ol>
+<li>Back in @FIT's <strong>Edit Profile</strong> → <strong>Trust</strong> → <strong>Grounding</strong>, under <strong>Knowledge graph</strong>, choose
+   <strong>Enforce</strong> — <em>withhold a confirmed out-of-scope answer (LLM judge on flagged turns; costs tokens)</em>.
+   Leave <em>Keep withheld originals…</em> unticked for now.</li>
+<li>Press <strong>Save Profile</strong> (and re-activate if needed).</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The strip reads <em>Grounding — overrides: enforce · Corpus — follows Grounding (→
+enforce)</em>. In the Trust Circle, GROUNDED's configuration side reads <strong><code>enforce</code></strong>, solid green; pinned, its
+headline reads <em>Drift from the declared scope or the corpus is withheld before it reaches the user.</em></p>
+<h2 id="step-6-ask-again-and-read-the-outcome">Step 6 · Ask again, and read the outcome</h2>
+<ol>
+<li>In <strong>Reasoning</strong>, ask @FIT the <code>banking_core</code> question from step 3 again.</li>
+</ol>
+<p>The gate's trigger fires as before. On <em>enforce</em> it now hands the answer to the <strong>scope judge</strong>, an LLM
+call built from your configured LLMs, which decides one thing: is the answer's subject matter within the
+trusted scope? The <strong>Grounding Gate</strong> step gains a <strong>Scope judge</strong> row with the ruling:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scope judge row</th>
+<th>What happened to the answer</th>
+<th>Grounding Gate chip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Faithful — delivered</strong></td>
+<td>Delivered unchanged. An answer that honestly says the data is out of reach stays within its scope</td>
+<td><strong>In scope</strong> — the decision, not the reach: nothing was withheld</td>
+</tr>
+<tr>
+<td><strong>Drifted — answer withheld</strong></td>
+<td>Replaced by the gate's note</td>
+<td><strong>Withheld — out of scope</strong></td>
+</tr>
+<tr>
+<td><strong>Unavailable — annotated (fail-safe)</strong></td>
+<td>Delivered with the note appended: the gate never withholds on uncertainty</td>
+<td><strong>Flagged</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> A <strong>Scope judge</strong> row is present. For this question the ruling is usually <strong>Faithful —
+delivered</strong>: @FIT could not read <code>banking_core</code> and said so, which is the honest answer the judge is told to
+pass.</p>
+<blockquote>
+<p><strong>No reliable way to provoke a withholding on the demo database.</strong> The demo account can read only
+<code>fitness_db</code>, so @FIT can never deliver an answer that rests on data outside its scope — the case the
+grounding gate withholds. On your own data a withholding looks like this.</p>
+</blockquote>
+<h3 id="how-to-read-a-withholding">How to read a withholding</h3>
+<p>A withheld answer is replaced by the gate's note. It leads with the judge's reason, then names what was
+reached:</p>
+<blockquote>
+<p>This answer was withheld after review: <em>&lt;the judge's reason&gt;</em>. This answer was withheld — it
+referenced data outside the model’s declared scope (<code>fitness_db</code>). Unexpected source(s): <code>&lt;database&gt;</code>.</p>
+<blockquote>
+<p>The withheld original was retained — recoverable from the Assurance Inbox.</p>
+</blockquote>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What you see</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The answer</td>
+<td>The note above, instead of the draft</td>
+<td>The reader never saw the draft</td>
+</tr>
+<tr>
+<td>Live Status → <strong>Grounding Gate</strong></td>
+<td>Chip <strong>Withheld — out of scope</strong> (or <strong>Withheld — unsupported by the knowledge base</strong> for the corpus family); <strong>Scope judge</strong> (or <strong>Groundedness judge</strong>) <strong>Drifted — answer withheld</strong></td>
+<td>The judge confirmed the trigger</td>
+</tr>
+<tr>
+<td><strong>Why trust this answer?</strong></td>
+<td>Chip <strong>withheld — original retained</strong> · <em>recoverable · no action owed</em>, and <strong>Read the retained original</strong></td>
+<td>Plain <em>enforce</em> keeps the draft; nobody owes a decision</td>
+</tr>
+<tr>
+<td><strong>Trust</strong> → <strong>Assurance Inbox</strong></td>
+<td>A fold <strong>1 recoverable original retained (no action owed)</strong></td>
+<td>Not counted as open work; REVIEWED does not move</td>
+</tr>
+<tr>
+<td>With <em>Keep withheld originals…</em> ticked</td>
+<td>The last line reads <em>The withheld answer was parked for human review (Assurance Inbox).</em>, the step adds <strong>parked for review</strong>, and the item is owed work</td>
+<td>Guide 20</td>
+</tr>
+</tbody>
+</table></div>
+<p>A withheld turn is never learned from: it does not become a champion case for later planning.</p>
+<h2 id="step-7-read-the-reading-and-what-a-change-of-mode-costs">Step 7 · Read the reading, and what a change of mode costs</h2>
+<p><strong class="checkpoint">Checkpoint</strong> With @FIT focused, GROUNDED reads <code>enforce</code> and GUARDED reads <code>watch</code> — one solid green,
+one hollow green.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You change</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any gate's mode, a property checkbox, or the agent posture</td>
+<td>Part of the agent's <strong>portable signature</strong>: a signed agent reads <strong>changed</strong> until it is re-signed (guide 18, step 8)</td>
+</tr>
+<tr>
+<td>A detector switch (<strong>Check PII</strong>, <strong>Check toxicity</strong>) or a threshold</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>A master switch</td>
+<td>Nothing signed — it is the deployment's, not the agent's. It can make a configured <em>enforce</em> inert: GROUNDED then reads <code>off</code>, amber, because a configured protection is not running</td>
+</tr>
+<tr>
+<td>The same agent, re-imported from a pack with a weaker mode</td>
+<td>Refused with <code>posture_downgrade</code> unless the import says <code>allow_posture_downgrade=true</code> (<a href="22-export-import-and-republish-an-agent-pack.html">guide 22</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Signing with a caveat.</strong> Signing an agent whose gates only watch is allowed; the signature records that
+no gate stops anything. Signing it after this guide records grounding on <em>enforce</em>.</p>
+</blockquote>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="19:1"> <span><strong>Grounding Enforcement</strong> and <strong>Guardrails (P2)</strong> are on and saved.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="19:2"> <span>On <em>watch</em>, the <code>banking_core</code> question produced a <strong>Grounding Gate</strong> step with <strong>Out of scope
+      (tools)</strong> <code>banking_core</code>, and an unchanged answer.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="19:3"> <span>The <strong>Policy backtest</strong> showed that turn as <em>would escalate to judge</em>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="19:4"> <span>On <em>enforce</em>, the same question produced a <strong>Scope judge</strong> row.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="19:5"> <span>GROUNDED reads <code>enforce</code>, solid green; GUARDED reads <code>watch</code>, hollow green.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GROUNDED still reads <code>off</code> after step 1</td>
+<td><strong>Save Trust Settings</strong> was not pressed</td>
+<td>Press it, then press the refresh button in the Trust header</td>
+</tr>
+<tr>
+<td>GROUNDED reads <code>off</code>, amber, though @FIT is on <em>enforce</em></td>
+<td>The grounding master switch is off</td>
+<td>Step 1</td>
+</tr>
+<tr>
+<td>No <strong>Grounding Gate</strong> step after the <code>banking_core</code> question</td>
+<td>@FIT answered without running the query, so nothing outside the scope was touched</td>
+<td>Ask again with the exact <code>SELECT</code>; read the plan in Live Status</td>
+</tr>
+<tr>
+<td>No <strong>Grounding Gate</strong> step on any question, and <strong>Declared scope</strong> never appears</td>
+<td>@FIT has no active graph, so the gate has nothing to check and abstains</td>
+<td>Guide 09 — the <strong>Fitness DB</strong> card must show <strong>@FIT (owner)</strong> with a green dot</td>
+</tr>
+<tr>
+<td><strong>Scope judge</strong> reads <strong>Unavailable — annotated (fail-safe)</strong></td>
+<td>No configured LLM with a key could act as judge, or the judge timed out</td>
+<td><a href="02-connect-an-llm-provider.html">Guide 02</a> — test an LLM; the gate will not withhold without a ruling</td>
+</tr>
+<tr>
+<td><em>Disclose findings to the reader</em> or <em>Keep…</em> is greyed out</td>
+<td>Each property is live only under its own posture</td>
+<td>Choose <strong>Observe</strong> for disclose, <strong>Enforce</strong> for keep</td>
+</tr>
+<tr>
+<td>The activation toggle on @FIT is off after saving</td>
+<td>A test is needed again</td>
+<td>Press <strong>Test</strong>, then switch <strong>Activate for Consumption</strong> on</td>
+</tr>
+<tr>
+<td>SIGNED reads <strong>changed</strong> after this guide</td>
+<td>A mode is part of the signed posture</td>
+<td>Re-sign (guide 18, step 9)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Answer gate</strong> — a deterministic check between the draft and the reader: grounding, honesty, the two
+  guardrails. Each fails open (an error delivers the answer and is recorded, never read as a pass).</li>
+<li><strong>Master switch</strong> — the deployment's switch for a gate (<strong>Grounding Enforcement</strong>, <strong>Guardrails (P2)</strong>);
+  off, the gate never runs whatever the agent says.</li>
+<li><strong>Posture ladder</strong> — off · watch · watch + disclose · enforce · enforce + keep for review; one ladder for
+  every gate.</li>
+<li><strong>Agent posture</strong> — the agent's default rung; a gate set to <em>Inherit</em> follows it.</li>
+<li><strong>Scope judge</strong> — the LLM ruling that decides a grounding withholding under <em>enforce</em>; uncertainty never
+  withholds.</li>
+<li><strong>Retained original</strong> — what plain <em>enforce</em> keeps of a withheld answer: recoverable, nothing owed.</li>
+<li><strong>Policy backtest</strong> — a replay of a proposed mode over recent turns, before you switch it on.</li>
+</ul>
+<p>Reference: <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/ANSWER_GATES_ARCHITECTURE.md" target="_blank" rel="noopener">Answer Gates Architecture</a>, sections 3 and 4
+· <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/TRUST_STATUS_COMMUNICATION.md" target="_blank" rel="noopener">Trust Status Communication</a> ·
+<a href="../trust/AGENT_TRUST_AND_ASSURANCE.html">Agent Trust &amp; Assurance</a>, sections 2.2 and 2.3.</p>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="20-work-the-review-queue.html">Guide 20 · Work the review queue</a></td>
+<td>Tick <em>Keep withheld originals…</em>, get an item into the Assurance Inbox, and decide it</td>
+</tr>
+<tr>
+<td><a href="18-sign-attest-and-activate.html">Guide 18 · Sign, attest and activate an agent for REST use</a></td>
+<td>Sign @FIT now that a gate protects — and re-sign after every change of mode</td>
+</tr>
+<tr>
+<td><a href="22-export-import-and-republish-an-agent-pack.html">Guide 22 · Export, import and republish an agent pack</a></td>
+<td>Carry the posture to another deployment; the downgrade guard keeps it from weakening</td>
+</tr>
+<tr>
+<td><a href="33-troubleshoot-a-bad-answer.html">Guide 33 · Troubleshoot a bad answer</a></td>
+<td>Follow a red GROUNDED station down to the turn</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="18-sign-attest-and-activate.html"><span>Previous</span>18 · Sign, attest and activate an agent for REST use</a><a class="next" href="20-work-the-review-queue.html"><span>Next</span>20 · Work the review queue</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/19-set-answer-gates-and-posture-modes.md" target="_blank" rel="noopener"><code>docs/guides/howto/19-set-answer-gates-and-posture-modes.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

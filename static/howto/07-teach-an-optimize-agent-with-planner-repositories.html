@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Teach an Optimize agent with planner repositories — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">07 · Teach an Optimize agent with planner repositories</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 07 · Track 2 — Building agents · about 30 minutes</p>
+    <h1>Teach an Optimize agent with planner repositories</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-find-where-fit-learns" class="lvl-2">Step 1 · Find where @FIT learns</a><a href="#step-2-ask-a-question-cold" class="lvl-2">Step 2 · Ask a question cold</a><a href="#step-3-see-the-case-land" class="lvl-2">Step 3 · See the case land</a><a href="#step-4-ask-it-warm" class="lvl-2">Step 4 · Ask it warm</a><a href="#step-5-make-fit-your-default-agent" class="lvl-2">Step 5 · Make @FIT your default agent</a><a href="#step-6-build-a-planner-repository-from-the-database" class="lvl-2">Step 6 · Build a planner repository from the database</a><a href="#step-7-review-the-seeds" class="lvl-2">Step 7 · Review the seeds</a><a href="#step-8-bind-the-repository-to-fit" class="lvl-2">Step 8 · Bind the repository to @FIT</a><a href="#step-9-ask-a-seeded-question" class="lvl-2">Step 9 · Ask a seeded question</a><a href="#step-10-optional-lock-the-repository-and-replay-a-seed" class="lvl-2">Step 10 · Optional: lock the repository and replay a seed</a><a href="#step-11-give-the-default-back-to-uderia" class="lvl-2">Step 11 · Give the default back to @UDERIA</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>watched <strong>@FIT</strong> store one of its own successful turns as a <strong>champion case</strong> in its learning repository,
+  <em>@FIT — learned</em>;</li>
+<li>seen the champion <strong>recalled</strong> when the question comes again, and compared the tokens of the cold and
+  the warm turn;</li>
+<li>built a <strong>planner repository</strong> of seeded question/SQL pairs for <code>fitness_db</code> with the
+  <strong>SQL Query Constructor - Database Context</strong>, and bound it to @FIT;</li>
+<li>optionally <strong>locked</strong> that repository, so a seeded question asked word for word is replayed without a
+  planning call.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Find where @FIT learns] --&gt; B[2 · Ask cold]
+    B --&gt; C[3 · See the case land]
+    C --&gt; D[4 · Ask warm]
+    D --&gt; E[5 · Default @FIT]
+    E --&gt; F[6 · Build a repository]
+    F --&gt; G[7 · Review the seeds]
+    G --&gt; H[8 · Bind it]
+    H --&gt; I[9 · Ask a seeded question]
+    I -.-&gt; J[10 · Lock and replay]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>An Optimize agent plans before it acts (guide 04). A <strong>planner repository</strong> holds plans that worked, so
+the planner does not start from nothing.</p>
+<pre class="mermaid">flowchart LR
+    Q[Question] --&gt; R[Find champions with a&lt;br/&gt;similar question]
+    PR[(Planner repositories&lt;br/&gt;bound to the agent&lt;br/&gt;+ its own)] --&gt; R
+    R --&gt; P[Planning call&lt;br/&gt;champions shown as examples]
+    P --&gt; X[Tool calls] --&gt; A[Answer]
+    A -- successful turn --&gt; L[(The agent&#x27;s own&lt;br/&gt;learning repository)]</pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Case</strong></td>
+<td>One question, the plan that answered it, and the tool calls with their arguments — the SQL, for <code>base_readQuery</code></td>
+</tr>
+<tr>
+<td><strong>Champion</strong></td>
+<td>The best case for one question. Shown as <strong>Efficient: Yes</strong> in a repository</td>
+</tr>
+<tr>
+<td><strong>Learning</strong></td>
+<td>After a successful turn the platform stores it as a case in the agent's <strong>own</strong> repository, <code>@TAG — learned</code>. Nothing to switch on</td>
+</tr>
+<tr>
+<td><strong>Seeding</strong></td>
+<td>A constructor writes cases for questions nobody has asked yet. Seeded cases start as champions</td>
+</tr>
+<tr>
+<td><strong>Recall</strong></td>
+<td>Before planning, the platform looks for up to <strong>3</strong> champions whose question has a similarity of at least <strong>0.7</strong> to yours, and puts them into the planning prompt as examples</td>
+</tr>
+</tbody>
+</table></div>
+<p>A recalled champion is a <strong>hint</strong>: the planner still writes the plan, adapted to your question. Only a
+seeded case in a <strong>locked</strong> (or signed) repository, asked word for word, is replayed as it is — step 10.</p>
+<p>Which turn becomes a case, and which case becomes the champion:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>A turn is stored only when</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every phase of its plan completed without a critical error</td>
+<td>A failed plan is not a lesson</td>
+</tr>
+<tr>
+<td>The plan fetched data from the MCP server</td>
+<td>A follow-up that only draws a chart or writes a report has nothing reusable</td>
+</tr>
+<tr>
+<td>No answer gate withheld the answer</td>
+<td>A withheld answer is not a trustworthy template</td>
+</tr>
+<tr>
+<td>It was a real turn, not a system run (a constructor's own prompt execution)</td>
+<td>System runs are not your questions</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>For the same question, the champion is</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A case marked <strong>helpful</strong> over one that is not</td>
+<td>Your vote decides first; a case marked <strong>unhelpful</strong> never becomes champion</td>
+</tr>
+<tr>
+<td>Otherwise, the case with fewer <strong>output tokens</strong></td>
+<td>The cheaper plan wins</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong> exists, is activated and answers on <code>fitness_db</code>.</li>
+<li>Everything in this guide is in the public core. Step 10's <strong>Lock</strong> is public too; <em>signing</em> a repository
+  is the enterprise package's act (guide 18) and has the same replay effect.</li>
+<li>Step 6 runs an MCP prompt and an LLM through your <strong>default agent</strong>. For that step @FIT becomes your
+  default; step 5 says how, and how to go back.</li>
+</ul>
+<hr>
+<h2 id="step-1-find-where-fit-learns">Step 1 · Find where @FIT learns</h2>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Optimize</strong> → <strong>Fitness Analyst</strong> → <strong>More options</strong> ⋯ → <strong>Edit
+   Profile</strong>.</li>
+<li>Choose <strong>Resources</strong> in the side bar → <strong>Intelligence Collections</strong> → <strong>Planner Repositories</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A purple row <strong>@FIT — learned</strong> carries the badge <strong>LEARNS HERE</strong> and reads <strong>own
+repository</strong>. Close the dialog without saving.</p>
+<p>Every Optimize agent made in the editor gets its own learning repository when it is created. It is not a
+<em>binding</em>: @FIT reads it on every turn, writes to it after every successful turn, and no other agent reads
+it unless you bind it there. Because it is not a binding, what @FIT learns never changes its signature.</p>
+<blockquote>
+<p><strong>No such row?</strong> The agent was created before agents learned on their own (October 2026), or is a
+starter agent. It learns into your shared default planner repository instead — marked <strong>DEFAULT</strong> in the
+same list. Everything below still works; read <em>@FIT — learned</em> as that repository. An existing agent can
+be given its own: <code>POST /api/v1/profiles/&lt;profile id&gt;/learning-repository</code>.</p>
+</blockquote>
+<p>Now open <strong>Intelligence</strong> → <strong>Planner Repositories</strong>. The <strong>@FIT — learned</strong> card shows <strong>N cases</strong> —
+the questions from guides 04 and 09 that met the rules above. Press <strong>Inspect</strong> to see them: <strong>User
+Query</strong>, <strong>Strategy</strong>, <strong>Efficient</strong>, <strong>Feedback</strong>, <strong>Output Tokens</strong>, <strong>Timestamp</strong>.</p>
+<h2 id="step-2-ask-a-question-cold">Step 2 · Ask a question cold</h2>
+<p>Choose a question @FIT has not been asked. <strong>Reasoning</strong> → new session → <strong>@FIT</strong> →</p>
+<pre class="highlight"><code>What is the total revenue for each product type?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> Twenty product types with their revenue, led by:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Product type</th>
+<th>Revenue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Treadmill</td>
+<td>28,236.97</td>
+</tr>
+<tr>
+<td>Stationary Bike</td>
+<td>11,583.96</td>
+</tr>
+<tr>
+<td>Elliptical</td>
+<td>10,919.00</td>
+</tr>
+<tr>
+<td>Rower</td>
+<td>10,514.98</td>
+</tr>
+<tr>
+<td>Functional Trainer</td>
+<td>9,499.98</td>
+</tr>
+</tbody>
+</table></div>
+<p>The twenty add up to <strong>90,801.15</strong> — the same as <code>SUM(TotalAmount)</code> over all 100 sales <em>(values as of
+December 2026)</em>. The SQL sums <code>Quantity × UnitPrice</code> from <code>SaleDetails</code>, joined to <code>Products</code> on
+<code>ProductID</code> (<code>Products.Price</code> gives the same figures: every sale was made at list price).</p>
+<p>Before you move on, write down what the turn cost. At the top of <strong>Live Status</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Turn</th>
+<th>Last Turn In</th>
+<th>Last Turn Out</th>
+<th>Turn Cost</th>
+<th>Tool calls in the trace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cold (this step)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Warm (step 4)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Count the tool calls too: a cold turn often looks at the schema before it writes the query.</p>
+<h2 id="step-3-see-the-case-land">Step 3 · See the case land</h2>
+<p>The platform stores the turn in the background, a moment after the answer.</p>
+<ol>
+<li><strong>Intelligence</strong> → <strong>Planner Repositories</strong> → refresh (the round arrow at the top right).</li>
+<li>On <strong>@FIT — learned</strong>, press <strong>Inspect</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The card shows one case more than in step 1. In the table, a row has <strong>User Query</strong>
+<em>What is the total revenue for each product type?</em> and <strong>Efficient</strong> <strong>Yes</strong>. Click the row: <strong>Selected
+Case Details</strong> shows its plan and the SQL it ran.</p>
+<blockquote>
+<p>The cards at the top of <strong>Intelligence</strong> count this across all your repositories: <strong>Champion Strategies</strong>
+(<em>Available for RAG</em>), <strong>RAG Activation Rate</strong> (<em>Tasks Enhanced</em>), <strong>Plan Quality</strong> and <strong>Speed Boost</strong>.
+They become meaningful after a few dozen turns.</p>
+</blockquote>
+<h2 id="step-4-ask-it-warm">Step 4 · Ask it warm</h2>
+<p>Start a new session (so the earlier answer is not in the conversation), choose <strong>@FIT</strong>, and ask the same
+question again.</p>
+<ol>
+<li>Click the status word next to your avatar (<strong>Ready</strong>, <em>System status — click to show every indicator</em>).
+   The indicator strip opens: <strong>MCP</strong>, <strong>LLM</strong>, <strong>CTX</strong>, <strong>KNW</strong>, <strong>CCR</strong>, <strong>SSE</strong>.</li>
+<li><strong>CCR</strong> is <em>Champion case retrieval</em>. It blinked yellow while @FIT planned. Click its dot.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A window <strong>RAG Case Details:</strong> followed by a case id opens, showing the champion @FIT
+recalled — its <code>user_query</code> is your question, its <code>collection_id</code> is the id of <em>@FIT — learned</em>. Close it
+and fill in the <strong>Warm</strong> row of your table.</p>
+<p>The answer is the same. What typically differs is the work around it: no schema exploration, a plan that
+names the right tables at once, fewer corrections. How large the difference is depends on the model and on
+how much the cold turn had to explore; on a question this small it can be modest. The repository earns its
+keep on questions that are hard to get right the first time.</p>
+<p>Try a neighbour:</p>
+<pre class="highlight"><code>Total revenue by brand?</code></pre>
+<p>Its similarity to the stored question is about 0.75 (all-MiniLM-L6-v2, the planner repositories' embedding
+model), so the champion is recalled again — but the question is different. <strong>Checkpoint:</strong> the answer is by
+<strong>brand</strong>, led by Life Fitness <strong>11,598.00</strong>, Force USA <strong>9,499.98</strong>, NordicTrack <strong>6,496.00</strong>. That is the
+hint at work: the planner adapted the recalled plan instead of copying it.</p>
+<h2 id="step-5-make-fit-your-default-agent">Step 5 · Make @FIT your default agent</h2>
+<p>The constructor in step 6 runs an MCP prompt and an LLM through your <strong>default</strong> agent, which must be an
+Optimize agent with an MCP server. @UDERIA, a Focus agent, has none.</p>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Optimize</strong> → on <strong>Fitness Analyst</strong>, press the <strong>star</strong> (<em>Click to
+   test and set as default</em>).</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The star is yellow and the card has an orange border. (Step 11 puts @UDERIA back.)</p>
+<h2 id="step-6-build-a-planner-repository-from-the-database">Step 6 · Build a planner repository from the database</h2>
+<ol>
+<li><strong>Intelligence</strong> → <strong>Planner Repositories</strong> → <strong>New</strong> → <strong>SQL Query Constructor - Database Context</strong>.
+   (Or its card under <strong>Planner Repository Constructors</strong> → <strong>Deploy</strong>.)</li>
+<li>The <strong>Add Planner Repository</strong> dialog opens.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collection Name</td>
+<td><code>Fitness SQL patterns</code></td>
+</tr>
+<tr>
+<td>Associated MCP Server</td>
+<td><strong>Uderia demo — read-only (fitness_db)</strong> — the first server is preselected; check it</td>
+</tr>
+<tr>
+<td>Description (Optional)</td>
+<td><code>Seeded question/SQL pairs for fitness_db.</code></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li>Under <strong>Template Configuration</strong> → <strong>Configuration</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Context Topic</td>
+<td><code>sales revenue, product stock and service tickets</code></td>
+<td>What the questions should be about</td>
+</tr>
+<tr>
+<td>Conversion Rules</td>
+<td>leave empty</td>
+<td>SQL dialect hints. The questions are written for Teradata, which the demo database is</td>
+</tr>
+<tr>
+<td>Database Name</td>
+<td><code>fitness_db</code></td>
+<td>Used in every generated query</td>
+</tr>
+<tr>
+<td>Num Examples</td>
+<td><code>10</code></td>
+<td>Up to 20 are generated in one LLM call; more are made in batches</td>
+</tr>
+<tr>
+<td>MCP Context Prompt</td>
+<td><code>base_databaseBusinessDesc</code></td>
+<td>The MCP prompt that describes the database. Type it if the field is empty</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li>Under <strong>Workflow</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Press</th>
+<th>You see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1 Generate Context</strong> — <em>Extract database schema</em></td>
+<td><strong>Generate</strong></td>
+<td><em>Executing base_databaseBusinessDesc prompt...</em>, then a <strong>Database Context Result</strong> window with the prompt, the description it produced, and its tokens. <strong>Close</strong> it</td>
+</tr>
+<tr>
+<td><strong>2 Generate Questions</strong> — <em>Create question/SQL pairs</em></td>
+<td><strong>Generate</strong></td>
+<td><em>Generating 10 Teradata question/SQL pairs...</em></td>
+</tr>
+<tr>
+<td><strong>3 Review &amp; Populate</strong></td>
+<td>—</td>
+<td><em>N Questions Generated</em>, each question with the start of its SQL, and <strong>✓ Questions Generated Successfully</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The middle column, <strong>Generation Prompt</strong>, previews the prompt behind step 2 (press <strong>Refresh</strong>).</p>
+<ol start="5">
+<li>Press <strong>Create Collection</strong> at the bottom.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> Two notifications: <em>Collection "Fitness SQL patterns" created (ID: N)</em> and <em>Populated N
+cases successfully!</em>. The dialog closes; a <strong>Fitness SQL patterns</strong> card shows <strong>Active</strong>, <strong>Owner</strong>,
+<strong>MCP Server: Uderia demo — read-only (fitness_db)</strong> and its number of cases.</p>
+<blockquote>
+<p>The context step runs in a temporary session of your default agent, archived when it ends, and is
+never stored as a case.</p>
+</blockquote>
+<h2 id="step-7-review-the-seeds">Step 7 · Review the seeds</h2>
+<p>Seeded cases start as champions, and the LLM wrote their SQL. Check them before an agent relies on them.</p>
+<ol>
+<li>On <strong>Fitness SQL patterns</strong>, press <strong>Inspect</strong>.</li>
+<li>Click each row and read the SQL in <strong>Selected Case Details</strong>.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>A good seed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tables</td>
+<td>Only <code>Customers</code>, <code>Products</code>, <code>Sales</code>, <code>SaleDetails</code>, <code>ServiceTickets</code>, qualified with <code>fitness_db.</code></td>
+</tr>
+<tr>
+<td>Revenue</td>
+<td><code>SaleDetails.Quantity × SaleDetails.UnitPrice</code>, or <code>Sales.TotalAmount</code> — both total <strong>90,801.15</strong></td>
+</tr>
+<tr>
+<td>Open tickets</td>
+<td><code>ServiceTickets.Status = 'Open'</code> — <strong>35</strong> of 100 <em>(as of December 2026)</em></td>
+</tr>
+<tr>
+<td>Stock</td>
+<td><code>Products.StockQuantity</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> Every row reads <strong>Efficient: Yes</strong>, and you found no query that uses a table or column
+outside the list above.</p>
+<p>If a seed is wrong, do not bind the repository as it is: press <strong>Reset</strong> on the card (it removes every
+case) and generate again with a narrower <strong>Context Topic</strong>.</p>
+<h2 id="step-8-bind-the-repository-to-fit">Step 8 · Bind the repository to @FIT</h2>
+<ol>
+<li><strong>Edit Profile</strong> on @FIT → <strong>Resources</strong> → <strong>Intelligence Collections</strong> → <strong>Planner Repositories</strong>.</li>
+<li>In the <strong>Fitness SQL patterns</strong> row:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Toggle</th>
+<th>Set</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Query</strong></td>
+<td>on</td>
+<td>@FIT recalls champions from it when it plans</td>
+</tr>
+<tr>
+<td><strong>Autocomplete</strong></td>
+<td>on, if you like</td>
+<td>The question box suggests its questions as you type</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li>Press <strong>Save Profile</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The row keeps both toggles on when you reopen the dialog. @FIT now reads <strong>@FIT —
+learned</strong> <em>and</em> <strong>Fitness SQL patterns</strong>; it still writes only to <em>@FIT — learned</em>.</p>
+<blockquote>
+<p>Binding is part of the agent's configuration: unlike its own learning repository, a bound repository is
+one of the ingredients a signature covers (guide 18).</p>
+</blockquote>
+<h2 id="step-9-ask-a-seeded-question">Step 9 · Ask a seeded question</h2>
+<ol>
+<li>In the <strong>Fitness SQL patterns</strong> inspect view, pick a question you have not asked @FIT yet; hover the
+   <strong>User Query</strong> cell to read it whole.</li>
+<li>New session → <strong>@FIT</strong> → ask that question.</li>
+<li>Open the <strong>CCR</strong> dot as in step 4.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> <strong>RAG Case Details</strong> shows a case whose <code>collection_id</code> is the id of <strong>Fitness SQL
+patterns</strong> and whose <code>metadata</code> reads <code>"template_generated": true</code>. The SQL in Live Status usually follows
+the seed's SQL, adapted where your wording asks for it. Note the turn's <strong>Last Turn In / Out</strong> and <strong>Turn
+Cost</strong>: this was the <em>first</em> time @FIT
+saw this question, and it was already warm. That is what seeding buys — no cold first turn.</p>
+<h2 id="step-10-optional-lock-the-repository-and-replay-a-seed">Step 10 · Optional: lock the repository and replay a seed</h2>
+<p>A recalled case is a hint the planner may follow. A <strong>locked</strong> repository says: these cases were put here
+on purpose, and none will be added. Then a seed asked word for word <em>is</em> the plan.</p>
+<ol>
+<li>On the <strong>Fitness SQL patterns</strong> card, press <strong>Lock</strong> (<em>Lock: seal every case (learning included) and stop
+   the agent writing learned cases here</em>).</li>
+<li>New session → <strong>@FIT</strong> → ask the same seeded question again, <strong>word for word</strong> — case, spaces and a
+   final question mark do not matter, other words do.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A banner read <em>"Fitness SQL patterns" locked — every case is now under the seal</em>, and the card
+shows a <strong>Locked</strong> badge. In Live Status, a step <strong>Signed seed replayed verbatim</strong> replaces the planning
+call, and <strong>Calling LLM for Planning</strong> records <strong>0</strong> input and <strong>0</strong> output tokens. The seed's SQL ran as it
+was stored. Compare <strong>Last Turn In / Out</strong> with step 9: the whole planning call is gone.</p>
+<p>That is also why step 7 matters: a locked seed is executed, not reconsidered. Press <strong>Unlock</strong> to go back.</p>
+<h2 id="step-11-give-the-default-back-to-uderia">Step 11 · Give the default back to @UDERIA</h2>
+<p><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Focus</strong> → on <strong>@UDERIA</strong>, press the star. @FIT stays activated and
+callable by its tag.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="07:1"> <span><strong>@FIT — learned</strong> gained a case for <em>What is the total revenue for each product type?</em>, with
+      <strong>Efficient: Yes</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="07:2"> <span>On the warm turn, <strong>CCR</strong> opened a <strong>RAG Case Details</strong> window with that case.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="07:3"> <span>Your table holds the cold and warm token figures.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="07:4"> <span><strong>Fitness SQL patterns</strong> exists, its seeds passed your review, and its <strong>Query</strong> toggle is on for @FIT.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="07:5"> <span>A seeded question was recalled from <strong>Fitness SQL patterns</strong> the first time it was asked.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="07:6"> <span><em>(Step 10)</em> <strong>Signed seed replayed verbatim</strong> appeared, with 0 planning tokens.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The <strong>@FIT — learned</strong> card does not grow after a turn</td>
+<td>The turn did not meet the rules in <em>The idea in one minute</em>, or the list was not refreshed</td>
+<td>Refresh; check that the turn fetched data and finished without an error; a downvoted turn is stored but never champion</td>
+</tr>
+<tr>
+<td><strong>CCR</strong> does not blink, and its window does not open</td>
+<td>No champion was similar enough (below 0.7), or the repository is not bound or is <strong>Disabled</strong></td>
+<td>Ask with closer wording; step 8; <strong>Enable</strong> on the card</td>
+</tr>
+<tr>
+<td><strong>New</strong> or <strong>Deploy</strong> shows <em>No Default Profile configured…</em> or <em>Default profile is not yet activated…</em></td>
+<td>The constructor needs an activated default agent</td>
+<td>Step 5</td>
+</tr>
+<tr>
+<td><strong>Generate</strong> under <em>1 Generate Context</em> stays greyed out</td>
+<td><strong>Database Name</strong> or <strong>MCP Context Prompt</strong> is empty</td>
+<td>Step 6.3</td>
+</tr>
+<tr>
+<td><em>Failed to generate context: MCP server not configured. Please activate a profile in Anatomy → Agent Profiles.</em></td>
+<td>The default agent has no MCP server</td>
+<td>Step 5</td>
+</tr>
+<tr>
+<td><em>Failed to generate context: …</em> naming the prompt</td>
+<td>The prompt is switched off for the default agent, or the MCP server is unreachable</td>
+<td>Check <strong>MCP Tools &amp; Prompts</strong> in @FIT's profile; guide 03 for the connection</td>
+</tr>
+<tr>
+<td><em>Please generate database context first (Step 1)</em></td>
+<td>Step 2 of the workflow was pressed first</td>
+<td>Run <strong>1 Generate Context</strong></td>
+</tr>
+<tr>
+<td><em>Failed to generate questions: MCP client not configured for profile</em></td>
+<td>The default agent is not an Optimize agent with a server</td>
+<td>Step 5</td>
+</tr>
+<tr>
+<td><strong>Create Collection</strong> stays disabled</td>
+<td>No questions generated yet (<em>Generate questions first to enable this button</em>)</td>
+<td>Run <strong>2 Generate Questions</strong></td>
+</tr>
+<tr>
+<td><em>Collection created but population failed: …</em></td>
+<td>The pairs could not be stored</td>
+<td>The empty repository exists; <strong>Delete</strong> it and run the constructor again</td>
+</tr>
+<tr>
+<td>No <strong>Signed seed replayed verbatim</strong></td>
+<td>The wording differs, the repository is not locked, or the recalled case is a learned one</td>
+<td>Copy the question from the inspect view; <strong>Lock</strong>; seeds only — learned cases are never replayed</td>
+</tr>
+<tr>
+<td>A seeded answer is wrong</td>
+<td>The seed's SQL is wrong</td>
+<td>Step 7: <strong>Reset</strong> and regenerate; mark the turn <strong>unhelpful</strong> (<em>Mark answer as unhelpful</em>) so it never becomes a learned champion</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Planner repository</strong> — a store of cases for one MCP server. Two kinds feed it: <strong>learning</strong> (the agent's
+  own successful turns) and <strong>seeding</strong> (a constructor).</li>
+<li><strong>Champion case</strong> — the best case for a question: helpful votes first, then fewer output tokens.</li>
+<li><strong>Own learning repository</strong> — <code>@TAG — learned</code>: where an Optimize agent writes what it learns. Read every
+  turn, never a binding, outside the agent's signature.</li>
+<li><strong>Binding</strong> — the <strong>Query</strong> toggle in <strong>Intelligence Collections</strong>: which other repositories an agent
+  recalls from. Nothing bound, nothing read — except the agent's own repository.</li>
+<li><strong>Recall</strong> — up to three champions with similarity of at least 0.7, given to the planner as examples.</li>
+<li><strong>Lock</strong> — freezes a repository: no learned case is written into it, and its seeds asked word for word are
+  replayed without a planning call.</li>
+<li><strong>CCR</strong> — the header indicator for champion case retrieval; click it for the last case recalled.</li>
+</ul>
+<p>The rules in full: <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/RAG/RAG.md" target="_blank" rel="noopener">RAG system</a>. Writing your own constructor:
+<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/RAG_Templates/README.md" target="_blank" rel="noopener">RAG templates</a>. Where recall sits in the planning pipeline:
+<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/FUSION_OPTIMIZER_ARCHITECTURE.md" target="_blank" rel="noopener">Fusion Optimizer architecture</a>. How a vote reaches a
+champion: <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/FEEDBACK_SIGNAL_ARCHITECTURE.md" target="_blank" rel="noopener">Feedback signal architecture</a>.</p>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="09-ground-an-agent-with-a-knowledge-graph.html">Guide 09 · Ground an agent with a knowledge graph</a></td>
+<td>Give the planner the schema and join keys, not only past plans</td>
+</tr>
+<tr>
+<td><a href="10-control-what-the-agent-sees.html">Guide 10 · Control what the agent sees: tool surface, components, skills</a></td>
+<td>The other half of a lean planning prompt</td>
+</tr>
+<tr>
+<td><a href="18-sign-attest-and-activate.html">Guide 18 · Sign, attest and activate an agent for REST use</a></td>
+<td>Sign the agent with its bound repository as an ingredient</td>
+</tr>
+<tr>
+<td><a href="22-export-import-and-republish-an-agent-pack.html">Guide 22 · Export, import and republish an agent pack</a></td>
+<td>Ship @FIT with <em>Fitness SQL patterns</em> to another installation</td>
+</tr>
+<tr>
+<td><a href="33-troubleshoot-a-bad-answer.html">Guide 33 · Troubleshoot a bad answer</a></td>
+<td>When a recalled champion led the planner astray</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="06-create-a-knowledge-repository-and-a-focus-agent.html"><span>Previous</span>06 · Create a knowledge repository and a Focus agent</a><a class="next" href="08-build-a-coordinate-agent.html"><span>Next</span>08 · Build a Coordinate agent from experts</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/07-teach-an-optimize-agent-with-planner-repositories.md" target="_blank" rel="noopener"><code>docs/guides/howto/07-teach-an-optimize-agent-with-planner-repositories.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

@@ -9,7 +9,7 @@ The documentation is organised in three layers, so the value story, the descript
 |---|---|---|
 | **Value** | Why does this matter to my organisation? | [docs/value/](value/README.md): the [Value Proposition](value/VALUE_PROPOSITION.md) and two framings |
 | **Capabilities** | What does the framework do, in neutral terms? | [docs/capabilities/](capabilities/README.md) |
-| **Technology** | How is it built, operated and integrated? | [Architecture](#-architecture-documentation) · [Guides & Manuals](#-guides--manuals) · [Install](guides/INSTALL.md) · [User Guide](guides/USER_GUIDE.md) · [Docker](guides/DOCKER.md) · [REST API](RestAPI/restAPI.md) |
+| **Technology** | How is it built, operated and integrated? | [Architecture](#-architecture-documentation) · [Guides & Manuals](#-guides--manuals) · [How-to](guides/howto/README.md) · [Install](guides/INSTALL.md) · [User Guide](guides/USER_GUIDE.md) · [Docker](guides/DOCKER.md) · [REST API](RestAPI/restAPI.md) |
 
 Release notes for users are in [WHATS_NEW.md](WHATS_NEW.md); the engineering change history is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -124,6 +124,9 @@ Every subsystem ships a detailed architecture document — the live contract for
 > **Agent Trust & Assurance detail:** the grounding gate, honesty gate and AI guardrails are specified in [ANSWER_GATES_ARCHITECTURE.md](Architecture/ANSWER_GATES_ARCHITECTURE.md), and the signed-attestation eval in [AGENT_OPS_EVAL_ARCHITECTURE.md](Architecture/AGENT_OPS_EVAL_ARCHITECTURE.md); the per-tier history records are `TIER_1.1_GROUNDING_GATE.md` and `TIER_1.3_GUARDRAILS.md`. Both pillars are summarized in the [Security Architecture](capabilities/SECURITY_AND_TRUST.md#-security-architecture) section.
 
 ## 📘 Guides & Manuals
+
+**How-to guides**
+- [How-to Guides](guides/howto/README.md) — Task-shaped walkthroughs, one goal each, starting with [From zero to a first answer](guides/howto/01-zero-to-first-answer.md)
 
 **Trust & assurance**
 - [Agent Trust & Assurance — Administrator Operations Guide](manuals/AGENT_TRUST_AND_ASSURANCE.md) — Operator runbook for the trust stack: what each control does, where it lives in the UI, the maturity ladder, signing, attesting and evidence

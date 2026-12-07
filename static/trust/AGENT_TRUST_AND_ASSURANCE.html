@@ -1362,11 +1362,12 @@ glyphs and the Assurance Inbox — each channel has exactly one job:</p>
   to <em>watch</em> (with or without disclosure) that found nothing reads <strong>watching</strong> — quiet green
   like any station that needs nothing from you, but <strong>hollow</strong> and thinner, because it stops
   nothing. Dashed always means <em>not turned on</em>.</li>
-<li><strong>Ticks = engraving.</strong> One tick = detail recorded behind the mark; <strong>two ticks = a gate
-  ACTED</strong> — on this answer (the dial) or on at least one turn in the window (the ring).</li>
+<li><strong>The dot = a mechanism acted.</strong> A single dot in the state's colour means a gate or control
+  ACTED — on this answer (the dial) or on at least one turn in the window (the ring). (The
+  older one-tick/two-tick engraving is retired: "detail recorded" no longer has a mark.)</li>
 <li><strong>The accent (orange) dot = an act is owed</strong> — sign, attest, or decide. Pin the station and
   the button to perform it is right there. Outstanding work is neither an event nor a verdict,
-  so it rides the actionability channel, not the ticks and not the colour.</li>
+  so it rides the actionability channel, not the acted dot and not the colour.</li>
 <li><strong>Seven states, everywhere:</strong> pass · warn · danger · <strong>watching</strong> (hollow green — a posture that
   records and stops nothing) · not turned on (sparse dash) · <strong>not in yet</strong> (dense moving dash —
   a reading still coming) · <strong>not recorded</strong> (a gap in the trace, never mistakable for a pass).</li>
@@ -2717,6 +2718,13 @@ generates is caught outbound; an injection is stopped inbound. <strong>No single
 <h3 id="35-workflow-signing-an-agent-then-attesting-the-deployment">3.5 Workflow — signing an agent, then attesting the deployment</h3>
 <p><strong>Two acts, not one.</strong> An agent is partly portable and partly local, so its trust envelope has
 two halves and each is vouched for separately.</p>
+<blockquote>
+<p><strong>Distribution.</strong> Signing, attesting and revoking are part of the enterprise package (entitlement
+group <code>trust-signing</code>). The public core <em>reads</em> trust and <em>verifies</em> signatures — a pack signed
+elsewhere arrives with its portable signature intact — but it does not perform either act. A walkthrough,
+including what a public-core deployment reads, is
+<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/18-sign-attest-and-activate.md" target="_blank" rel="noopener">How-to 18 · Sign, attest and activate</a>.</p>
+</blockquote>
 <div class="table-wrap"><table>
 <thead>
 <tr>

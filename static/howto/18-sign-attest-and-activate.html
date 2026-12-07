@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18 · Sign, attest and activate an agent for REST use — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">18 · Sign, attest and activate an agent for REST use</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 18 · Track 4 — Trust and governance · about 20 minutes</p>
+    <h1>Sign, attest and activate an agent for REST use</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#part-a-activation-and-the-rest-firewall" class="lvl-2">Part A — Activation, and the REST firewall</a><a href="#step-1-activate-fit" class="lvl-3">Step 1 · Activate @FIT</a><a href="#step-2-call-fit-over-the-rest-api" class="lvl-3">Step 2 · Call @FIT over the REST API</a><a href="#step-3-watch-the-firewall-refuse" class="lvl-3">Step 3 · Watch the firewall refuse</a><a href="#part-b-sign-and-attest-enterprise-package" class="lvl-2">Part B — Sign and attest (enterprise package)</a><a href="#step-4-check-that-your-deployment-can-sign" class="lvl-3">Step 4 · Check that your deployment can sign</a><a href="#step-5-sign-fit" class="lvl-3">Step 5 · Sign @FIT</a><a href="#step-6-attest-this-deployment" class="lvl-3">Step 6 · Attest this deployment</a><a href="#step-7-verify" class="lvl-3">Step 7 · Verify</a><a href="#part-c-what-breaks-a-signature-and-how-to-restore-it" class="lvl-2">Part C — What breaks a signature, and how to restore it</a><a href="#step-8-change-a-signed-field" class="lvl-3">Step 8 · Change a signed field</a><a href="#step-9-read-which-half-moved-then-restore-it" class="lvl-3">Step 9 · Read which half moved, then restore it</a><a href="#the-acts-over-rest" class="lvl-2">The acts over REST</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>called <strong>@FIT</strong> through the REST API — and watched the <strong>activation firewall</strong> refuse it while it was
+  switched off;</li>
+<li>the four acts of agent trust told apart: <strong>activate</strong>, <strong>sign</strong>, <strong>attest</strong>, <strong>verify</strong> — what each one
+  means for a reader, who may perform it, and which ones your deployment carries;</li>
+<li><em>with the enterprise package:</em> <strong>@FIT signed</strong> and <strong>its deployment attested</strong>, so the Trust Circle's
+  SIGNED station reads <strong>attested</strong>;</li>
+<li>broken that signature on purpose, read which half moved, and restored it.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Activate] --&gt; B[2 · Call over REST]
+    B --&gt; C[3 · See the firewall]
+    C --&gt; D[4 · Check the licence]
+    D --&gt; E[5 · Sign]
+    E --&gt; F[6 · Attest]
+    F --&gt; G[7 · Verify]
+    G --&gt; H[8 · Break it]
+    H --&gt; I[9 · Re-sign]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>Four acts, four different questions:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Act</th>
+<th>The question it answers for a reader</th>
+<th>Who may perform it</th>
+<th>Where it lives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Activate for Consumption</strong></td>
+<td><em>May this agent be called by its tag — in the chat and over the REST API?</em></td>
+<td>The agent's owner; the card's toggle runs the agent's tests first</td>
+<td>Public core</td>
+</tr>
+<tr>
+<td><strong>Sign</strong> (sign-off)</td>
+<td><em>Is this the agent that was validated — the same ingredients, the same safety posture, the same capabilities?</em></td>
+<td>A signer tier — <strong>admin</strong> by default</td>
+<td>Enterprise package</td>
+</tr>
+<tr>
+<td><strong>Attest this deployment</strong></td>
+<td><em>Are the model, the tool catalog and the connectors this agent reaches </em><em>here</em><em> the ones its owner intends?</em></td>
+<td>The agent's owner, any tier</td>
+<td>Enterprise package</td>
+</tr>
+<tr>
+<td><strong>Verify</strong></td>
+<td><em>Does the stored signature still match, cryptographically?</em></td>
+<td>Anyone, for their own agents</td>
+<td>Public core</td>
+</tr>
+</tbody>
+</table></div>
+<p>An agent's signature has <strong>two halves</strong>, because one hash cannot answer both questions:</p>
+<pre class="mermaid">flowchart TB
+    subgraph P[Portable half — signed, travels with a pack]
+        P1[Ingredients: knowledge graph, skills, repositories]
+        P2[Safety posture: grounding, guardrail and honesty modes]
+        P3[Capability: class, enabled tools and prompts, components]
+    end
+    subgraph D[Deployment half — attested, never travels]
+        D1[The model the LLM configuration resolves to]
+        D2[The tool and prompt catalog the MCP server offers]
+        D3[Connector opt-ins and the file store]
+    end
+    P --&gt; S{SIGNED station}
+    D --&gt; S</pre>
+<p>A subscriber who installs a signed pack runs their own model on their own server, so the portable half
+can travel and the deployment half cannot. The SIGNED station reads <strong>attested</strong> only when both halves
+are vouched for.</p>
+<p>All four acts are <strong>acts of a person</strong>. In the platform's operation catalog they are marked
+<code>human_only</code> — listed, so an agent can see that they exist, and never callable by one. No agent can
+activate itself, sign itself or attest its own deployment.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong> exists and its tests pass.</li>
+<li><a href="17-read-the-trust-circle.html">Guide 17</a>: you can find @FIT in the Trust Circle and pin a station.</li>
+<li>For the REST steps: <code>curl</code> and <code>jq</code>, and your sign-in from guide 01.</li>
+<li><strong>@FIT is not your default agent.</strong> The default agent cannot be switched off (step 3 needs that).</li>
+</ul>
+<blockquote>
+<p><strong>Which parts you can do.</strong> Part A (activation) works on every deployment. Parts B and C (signing and
+attesting) need the enterprise package with its <strong>trust-signing</strong> entitlement. On the public core,
+read Parts B and C to know what the readings mean — the box <em>On the public core</em> says exactly what
+your deployment does instead.</p>
+</blockquote>
+<hr>
+<h2 id="part-a-activation-and-the-rest-firewall">Part A — Activation, and the REST firewall</h2>
+<h3 id="step-1-activate-fit">Step 1 · Activate @FIT</h3>
+<ol>
+<li>Open <strong>Anatomy</strong> → <strong>Agent Profiles</strong> → the <strong>Optimize</strong> tab.</li>
+<li>On the <strong>Fitness Analyst</strong> card, look at the toggle under the star. Its tooltip reads <strong>Active for
+   Consumption</strong> when it is on, <strong>Click to test and activate</strong> when it is off.</li>
+<li>If it is off, switch it on. The platform runs the agent's tests first — <em>Testing and classifying
+   profile...</em> — and keeps the toggle on only if every test passes.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The toggle stays on, and <code>@</code> in the question box offers @FIT.</p>
+<p>If a test fails, the toggle flips back and a notification reads <em>Profile tests failed. Cannot activate
+profile.</em> The failing line is shown on the card.</p>
+<h3 id="step-2-call-fit-over-the-rest-api">Step 2 · Call @FIT over the REST API</h3>
+<pre class="highlight"><code class="language-bash">BASE=http://localhost:5050
+
+JWT=$(curl -s -X POST $BASE/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "admin", "password": "&lt;your password&gt;"}' | jq -r '.token')
+
+# @FIT's profile id
+FIT=$(curl -s $BASE/api/v1/profiles -H "Authorization: Bearer $JWT" \
+  | jq -r '.profiles[] | select(.tag=="FIT") | .id')
+
+# The list the firewall reads
+curl -s $BASE/api/v1/profiles/active_for_consumption \
+  -H "Authorization: Bearer $JWT" | jq '.profiles'
+
+# A session (on your default agent), then one question to @FIT
+SID=$(curl -s -X POST $BASE/api/v1/sessions \
+  -H "Authorization: Bearer $JWT" -H "Content-Type: application/json" \
+  -d '{}' | jq -r '.session_id')
+
+TASK=$(curl -s -X POST $BASE/api/v1/sessions/$SID/query \
+  -H "Authorization: Bearer $JWT" -H "Content-Type: application/json" \
+  -d "{\"prompt\": \"How many customers are there?\", \"profile_id\": \"$FIT\"}" | jq -r '.task_id')
+
+sleep 20
+curl -s $BASE/api/v1/tasks/$TASK -H "Authorization: Bearer $JWT" \
+  | jq '{status, answer: .result.final_answer_text}'</code></pre>
+<p>Send the bare question. <code>profile_id</code> alone selects the agent; an <code>@FIT</code> typed into the prompt text is
+not removed over REST and would change what the agent retrieves.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The activation list contains <code>{"tag": "FIT", …}</code>, and the task reads <code>"status":
+"complete"</code> with an answer of <strong>100</strong> customers <em>(as of December 2026)</em>. If the status is still
+<code>"pending"</code> or <code>"processing"</code>, wait and repeat the last command.</p>
+<h3 id="step-3-watch-the-firewall-refuse">Step 3 · Watch the firewall refuse</h3>
+<ol>
+<li>Back on the <strong>Fitness Analyst</strong> card, switch the toggle <strong>off</strong>. A notification reads <em>Profile
+   deactivated successfully</em>.</li>
+<li>Repeat the query:</li>
+</ol>
+<pre class="highlight"><code class="language-bash">curl -s -X POST $BASE/api/v1/sessions/$SID/query \
+  -H "Authorization: Bearer $JWT" -H "Content-Type: application/json" \
+  -d "{\"prompt\": \"How many customers are there?\", \"profile_id\": \"$FIT\"}" | jq</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The answer is HTTP <strong>403</strong>, before anything runs:</p>
+<pre class="highlight"><code class="language-json">{
+  "code": "profile_not_activated",
+  "error": "Profile @FIT is not activated and cannot be used via the API. Activate it in Anatomy → Agent Profiles first — activation requires all of the profile's tests to pass (check its LLM credentials and, for tool-enabled profiles, its MCP server).",
+  "profile_id": "&lt;FIT's id&gt;",
+  "profile_tag": "FIT"
+}</code></pre>
+<ol start="3">
+<li>Switch the toggle <strong>on</strong> again (the tests run again).</li>
+</ol>
+<p>The firewall stands at every REST entry point that chooses an agent — creating a session, a query, and
+running an MCP prompt — for the default agent and for a <code>profile_id</code> override alike. It fails closed: if
+the check itself cannot run, the request is refused. The one exception: the sessions a Coordinate agent
+opens for its experts are let through, because the coordinator drives its experts itself — the
+coordinator still has to be activated.</p>
+<blockquote>
+<p><strong>Two things are called "activate".</strong> <code>POST /api/v1/profiles/&lt;id&gt;/activate</code> runs the tests and switches
+your <em>working context</em> to the agent; it does <strong>not</strong> open the agent to REST use, and its reply says so in
+a <code>note</code>. What opens it is the activation list, written by the card's toggle or by
+<code>POST /api/v1/profiles/set_active_for_consumption</code> — which <strong>replaces the whole list</strong>. Read
+<code>GET /api/v1/profiles/active_for_consumption</code> first and send the list back with your change, or every
+agent you leave out is switched off.</p>
+</blockquote>
+<hr>
+<h2 id="part-b-sign-and-attest-enterprise-package">Part B — Sign and attest (enterprise package)</h2>
+<h3 id="step-4-check-that-your-deployment-can-sign">Step 4 · Check that your deployment can sign</h3>
+<p>Open the <strong>User Menu</strong> → <strong>Info</strong>. The <strong>Licence</strong> box says what this deployment runs:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The box reads</th>
+<th>Signing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Public core</strong> · <em>No licence · the public core</em></td>
+<td>Not carried — see the box below</td>
+</tr>
+<tr>
+<td><em>The whole enterprise package</em></td>
+<td>Carried</td>
+</tr>
+<tr>
+<td><em>N of 5 groups</em>, with a chip per group</td>
+<td>Carried only if the <strong>trust-signing</strong> chip is solid, not dashed</td>
+</tr>
+</tbody>
+</table></div>
+<p>You also need to be a <strong>signer</strong> for step 5: an <strong>admin</strong>, unless an administrator has changed the policy.
+Step 6 needs only that @FIT is yours.</p>
+<blockquote>
+<p><strong>On the public core.</strong> The platform <em>shows</em> trust and <em>verifies</em> signatures; it does not sign. The
+Trust Circle, the SIGNED station, the shield badges, <strong>Verify</strong> and the <code>/api/v1/trust/…</code> reads all
+work. The acts stay visible where they are owed, marked <strong>· ENTERPRISE</strong>; pressing one shows <em>Signing
+and attestation are part of the enterprise package. This deployment shows trust and verifies
+signatures; it does not sign.</em> Over REST, every sign-off, attestation and signature withdrawal answers
+<strong>404</strong>.</p>
+<p>What that means for a reader:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>SIGNED reads</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Built here, like @FIT</td>
+<td><code>— · unsigned</code>, dashed: <em>not turned on</em></td>
+<td>No agent here carries a signature, so nothing is owed. A change to its make-up cannot be detected by a signature — read its trace instead</td>
+</tr>
+<tr>
+<td>Installed from a pack its publisher signed</td>
+<td><code>— · not attested here</code>, amber</td>
+<td>The publisher's portable signature came with it and still matches; this deployment cannot add its own half</td>
+</tr>
+</tbody>
+</table></div>
+<p>Once one signed pack is installed, the deployment counts as practising signing, and agents built here
+read <code>unsigned</code> in <strong>amber</strong> — sign-off outstanding — although the public core cannot perform it.
+Activation (Part A) and every reading in guide 17 are unaffected.</p>
+</blockquote>
+<h3 id="step-5-sign-fit">Step 5 · Sign @FIT</h3>
+<ol>
+<li>Open <strong>Trust</strong> → <strong>Trust Circle</strong>, focus <strong>@FIT</strong>, and click <strong>SIGNED</strong> to pin it.</li>
+<li>Press <strong>Sign this agent</strong>.</li>
+</ol>
+<p>The status line reads <em>Signing — step 1 of 2 (this deployment then attests its own half)…</em>. Signing works
+<strong>bottom-up</strong>: an agent is signable only once every ingredient it contains — its knowledge graph, its
+skills, the repositories it reads — is signed, so the flow signs each unsigned ingredient first
+(<em>Signing …</em> names each one), then <em>Signing the agent…</em>. A repository's signature is earned: if its scan
+found something, the flow stops and says why, and the pinned panel offers a button to open the
+repository.</p>
+<p><strong class="checkpoint">Checkpoint</strong> SIGNED turns <strong>amber</strong> and reads <strong><code>— · not attested here</code></strong>. The headline: <em>Signed and
+intact, but this deployment has not attested its own half — so the badge cannot go green here.</em> The
+offered act is now <strong>Attest this deployment</strong>.</p>
+<p>Two things you may also see:</p>
+<ul>
+<li><strong>Evidence</strong> says <em>signed with a caveat</em> — @FIT's gates only watch, so no gate stops anything. Signing
+  never blocks on that; it records it. Guide 19 turns a gate to <em>enforce</em>.</li>
+<li>Your <strong>other</strong> unsigned agents turn amber. This deployment now practises signing, so sign-off is
+  outstanding for each of them; on the <strong>Whole estate</strong>, SIGNED's Evidence lists them as <em>sign-off owed</em>.</li>
+</ul>
+<h3 id="step-6-attest-this-deployment">Step 6 · Attest this deployment</h3>
+<ol>
+<li>With SIGNED still pinned, press <strong>Attest this deployment</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The status line reads <em>Attested — this instance has recorded its model, tools and
+connectors.</em> SIGNED turns <strong>green</strong> and reads <strong><code>— · attested</code></strong>; the headline reads <em>Content-bound and
+offline-verifiable — any change to its make-up will show.</em> The only trust act still offered is <strong>Verify
+offline</strong>.</p>
+<p>Attest <strong>after</strong> the agent has been activated and used, as @FIT has. The tool catalog is read from the
+classification the platform records when an active agent is first used; attesting before that records an
+empty catalog, and the first real use then reads as drift.</p>
+<h3 id="step-7-verify">Step 7 · Verify</h3>
+<ol>
+<li>Press <strong>Verify offline</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> <em>Verified — the signature matches what runs, checked without this server.</em></p>
+<p>The same acts live on the agent itself: in <strong>Anatomy</strong> → <strong>Agent Profiles</strong>, a signed agent's card shows a
+shield beside its name. Click it — or open <strong>⋯</strong> → <strong>Edit Profile</strong> and click the shield beside the dialog's
+title — and a <strong>Trust · @FIT</strong> dialog lists every ingredient, the <strong>This deployment</strong> row (<strong>Attested</strong> ·
+<strong>Drifted</strong> · <strong>Not attested</strong>), and the buttons <strong>Sign off</strong> / <strong>Re-sign</strong>, <strong>Attest deployment</strong> /
+<strong>Re-attest deployment</strong>, and <strong>Verify</strong>. Users who are not signers see <em>Sign-off is admin-only.</em> instead
+of the sign button.</p>
+<hr>
+<h2 id="part-c-what-breaks-a-signature-and-how-to-restore-it">Part C — What breaks a signature, and how to restore it</h2>
+<h3 id="step-8-change-a-signed-field">Step 8 · Change a signed field</h3>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → @FIT's <strong>⋯</strong> → <strong>Edit Profile</strong>.</li>
+<li>Under <strong>MCP Tools &amp; Prompts</strong>, switch off one tool you do not need — any <code>dba_</code> tool.</li>
+<li>Press <strong>Save Profile</strong>, and go back to the Trust Circle with SIGNED pinned.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> SIGNED turns <strong>red</strong> and reads <strong><code>— · changed</code></strong>. The headline: <em>Its make-up changed after
+sign-off — the signature no longer matches what runs.</em> The offered act is <strong>Re-sign this agent</strong>.</p>
+<p>Red is right: a signed agent whose make-up moved is a detected discrepancy, not outstanding work.</p>
+<h3 id="step-9-read-which-half-moved-then-restore-it">Step 9 · Read which half moved, then restore it</h3>
+<p><code>changed</code> says that something moved, not which half. The panel says which, and offers only the act that
+can clear it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What moved</th>
+<th>SIGNED's Evidence names</th>
+<th>The act offered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The portable half</td>
+<td>the change since sign-off</td>
+<td><strong>Re-sign this agent</strong></td>
+</tr>
+<tr>
+<td>The deployment half</td>
+<td>the drift, e.g. <em>model changed: <provider>/<model> → <provider>/<model></em></td>
+<td><strong>Re-attest this deployment</strong></td>
+</tr>
+<tr>
+<td>Both</td>
+<td>both, separately</td>
+<td>both, re-sign first</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>Press the act offered. For step 8 that is <strong>Re-sign this agent</strong>; if the Evidence also names a
+   deployment drift, press <strong>Re-attest this deployment</strong> after it.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> SIGNED reads <strong><code>— · attested</code></strong> again, green.</p>
+<p>Re-signing cannot clear a deployment drift — the portable signature was never broken there. That is why
+the panel never offers <em>Re-sign</em> for it.</p>
+<p><strong>What changes which half:</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You change</th>
+<th>Half</th>
+<th>Remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The enabled MCP tools or prompts</td>
+<td>portable</td>
+<td>Re-sign</td>
+</tr>
+<tr>
+<td>A component switched on or off</td>
+<td>portable</td>
+<td>Re-sign</td>
+</tr>
+<tr>
+<td>A grounding, guardrail or honesty mode, or their thresholds</td>
+<td>portable</td>
+<td>Re-sign</td>
+</tr>
+<tr>
+<td>The knowledge graph, an active skill, a bound repository — or its content</td>
+<td>portable (an ingredient)</td>
+<td>Sign the ingredient, then re-sign the agent</td>
+</tr>
+<tr>
+<td>A coordinator's experts</td>
+<td>portable</td>
+<td>Re-sign</td>
+</tr>
+<tr>
+<td>The turn budget, or the knowledge sufficiency bar</td>
+<td>portable</td>
+<td>Re-sign</td>
+</tr>
+<tr>
+<td>The LLM configuration, or its fallback</td>
+<td>deployment</td>
+<td>Re-attest</td>
+</tr>
+<tr>
+<td>The tools the MCP server offers (seen at the next classification)</td>
+<td>deployment</td>
+<td>Re-attest</td>
+</tr>
+<tr>
+<td>A connector opt-in, or the file store</td>
+<td>deployment</td>
+<td>Re-attest</td>
+</tr>
+<tr>
+<td><strong>Agent Authority</strong> (scope, denied tools, autonomy)</td>
+<td>neither — not signed</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Tools in context</strong> (Relevant per turn · All enabled)</td>
+<td>neither</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Cache, judge and next-step settings</td>
+<td>neither</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Agent Authority is deliberately outside the signature: it governs what an agent may do on whose behalf and
+legitimately differs per deployment. It is still enforced at every tool call, whether signed or not.</p>
+<hr>
+<h2 id="the-acts-over-rest">The acts over REST</h2>
+<p>Every act is a REST call made with <strong>your</strong> token. An agent cannot make them: its catalog lists the
+<code>human_only</code> acts so it can say what a person owes, and never calls them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Act</th>
+<th>Call</th>
+<th>Distribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read the activation list</td>
+<td><code>GET /api/v1/profiles/active_for_consumption</code></td>
+<td>Public core</td>
+</tr>
+<tr>
+<td>Replace the activation list</td>
+<td><code>POST /api/v1/profiles/set_active_for_consumption</code> <code>{"profile_ids": [...]}</code></td>
+<td>Public core</td>
+</tr>
+<tr>
+<td>Read an agent's trust</td>
+<td><code>GET /api/v1/trust/agent/&lt;profile_id&gt;</code> → <code>.trust.state</code>, <code>.trust.portable_state</code>, <code>.trust.deployment</code></td>
+<td>Public core</td>
+</tr>
+<tr>
+<td>Verify a signature</td>
+<td><code>POST /api/v1/trust/verify</code> <code>{"kind": "agent", "artifact_id": "&lt;profile_id&gt;"}</code> → <code>verified</code></td>
+<td>Public core</td>
+</tr>
+<tr>
+<td>Sign an agent</td>
+<td><code>POST /api/v1/trust/agent/&lt;profile_id&gt;/sign-off</code></td>
+<td>Enterprise</td>
+</tr>
+<tr>
+<td>Attest its deployment</td>
+<td><code>POST /api/v1/trust/agent/&lt;profile_id&gt;/attest-deployment</code></td>
+<td>Enterprise</td>
+</tr>
+<tr>
+<td>Withdraw a signature</td>
+<td><code>DELETE /api/v1/trust/agent/&lt;profile_id&gt;/signature</code></td>
+<td>Enterprise (REST only)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>.trust.state</code> is one of <code>unsigned</code>, <code>deployment_unattested</code>, <code>trusted</code>, <code>changed</code> — the SIGNED station
+writes them as <em>unsigned</em>, <em>not attested here</em>, <em>attested</em>, <em>changed</em>. The REST sign-off does not sign
+ingredients for you: while one is unsigned it answers <strong>409</strong> with <code>"reason": "unsigned_ingredients"</code> and
+the <code>blocking</code> list. The full catalog of operations, with every <code>human_only</code> act marked:
+<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/RestAPI/PLATFORM_OPERATIONS.md" target="_blank" rel="noopener">Platform Operations</a>.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="18:1"> <span>@FIT's <strong>Activate for Consumption</strong> toggle is on.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="18:2"> <span>A REST query with <code>profile_id</code> set to @FIT completed.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="18:3"> <span>With the toggle off, the same query answered <strong>403</strong> <code>profile_not_activated</code>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="18:4"> <span><em>Enterprise:</em> SIGNED reads <strong><code>— · attested</code></strong>, green, and <strong>Verify offline</strong> confirms it.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="18:5"> <span><em>Enterprise:</em> after a signed change, SIGNED read <strong>changed</strong>, and the act it offered restored it.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="18:6"> <span><em>Public core:</em> you can say why SIGNED reads <em>not turned on</em> for @FIT, and what a signed pack's agent
+      would read here.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The toggle flips back off</td>
+<td>A test failed</td>
+<td>Press <strong>Test</strong> on the card and fix the failing line (guide 04, <em>If something goes wrong</em>)</td>
+</tr>
+<tr>
+<td><em>Cannot deactivate the default profile. Set a different profile as default first.</em></td>
+<td>@FIT is your default agent</td>
+<td>Make another agent the default (the star), then switch @FIT off</td>
+</tr>
+<tr>
+<td>REST answers 403 <code>profile_not_activated</code> for an agent you activated</td>
+<td><code>set_active_for_consumption</code> was called with a partial list</td>
+<td>Read the list, add the agent back, write the whole list</td>
+</tr>
+<tr>
+<td><code>/profiles/&lt;id&gt;/activate</code> succeeded, but REST still refuses</td>
+<td>That call switches context; it does not open REST use</td>
+<td>Use the toggle, or <code>set_active_for_consumption</code></td>
+</tr>
+<tr>
+<td>Pressing a sign or attest button shows the enterprise notice</td>
+<td>This deployment has no trust-signing entitlement</td>
+<td>Expected on the public core; see step 4</td>
+</tr>
+<tr>
+<td>Sign-off refused: <em>tier '…' is not permitted to sign off</em></td>
+<td>You are not a signer</td>
+<td>An admin signs; you can still attest your own deployment</td>
+</tr>
+<tr>
+<td>Sign-off refused: <em>separation of duties: you cannot sign off your own artifact under the current approval policy</em></td>
+<td><strong>Require approval before publishing</strong> is on (Administration → Config, Ontology Governance)</td>
+<td>A second person signs, or an administrator changes the policy</td>
+</tr>
+<tr>
+<td>Signing stops on an ingredient with a finding</td>
+<td>The ingredient's signature is earned, and its scan found something</td>
+<td>Open the ingredient (the button names it) and resolve or acknowledge the finding</td>
+</tr>
+<tr>
+<td>SIGNED reads <strong>changed</strong> right after attesting</td>
+<td>The agent was attested before its first use, so the tool catalog arrived later</td>
+<td>Re-attest this deployment once — the drift line names the tools</td>
+</tr>
+<tr>
+<td>SIGNED reads <strong>changed</strong> and <strong>Re-sign</strong> did not clear it</td>
+<td>The deployment half moved, or both</td>
+<td>Read Evidence; press <strong>Re-attest this deployment</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Activation for consumption</strong> — the per-agent switch that lets an agent be called by tag and over
+  REST; the card's toggle turns it on only when the agent's tests pass; checked by the <strong>REST activation
+  firewall</strong> at every entry point.</li>
+<li><strong>Portable half</strong> — the agent's ingredients, safety posture and capability, signed by a signer; it
+  travels with a pack and is reinstated on install only if the copy still matches.</li>
+<li><strong>Deployment half</strong> — the resolved model, tool catalog and connector opt-ins on <em>this</em> deployment,
+  attested by the owner; it never travels.</li>
+<li><strong>Bottom-up signing</strong> — an agent is signable only when every ingredient is signed.</li>
+<li><strong><code>human_only</code></strong> — an operation a person performs; an agent can see it listed and can never call it.</li>
+<li><strong>trust-signing</strong> — the entitlement group of the enterprise package that carries the acts of signing.
+  Without it the platform reads trust and verifies signatures, and does not sign.</li>
+</ul>
+<p>Reference: <a href="../trust/AGENT_TRUST_AND_ASSURANCE.html">Agent Trust &amp; Assurance</a>, section 3.5 ·
+<a href="../trust/TRUST_MEMBRANE_ARCHITECTURE.html">Trust Membrane Architecture</a>, section 3b ·
+<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/RestAPI/restAPI.md" target="_blank" rel="noopener">REST API</a>.</p>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="19-set-answer-gates-and-posture-modes.html">Guide 19 · Set answer gates and posture modes</a></td>
+<td>Sign an agent whose gates protect, not only watch — and see why that is a signed change</td>
+</tr>
+<tr>
+<td><a href="22-export-import-and-republish-an-agent-pack.html">Guide 22 · Export, import and republish an agent pack</a></td>
+<td>Carry a signed agent to another deployment; its portable signature goes with it</td>
+</tr>
+<tr>
+<td><a href="24-drive-an-agent-from-the-rest-api.html">Guide 24 · Drive an agent from the REST API</a></td>
+<td>Build on step 2: sessions, polling, events and access tokens</td>
+</tr>
+<tr>
+<td><a href="29-users-tiers-and-single-sign-on.html">Guide 29 · Users, tiers and single sign-on</a></td>
+<td>Decide who is a signer</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="17-read-the-trust-circle.html"><span>Previous</span>17 · Read the Trust Circle in ten minutes</a><a class="next" href="19-set-answer-gates-and-posture-modes.html"><span>Next</span>19 · Set answer gates and posture modes</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/18-sign-attest-and-activate.md" target="_blank" rel="noopener"><code>docs/guides/howto/18-sign-attest-and-activate.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

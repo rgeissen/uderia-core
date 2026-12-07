@@ -17,7 +17,7 @@ Host sizing is in the install guide's [System requirements](INSTALL.md#system-re
 # 2. Give the container a SECRET_KEY: put SECRET_KEY=... in the .env beside
 #    docker-compose.yml, or export it in the shell. An empty value stops the server.
 UDERIA_VERSION="$(git describe --tags)" docker compose build
-docker compose up -d        # image uderia-v1-27, container uderia-v1-27
+docker compose up -d        # image and container named in docker-compose.yml (uderia-vX-Y)
 ```
 
 > **What the image leaves out.** The Dockerfile copies the whole build context (`COPY . .`). `Dockerfile.dockerignore`, which BuildKit (the default builder) reads in preference to any `.dockerignore`, keeps the deployment's secrets and data out of the image: `.env`, `tda_keys/jwt_secret.key`, the provenance signing key, a local licence, `tda_auth.db`, `tda_eval.db`, `tda_sessions/`, `tda_files/`, `rag/`, `backups/` and `logs/`. The legacy builder (`DOCKER_BUILDKIT=0`) does not read it, so build from a clean checkout there. Gate: `test/test_dockerignore.py`.

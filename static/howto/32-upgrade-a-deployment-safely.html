@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>32 · Upgrade a deployment safely — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">32 · Upgrade a deployment safely</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 32 · Track 7 — Operating a deployment · about 30 minutes</p>
+    <h1>Upgrade a deployment safely</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-read-the-version-you-run" class="lvl-2">Step 1 · Read the version you run</a><a href="#step-2-read-what-the-new-release-changes" class="lvl-2">Step 2 · Read what the new release changes</a><a href="#step-3-back-up-the-whole-state" class="lvl-2">Step 3 · Back up the whole state</a><a href="#step-4-upgrade" class="lvl-2">Step 4 · Upgrade</a><a href="#path-a-python" class="lvl-3">Path A — Python</a><a href="#path-b-docker-compose" class="lvl-3">Path B — Docker Compose</a><a href="#step-5-read-the-first-start" class="lvl-2">Step 5 · Read the first start</a><a href="#step-6-check-the-result" class="lvl-2">Step 6 · Check the result</a><a href="#step-7-roll-back-if-you-need-to" class="lvl-2">Step 7 · Roll back — if you need to</a><a href="#step-8-keep-uderia-current" class="lvl-2">Step 8 · Keep @UDERIA current</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>read <strong>which version</strong> your deployment runs, and <strong>what the next one changes</strong>;</li>
+<li>a <strong>backup of every piece of state</strong> the deployment keeps — taken before you touched anything;</li>
+<li><strong>upgraded</strong> it — from a Python checkout or with Docker Compose;</li>
+<li>read the <strong>first start</strong> after the upgrade: the automatic database backup, the schema ledger, the prompt
+  sync — and what an upgrade never overwrites;</li>
+<li><strong>checked</strong> the result with a known question, and know where the Trust Circle may move;</li>
+<li>a <strong>rollback</strong> you can run in five minutes if you need it.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Read the version] --&gt; B[2 · Read what changes]
+    B --&gt; C[3 · Back up]
+    C --&gt; D[4 · Upgrade]
+    D --&gt; E[5 · Read the first start]
+    E --&gt; F[6 · Check]
+    F --&gt; G[7 · Roll back — if needed]
+    F --&gt; H[8 · Refresh @UDERIA]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>An upgrade replaces the <strong>code</strong>. Everything the deployment has <strong>learned and stored</strong> stays where it is, and
+the first start of the new code brings the database up to it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The upgrade replaces</th>
+<th>The upgrade keeps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The code, the default prompt files, the bundled pack file on disk</td>
+<td>Your database: users, credentials, agents, settings, prompts a person edited, prompt overrides</td>
+</tr>
+<tr>
+<td>The database schema — new tables and columns, applied at the first start</td>
+<td>Sessions, files, planner cases, skills, the vector store, keys</td>
+</tr>
+<tr>
+<td>The default text of every prompt <strong>no person edited</strong></td>
+<td>The @UDERIA you have installed — it is never re-seeded</td>
+</tr>
+</tbody>
+</table></div>
+<p>There are no migration commands to run. Every start applies the schema files and the bootstrap's own
+changes; before an upgrade changes an existing database, the platform takes a <strong>backup</strong> of it and refuses to
+start if it cannot. Your job is the part the platform cannot do for you: a copy of the <em>whole</em> state, and a
+way back.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>Administrator access to the host that runs the platform, and to the platform's <code>admin</code> account.</li>
+<li>How it was installed: <strong>Path A</strong> (Python) or <strong>Path B</strong> (Docker) of <a href="01-zero-to-first-answer.html">guide 01</a>,
+  or Docker Compose as in <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/DOCKER.md" target="_blank" rel="noopener">Docker Deployment</a>.</li>
+<li>Free disk space next to <code>tda_auth.db</code> of at least <strong>1.1 ×</strong> its size — the automatic upgrade backup checks
+  for that before it copies.</li>
+<li>A quiet moment: the platform does not answer while the server restarts.</li>
+</ul>
+<p>With the enterprise package installed beside the core, upgrade it to its build of the same release at
+step 4, the way you installed it.</p>
+<hr>
+<h2 id="step-1-read-the-version-you-run">Step 1 · Read the version you run</h2>
+<ol>
+<li>Open the user menu (your avatar, top right) → <strong>Info</strong>.</li>
+<li>Under the brand, the dialog reads <strong>Version …</strong>.</li>
+</ol>
+<p>The same value is the first line the server logs at start: <code>Uderia version: …</code>. Where it comes from depends
+on how you run — the platform takes the first of these that is set:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>How you run</th>
+<th>The dialog shows</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Docker image built with the compose file</td>
+<td>The stamp baked in at build time — the <code>UDERIA_VERSION</code> you passed, else the compose file's default</td>
+<td><code>v1.29</code></td>
+</tr>
+<tr>
+<td>A git checkout with release tags (the development repository)</td>
+<td><code>git describe --tags</code> — a tag, plus commits since and <code>-dirty</code> for local edits</td>
+<td><code>v1.29</code>, <code>v1.29-3-g0f91833</code></td>
+</tr>
+<tr>
+<td>A git checkout of the public core</td>
+<td>Its repository carries no tags, so the abbreviated commit id. Read the release with <code>git log -1 --format=%s</code></td>
+<td><code>Export of uderia v1.29</code></td>
+</tr>
+<tr>
+<td>No git, no stamp</td>
+<td>The installed package's version</td>
+<td><code>1.29.0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> You can name your release — <code>v1.29</code> in the examples. Write it down: it is where a rollback
+returns to.</p>
+<h2 id="step-2-read-what-the-new-release-changes">Step 2 · Read what the new release changes</h2>
+<p>Two documents travel with every release:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Document</th>
+<th>For</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/WHATS_NEW.md" target="_blank" rel="noopener">What's New</a></td>
+<td>Users — the same list the welcome screen shows under <strong>What's New</strong></td>
+<td>What people will notice</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></td>
+<td>Operators — every change, newest first, with why and what was verified</td>
+<td>The entries between your version and the new one</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fetch the new code without applying it, and list what is coming:</p>
+<pre class="highlight"><code class="language-bash">git fetch origin
+git log --oneline HEAD..origin/main</code></pre>
+<p>In the changelog entries, look for three things:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Look for</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New environment variables</td>
+<td>The compose file declares them under <code>environment:</code>; a Python deployment reads them from <code>.env</code>. A new switch off by default needs nothing; one you want on, you add</td>
+</tr>
+<tr>
+<td>Changed defaults</td>
+<td>A setting you relied on may now start differently</td>
+</tr>
+<tr>
+<td>Schema changes</td>
+<td>Expected — the first start applies them after its backup (step 5)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> You know which releases you are crossing and whether any of them asks you to do something.</p>
+<h2 id="step-3-back-up-the-whole-state">Step 3 · Back up the whole state</h2>
+<p>The automatic backup at step 5 covers the main database only. Take your own copy of everything, with the
+server <strong>stopped</strong> so the databases are consistent.</p>
+<p>What the deployment keeps — the same list <code>Dockerfile.dockerignore</code> keeps out of every image:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.env</code></td>
+<td><code>SECRET_KEY</code> and <code>TDA_ENCRYPTION_KEY</code> — without the second, no stored credential and no file can be opened</td>
+</tr>
+<tr>
+<td><code>tda_keys/</code></td>
+<td>The JWT secret, the provenance signing key, the licence files</td>
+</tr>
+<tr>
+<td><code>tda_auth.db</code></td>
+<td>Users, encrypted credentials, agents and their settings, prompts, file metadata, the schema ledger</td>
+</tr>
+<tr>
+<td><code>tda_eval.db</code>, <code>tda_eval/</code></td>
+<td>Evaluation datasets, runs and scores</td>
+</tr>
+<tr>
+<td><code>tda_sessions/</code></td>
+<td>Every conversation</td>
+</tr>
+<tr>
+<td><code>tda_files/</code></td>
+<td>The <strong>Platform local</strong> file store</td>
+</tr>
+<tr>
+<td><code>tda_skills/</code></td>
+<td>Skills installed at runtime</td>
+</tr>
+<tr>
+<td><code>rag/</code></td>
+<td>Planner repository cases</td>
+</tr>
+<tr>
+<td><code>.chromadb_rag_cache/</code></td>
+<td>The local vector store (knowledge and planner repositories)</td>
+</tr>
+<tr>
+<td><code>marketplace_data/</code></td>
+<td>Content published to the marketplace from this deployment</td>
+</tr>
+<tr>
+<td><code>backups/</code></td>
+<td>The daily verified database copies</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Path A — Python.</strong> Stop the server, then, from the project root:</p>
+<pre class="highlight"><code class="language-bash">tar czf ../uderia-state-$(date +%Y%m%d-%H%M).tgz $(ls -d .env tda_keys tda_auth.db tda_eval.db tda_eval \
+  tda_sessions tda_files tda_skills rag .chromadb_rag_cache marketplace_data backups 2&gt;/dev/null)</code></pre>
+<p><strong>Path B — Docker.</strong> If the compose file mounts these paths from the host, stop the container
+(<code>docker compose stop</code>) and run the same <code>tar</code> in the host directory. If it mounts <strong>nothing</strong>, the state
+lives inside the container and is <strong>lost</strong> when the new image replaces it — copy it out first, while the
+container still exists:</p>
+<pre class="highlight"><code class="language-bash">mkdir -p ../uderia-state &amp;&amp; for p in .env tda_keys tda_auth.db tda_eval.db tda_sessions tda_files tda_skills rag .chromadb_rag_cache; do
+  docker cp uderia-v1-29:/app/$p ../uderia-state/ 2&gt;/dev/null; done</code></pre>
+<p>(Use your container's name — <code>docker ps</code> shows it.) Then add the mounts to the compose file before step 4;
+step 4 shows them.</p>
+<blockquote>
+<p><strong>State outside the host.</strong> A Postgres session backend, an S3, Azure or Google Cloud file store, a Teradata
+or Qdrant vector store, a Neo4j graph store: back them up with their own tools. Files in a cloud store are
+encrypted under keys that <code>.env</code> and <code>tda_keys/</code> open — keep the two together.</p>
+<p><strong>A database copy without stopping.</strong> An administrator can ask for a verified copy of <code>tda_auth.db</code> while
+the server runs: <code>POST /api/v1/admin/db-health/backup</code> writes <code>backups/db/tda_auth-&lt;date&gt;-&lt;time&gt;.db</code>. The
+platform takes the same copy every night at 02:30 UTC (the platform job <strong>Database Backup</strong>) and keeps
+seven (<code>TDA_DB_BACKUP_KEEP</code>). It covers <code>tda_auth.db</code> alone — not a replacement for the full copy above.</p>
+</blockquote>
+<p><strong class="checkpoint">Checkpoint</strong> The archive exists, and <code>tar tzf ../uderia-state-*.tgz | head</code> lists <code>.env</code>, <code>tda_keys/</code> and
+<code>tda_auth.db</code>.</p>
+<h2 id="step-4-upgrade">Step 4 · Upgrade</h2>
+<p>Choose your path.</p>
+<h3 id="path-a-python">Path A — Python</h3>
+<pre class="highlight"><code class="language-bash">git status                      # local edits to tracked files would block the pull — commit or stash them
+git pull
+pip install -r requirements.txt # new or updated dependencies
+pip install -e .                # links the new source into the environment
+python -m trusted_data_agent.main</code></pre>
+<p>Run it in the environment the platform uses (<code>source venv/bin/activate</code>, or <code>conda activate uderia312</code>).</p>
+<h3 id="path-b-docker-compose">Path B — Docker Compose</h3>
+<p>The compose file in the repository is the maintainer's, and you change it once, before your first upgrade:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A <code>volumes:</code> block mounting the state of step 3 from the host</td>
+<td>Without it, <code>up -d</code> with a new image starts from an empty database</td>
+</tr>
+<tr>
+<td><code>CORS_ALLOWED_ORIGINS</code> and <code>APP_BASE_URL</code> set to your own address</td>
+<td>The browser origins allowed, and the base of every OAuth, SSO and connector callback</td>
+</tr>
+<tr>
+<td><code>privileged: true</code>, if present</td>
+<td>Review whether your deployment needs it</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <code>volumes:</code> block with the same mounts as <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/DOCKER.md#initial-setup" target="_blank" rel="noopener">Docker Deployment</a>, relative to the
+compose file:</p>
+<pre class="highlight"><code class="language-yaml">    volumes:
+      - ./tda_auth.db:/app/tda_auth.db
+      - ./tda_eval.db:/app/tda_eval.db
+      - ./tda_sessions:/app/tda_sessions
+      - ./tda_keys:/app/tda_keys
+      - ./tda_files:/app/tda_files
+      - ./tda_skills:/app/tda_skills
+      - ./rag:/app/rag
+      - ./.chromadb_rag_cache:/app/.chromadb_rag_cache
+      - ./backups:/app/backups
+      - ./.env:/app/.env</code></pre>
+<p>Create empty <code>tda_auth.db</code>, <code>tda_eval.db</code> and <code>.env</code> files first if they do not exist, so Docker mounts files
+rather than directories. Then:</p>
+<pre class="highlight"><code class="language-bash">git pull
+UDERIA_VERSION="$(git describe --tags)" docker compose build
+docker compose up -d
+docker compose logs -f</code></pre>
+<p><code>UDERIA_VERSION</code> is the version the <strong>Info</strong> dialog will show. In a checkout without release tags — the
+public core — leave it out and run <code>docker compose build</code>: the compose file's default names the release.
+Each release renames the image and the container (<code>uderia-v1-29</code> → the next); the previous image stays on
+the host until you remove it, which is what makes the Docker rollback in step 7 fast.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The server answers on <a href="http://localhost:5050">http://localhost:5050</a> again (after about twenty seconds).</p>
+<h2 id="step-5-read-the-first-start">Step 5 · Read the first start</h2>
+<p>Watch the log of the first start after the upgrade:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Log line</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Uderia version: …</code></td>
+<td>The new version is running</td>
+</tr>
+<tr>
+<td><code>schema_ledger: upgrade detected — backup taken: …/tda_auth.db.bak-&lt;date&gt;-&lt;time&gt;-upgrade</code></td>
+<td>The database is about to change; a consistent copy was taken first, beside <code>tda_auth.db</code></td>
+</tr>
+<tr>
+<td><code>Default prompts: N seeded, N followed the release, N kept as a person edited them, N unchanged</code></td>
+<td>The prompt sync — only logged when a prompt was seeded or followed the release</td>
+</tr>
+<tr>
+<td><code>Embedding model ready in … s — knowledge retrieval is on</code></td>
+<td>Knowledge repositories can be searched</td>
+</tr>
+</tbody>
+</table></div>
+<p>What the first start does, and what it never does:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>It does</th>
+<th>It never does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decides whether this start is an upgrade: it fingerprints the schema files, the schema statements in the code and the release (<code>vMAJOR.MINOR</code>), and compares with the last start</td>
+<td>Upgrade an existing database without a backup — unless you told it to (<code>TDA_SCHEMA_BACKUP</code>, below)</td>
+</tr>
+<tr>
+<td>Takes the backup, keeps the newest three, and records the start in the <code>schema_ledger</code> table: version, fingerprint, backup, the resulting schema</td>
+<td>Delete your daily backups in <code>backups/db/</code></td>
+</tr>
+<tr>
+<td>Applies the schema files and the bootstrap's own changes</td>
+<td>Run a migration you have to call by hand — there is none</td>
+</tr>
+<tr>
+<td>Seeds a prompt the database lacks; brings a prompt <strong>no person edited</strong> to the release's text, keeping the replaced text in the prompt's version history</td>
+<td>Overwrite a prompt a person edited, or a prompt override</td>
+</tr>
+<tr>
+<td>Loads the embedding model in the background</td>
+<td>Install @UDERIA, or any bundled pack, a second time — not after an upgrade, not after a rebuilt image</td>
+</tr>
+</tbody>
+</table></div>
+<p>The backup is governed by one environment variable:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>TDA_SCHEMA_BACKUP</code></th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>required</code> <em>(default)</em></td>
+<td>No backup, no upgrade: the start stops with <em>The database schema is about to change and no backup could be taken (…). The start is refused so nothing is changed.</em></td>
+</tr>
+<tr>
+<td><code>best_effort</code></td>
+<td>Upgrades anyway, with a warning</td>
+</tr>
+<tr>
+<td><code>off</code></td>
+<td>Upgrades without a backup</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the public core the version is a commit id, so every pulled commit counts as an upgrade and gets its own
+backup — the newest three are kept.</p>
+<p><strong class="checkpoint">Checkpoint</strong> You found the <code>Uderia version:</code> line with the new version, and — on a deployment that
+already held data — the <code>backup taken</code> line with a file you can see beside <code>tda_auth.db</code>.</p>
+<h2 id="step-6-check-the-result">Step 6 · Check the result</h2>
+<ol>
+<li>User menu → <strong>Info</strong>: <strong>Version</strong> names the new release.</li>
+<li>The status endpoint, as in <a href="01-zero-to-first-answer.html#check-it-worked">guide 01</a>: <code>"isConfigured": true</code>
+   and <code>"knowledge": {"state": "ready", …}</code>.</li>
+<li>Ask a question with a known answer. With @FIT from <a href="04-build-your-first-data-agent.html">guide 04</a>:</li>
+</ol>
+<pre class="highlight"><code>Who are our top three customers by total spend?</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Customer</th>
+<th>Total spend</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mikhail Smirnov</td>
+<td>6,999.00</td>
+</tr>
+<tr>
+<td>Leo Taylor</td>
+<td>6,495.00</td>
+</tr>
+<tr>
+<td>Peregrine Took</td>
+<td>5,999.99</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Values as of December 2026.)</em>
+4. Open the <strong>Trust Circle</strong> (<a href="17-read-the-trust-circle.html">guide 17</a>). On a signed and attested agent, the
+   SIGNED station compares what runs with what was signed. If your upgrade also moved something its
+   <em>deployment</em> half records — the LLM configuration, the tools the MCP server offers — SIGNED reads
+   <strong>changed</strong>, and its Evidence names the drift. Re-attest after checking it was intended
+   (<a href="18-sign-attest-and-activate.html">guide 18</a>, Part C).</p>
+<p><strong class="checkpoint">Checkpoint</strong> The version is new, the status is ready, and @FIT's figures match the table.</p>
+<h2 id="step-7-roll-back-if-you-need-to">Step 7 · Roll back — if you need to</h2>
+<p>Roll back the <strong>code and the database together</strong>: the new release may have added tables and columns the
+older code was not written for.</p>
+<p><strong>Path A — Python.</strong></p>
+<pre class="highlight"><code class="language-bash"># 1. Stop the server.
+# 2. Return to the release you wrote down in step 1:
+git log --oneline -10                   # public core: git log --oneline --grep "Export of uderia"
+git checkout &lt;the previous tag or commit&gt;
+pip install -r requirements.txt &amp;&amp; pip install -e .
+# 3. Put back the database the upgrade backed up:
+mv tda_auth.db tda_auth.db.after-upgrade
+for f in tda_auth.db-wal tda_auth.db-shm; do [ -f "$f" ] &amp;&amp; mv "$f" "$f.after-upgrade"; done
+cp tda_auth.db.bak-&lt;date&gt;-&lt;time&gt;-upgrade tda_auth.db
+# 4. Start it.
+python -m trusted_data_agent.main</code></pre>
+<p><strong>Path B — Docker.</strong> Stop the container (<code>docker compose stop</code>), check out the previous release as above, put
+the database back the same way in the mounted host directory, and run <code>docker compose up -d</code>: the older
+compose file names the older image, which is still on the host. Check that your own compose edits —
+the <code>volumes:</code> block above all — survived the checkout: a compose file without them starts from an empty
+database.</p>
+<p>The upgrade backup returns the database to the moment the upgrade started — what was written after it is
+not in it. For everything else (sessions, files, keys), restore the archive of step 3. On the next start the
+prompts no person edited follow the older release's text again.</p>
+<p><strong class="checkpoint">Checkpoint</strong> <strong>Info</strong> shows the release you wrote down, and step 6's question answers as before.</p>
+<h2 id="step-8-keep-uderia-current">Step 8 · Keep @UDERIA current</h2>
+<p>An upgrade brings a new documentation pack, but never touches the @UDERIA you have installed: until you
+refresh it, it answers from the documentation of the release it came with. Refresh it in place, keeping its
+id and its default status — <a href="34-get-help-from-uderia.html#step-9--keep-uderia-current-after-an-upgrade">guide 34, step 9</a>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> Ask @UDERIA about a change the changelog names; it answers from the new documentation.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="32:1"> <span>You wrote down the version you ran before the upgrade.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="32:2"> <span>A full state archive exists outside the project directory.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="32:3"> <span>The log shows <code>Uderia version:</code> with the new version and, on an existing database, <code>backup taken</code>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="32:4"> <span><strong>Info</strong> shows the new version; <code>/api/status</code> reads ready.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="32:5"> <span>@FIT's top-three answer matches step 6.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="32:6"> <span>@UDERIA has been refreshed.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The start stops with <em>The database schema is about to change and no backup could be taken (…)</em></td>
+<td>Not enough free space beside <code>tda_auth.db</code> (the copy needs 1.1 × its size), or the copy failed</td>
+<td>Free space and start again. Only if you hold your own backup from step 3: <code>TDA_SCHEMA_BACKUP=best_effort</code></td>
+</tr>
+<tr>
+<td><code>git pull</code> refuses: local changes would be overwritten</td>
+<td>You edited a tracked file — often <code>docker-compose.yml</code> or <code>tda_config.json</code></td>
+<td><code>git stash</code>, pull, then <code>git stash pop</code> and resolve</td>
+</tr>
+<tr>
+<td><strong>Info</strong> still shows the old version</td>
+<td>Docker: the image was not rebuilt, or the container not recreated. Python: the old process still runs</td>
+<td><code>docker compose build</code> then <code>docker compose up -d</code>; or stop every old server process and start again</td>
+</tr>
+<tr>
+<td><strong>Info</strong> shows <code>-dirty</code></td>
+<td>Tracked files differ from the commit</td>
+<td><code>git status</code>; intended edits are fine, the suffix only reports them</td>
+</tr>
+<tr>
+<td><strong>Info</strong> shows a commit id, not a release</td>
+<td>A public-core checkout — its repository carries no tags</td>
+<td>Expected; <code>git log -1 --format=%s</code> names the release</td>
+</tr>
+<tr>
+<td>After a Docker upgrade, every user and agent is gone and <code>admin</code> / <code>admin</code> signs in</td>
+<td>The container had no volumes; the new one started from an empty database</td>
+<td>Stop it, add the <code>volumes:</code> block (step 4), restore the state of step 3 into the mounted paths, start again</td>
+</tr>
+<tr>
+<td><code>ModuleNotFoundError</code> or <code>ImportError</code> at start</td>
+<td>New dependencies not installed, or another environment active</td>
+<td>Activate the environment; <code>pip install -r requirements.txt &amp;&amp; pip install -e .</code></td>
+</tr>
+<tr>
+<td>LLM tests fail on credentials that worked before</td>
+<td><code>TDA_ENCRYPTION_KEY</code> does not reach the new process or container</td>
+<td>Mount or copy the same <code>.env</code>; never generate a new key for an installation that holds credentials</td>
+</tr>
+<tr>
+<td>A prompt still reads its old text after the upgrade</td>
+<td>A person edited it, so the release keeps it</td>
+<td>By design; with the enterprise package, compare it in <strong>Administration</strong> → <strong>Prompts</strong></td>
+</tr>
+<tr>
+<td>@UDERIA answers from older documentation</td>
+<td>The installed pack is never refreshed by an upgrade</td>
+<td>Step 8</td>
+</tr>
+<tr>
+<td>SIGNED reads <strong>changed</strong> after the upgrade</td>
+<td>A recorded ingredient of the agent differs from what was signed or attested</td>
+<td>Read the Evidence; re-sign or re-attest (<a href="18-sign-attest-and-activate.html">guide 18</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Version</strong> — one value per deployment, shown in <strong>Info</strong> and logged at start: a build stamp, else git,
+  else the package version.</li>
+<li><strong>Schema ledger</strong> — the record, in <code>tda_auth.db</code>, of what each start did to the database: version,
+  fingerprint, backup, resulting schema.</li>
+<li><strong>Upgrade backup</strong> — the consistent copy (<code>tda_auth.db.bak-…-upgrade</code>) the platform takes before it changes
+  an existing database; the newest three are kept.</li>
+<li><strong>Prompt sync</strong> — at every start, prompts no person edited follow the release; edited prompts and overrides
+  are kept.</li>
+<li><strong>Bundled packs</strong> — installed once, at the first start of a deployment; refreshed only when you do it.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="34-get-help-from-uderia.html">Guide 34 · Get help from @UDERIA</a></td>
+<td>Refresh the help agent after every upgrade</td>
+</tr>
+<tr>
+<td><a href="18-sign-attest-and-activate.html">Guide 18 · Sign, attest and activate</a></td>
+<td>What to do when the Trust Circle reads <strong>changed</strong></td>
+</tr>
+<tr>
+<td><a href="33-troubleshoot-a-bad-answer.html">Guide 33 · Troubleshoot a bad answer</a></td>
+<td>An answer that changed after the upgrade</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/DOCKER.md" target="_blank" rel="noopener">Docker Deployment</a></td>
+<td>Volumes, secrets and the hardened profile for a container deployment</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/RELEASE.md" target="_blank" rel="noopener">Release process</a></td>
+<td>How a release is versioned and stamped</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="31-choose-vector-and-graph-stores.html"><span>Previous</span>31 · Choose vector and graph stores</a><a class="next" href="33-troubleshoot-a-bad-answer.html"><span>Next</span>33 · Troubleshoot a bad answer</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/32-upgrade-a-deployment-safely.md" target="_blank" rel="noopener"><code>docs/guides/howto/32-upgrade-a-deployment-safely.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

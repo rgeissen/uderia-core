@@ -1,5 +1,7 @@
 # 📦 Installation and Setup Guide
 
+> **New here?** [From zero to a first answer](howto/01-zero-to-first-answer.md) walks the shortest path through this guide — install, secrets, one LLM key, and a first answer from the bundled @UDERIA agent — in about 20 minutes.
+
 ## Prerequisites
 
 ### System requirements
@@ -236,14 +238,16 @@ python -m trusted_data_agent.main
 
 ---
 
-## Model Selection: Recommended vs All Models
+## Model Selection: Recommended and All Models
 
-When adding or editing LLM configurations, you can switch between **Recommended** and **All** models using the toggle in the model selection UI:
+When adding or editing an LLM configuration, the **Model** list (load it with the refresh button beside it) shows two groups:
 
-- **Recommended (default):** Shows only tested and recommended models enabled for selection. Non-recommended models are visible but disabled.
-- **All:** Enables all available models from the provider for selection.
+- **Recommended** — tested and recommended models, marked ★, listed first.
+- **All Models** — every other model the provider offers, in muted text.
 
-**Note:** Ollama models are community-maintained. When connecting to Ollama, you can use the "All" toggle to select any locally installed model.
+Every model in both groups can be selected; *Search models…* at the top of the list filters both groups by name.
+
+**Note:** Ollama models are community-maintained. When connecting to Ollama, every locally installed model appears in the list.
 
 [LLM Provider Architecture →](../Architecture/LLM_PROVIDER_ARCHITECTURE.md)
 

@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Choose a profile class — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">05 · Choose a profile class</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 05 · Track 1 — Getting started · about 25 minutes</p>
+    <h1>Choose a profile class</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-prepare-the-starter-agents" class="lvl-2">Step 1 · Prepare the starter agents</a><a href="#step-2-ideate-the-llm-alone" class="lvl-2">Step 2 · Ideate — the LLM alone</a><a href="#step-3-ideate-tools-the-llm-calls-tools-as-it-talks" class="lvl-2">Step 3 · Ideate + tools — the LLM calls tools as it talks</a><a href="#step-4-focus-answers-from-documents" class="lvl-2">Step 4 · Focus — answers from documents</a><a href="#step-5-optimize-plan-act-answer" class="lvl-2">Step 5 · Optimize — plan, act, answer</a><a href="#step-6-coordinate-route-to-the-expert-who-knows" class="lvl-2">Step 6 · Coordinate — route to the expert who knows</a><a href="#step-7-compare-what-each-class-spent" class="lvl-2">Step 7 · Compare what each class spent</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>a rule for choosing between <strong>Ideate</strong>, <strong>Focus</strong>, <strong>Optimize</strong> and <strong>Coordinate</strong> — and the <strong>Ideate + tools</strong>
+  variant — for your own use case;</li>
+<li>asked <strong>the same question</strong> of every class, using the starter agents, and seen why the answers differ;</li>
+<li>read what each class spends on a turn;</li>
+<li>seen a Coordinate agent <strong>skip its synthesis call</strong> when one expert has the whole answer.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Prepare the starter agents] --&gt; B[2 · Ideate]
+    B --&gt; C[3 · Ideate + tools]
+    C --&gt; D[4 · Focus]
+    D --&gt; E[5 · Optimize]
+    E --&gt; F[6 · Coordinate]
+    F --&gt; G[7 · Compare]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>Every agent — a <em>profile</em> in the configuration screens — has one <strong>class</strong>. The class decides <em>how</em> the agent
+works on a question, and so what it can answer and what a turn costs. It is chosen when the agent is created
+(the tab you add it from) and shown by colour everywhere.</p>
+<pre class="mermaid">flowchart TD
+    Q{Does the answer need&lt;br/&gt;live data from a system?}
+    Q -- No --&gt; K{Must it come from&lt;br/&gt;your own documents?}
+    K -- Yes --&gt; F[Focus]
+    K -- No --&gt; I[Ideate]
+    Q -- Yes --&gt; M{More than one domain&lt;br/&gt;or agent needed?}
+    M -- Yes --&gt; C[Coordinate]
+    M -- No --&gt; P{Multi-step, auditable,&lt;br/&gt;repeatable?}
+    P -- Yes --&gt; O[Optimize]
+    P -- &quot;No — a quick lookup&lt;br/&gt;in a conversation&quot; --&gt; IT[Ideate + tools]</pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Ideate</strong></th>
+<th><strong>Ideate + tools</strong></th>
+<th><strong>Focus</strong></th>
+<th><strong>Optimize</strong></th>
+<th><strong>Coordinate</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Colour</td>
+<td>Green</td>
+<td>Green</td>
+<td>Blue</td>
+<td>Purple</td>
+<td>Orange</td>
+</tr>
+<tr>
+<td>What it does</td>
+<td>Converses with the LLM</td>
+<td>Converses, and the LLM calls MCP tools as it goes</td>
+<td>Searches knowledge repositories, then answers from what it found</td>
+<td>Plans phases, runs tools per phase, answers from the results</td>
+<td>Routes the question to other agents (<em>experts</em>) and combines their answers</td>
+</tr>
+<tr>
+<td>Needs an MCP server</td>
+<td>No</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes</td>
+<td>No — its experts may</td>
+</tr>
+<tr>
+<td>Needs a knowledge repository</td>
+<td>No (optional: <strong>Use Knowledge Collections</strong>)</td>
+<td>No</td>
+<td>Yes — at least one</td>
+<td>No (a planner repository is created for you)</td>
+<td>No — its experts may</td>
+</tr>
+<tr>
+<td>Cost per turn</td>
+<td>One LLM call</td>
+<td>One LLM call per tool round</td>
+<td>Retrieval (no LLM) + one answer call</td>
+<td>A planning call, a call per phase unless the fast path skips it, an answer call</td>
+<td>A routing call + each expert's own turn + a synthesis call — skipped when one expert has the whole answer</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Drafting, brainstorming, explaining</td>
+<td>Quick, conversational lookups</td>
+<td>Documentation, policies, reference answers</td>
+<td>Data questions, multi-step work, answers you must audit</td>
+<td>Questions that span several agents or domains</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same LLM can serve every class; the class decides how much work is done around it. (The first turn of
+a session also makes a small call to name the session, whatever the class.)</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="01-zero-to-first-answer.html">Guide 01</a>: <strong>@UDERIA</strong> answers, and is your default agent.</li>
+<li><a href="03-connect-a-data-source.html">Guide 03</a>: the demo connection passes its test.</li>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: you know how to read Live Status for an Optimize agent.</li>
+<li>The starter agents this guide uses all run on <strong>Google - Gemini Flash Lite</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Tag</th>
+<th>Name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ideate</td>
+<td><strong>@IDGGT</strong></td>
+<td>Ideate and Explore (fitness_db) - Entry Frontier</td>
+</tr>
+<tr>
+<td>Focus</td>
+<td><strong>@FOGGT</strong></td>
+<td>Focus (Fitness Grounded Documentation) - Entry Frontier</td>
+</tr>
+<tr>
+<td>Optimize</td>
+<td><strong>@OPGGT</strong></td>
+<td>Optimize (fitness_db) - Entry Frontier</td>
+</tr>
+<tr>
+<td>Coordinate</td>
+<td><strong>@COGGT</strong></td>
+<td>Coordinate (Fitness Expert) - Entry Frontier</td>
+</tr>
+</tbody>
+</table></div>
+<p>If you did not key Gemini in guide 01, point each of them at a configuration you did key
+  (<a href="02-connect-an-llm-provider.html">guide 02</a>, step 4).</p>
+<hr>
+<h2 id="step-1-prepare-the-starter-agents">Step 1 · Prepare the starter agents</h2>
+<p>Three of the four are ready after a test. Two need a look first.</p>
+<p><strong>Ideate and Optimize.</strong> In <strong>Anatomy</strong> → <strong>Agent Profiles</strong>, on <strong>@IDGGT</strong> (<strong>Ideate</strong> tab) and <strong>@OPGGT</strong>
+(<strong>Optimize</strong> tab): press <strong>Test</strong>, then switch on <strong>Activate for Consumption</strong>.</p>
+<p><strong>Focus — check @FOGGT's repository.</strong> The starter Focus agents (@FOGGT, and @FOCUS on OpenRouter) were
+configured against a fitness documentation repository by its number, and repository numbers belong to the
+installation that made them. On the <strong>Focus</strong> tab, press <strong>Test</strong> on <strong>@FOGGT</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The test says</th>
+<th>Then</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>None of the configured knowledge collections are accessible.</em></td>
+<td>The repository does not exist on your installation. Use <strong>@UDERIA</strong> for the Focus step</td>
+</tr>
+<tr>
+<td>A success line for its knowledge collections</td>
+<td>It is bound to <em>some</em> repository of yours — open <strong>Edit Profile</strong> and check which before you trust its answers. If it is not one you meant, use <strong>@UDERIA</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>This guide uses <strong>@UDERIA</strong> for Focus: it is a Focus agent with its repository attached, and it is your
+default, so a question without a tag goes to it.</p>
+<p><strong>Coordinate — choose @COGGT's experts.</strong> The starter Coordinate agents route to <strong>@OPTIM</strong> and <strong>@FOCUS</strong>,
+which run on OpenRouter, and @FOCUS has the repository issue above. Give @COGGT experts that work:</p>
+<ol>
+<li>On the <strong>Coordinate</strong> tab, open <strong>@COGGT</strong> → <strong>More options</strong> (⋯) → <strong>Edit Profile</strong>.</li>
+<li>Open <strong>Available Child Profiles</strong>. Clear <strong>@OPTIM</strong> and <strong>@FOCUS</strong>; tick <strong>@OPGGT</strong> and <strong>@UDERIA</strong>.</li>
+<li>Press <strong>Save Profile</strong>, then <strong>Test</strong>, then switch on <strong>Activate for Consumption</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> @IDGGT, @OPGGT and @COGGT are activated. @COGGT's test reads <em>Genie profile coordinating 2
+child profile(s): @OPGGT, @UDERIA.</em> (order may differ). The experts themselves do not need to be activated: a
+coordinator calls them directly.</p>
+<h2 id="step-2-ideate-the-llm-alone">Step 2 · Ideate — the LLM alone</h2>
+<p>@IDGGT is an Ideate agent <em>with</em> tools. Take them away for one question:</p>
+<ol>
+<li><strong>Edit Profile</strong> on @IDGGT → <strong>Conversation Capabilities</strong> → switch off <strong>Use MCP Tools</strong> → <strong>Save Profile</strong>.</li>
+<li><strong>Reasoning</strong> → new session → choose <strong>@IDGGT</strong> (if it is no longer in the <code>@</code> menu, press <strong>Test</strong> and
+   switch <strong>Activate for Consumption</strong> on again). Ask:</li>
+</ol>
+<pre class="highlight"><code>How many service tickets are open?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> Live Status shows no database tool — no <code>base_readQuery</code>, nothing from <code>fitness_db</code>. (Its
+steps read <strong>Calling LLM: Execution</strong>, or, if the agent keeps a component with a tool such as charting,
+<strong>… Started (N tools available)</strong> — those N are component tools, not database tools.) The agent has no way to
+read the database: a good answer says so. If it offers a number, that number is invented — which is exactly why
+Ideate is not the class for data questions.</p>
+<h2 id="step-3-ideate-tools-the-llm-calls-tools-as-it-talks">Step 3 · Ideate + tools — the LLM calls tools as it talks</h2>
+<ol>
+<li>Switch <strong>Use MCP Tools</strong> back on for @IDGGT, check that <strong>MCP server</strong> is
+   <strong>Uderia demo — read-only (fitness_db)</strong> (switching tools off cleared it), and <strong>Save Profile</strong> (test and
+   activate again if needed).</li>
+<li>New session → <strong>@IDGGT</strong> → the same question.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> Live Status shows <strong>… Started (N tools available)</strong>, then <strong>Executing Tool: base_readQuery</strong>
+(or a schema tool first), and the answer gives the figure:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Tickets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open</td>
+<td><strong>35</strong></td>
+</tr>
+<tr>
+<td>In Progress</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Closed</td>
+<td>41</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Values as of December 2026.)</em> An answer of <strong>59</strong> counted <em>In Progress</em> as open; that is a reading of the
+question, not a wrong query — check which statuses it says it counted.</p>
+<p>There is no plan: the LLM decides call by call, inside one conversation loop. Light, and good for a quick
+lookup; less predictable on multi-step work.</p>
+<h2 id="step-4-focus-answers-from-documents">Step 4 · Focus — answers from documents</h2>
+<p>New session, <strong>no tag</strong> — your default, @UDERIA, answers (if an agent badge is still in the question box, remove it). Ask the same question:</p>
+<pre class="highlight"><code>How many service tickets are open?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> Live Status shows a <strong>Stage: Retrieval - Searching Knowledge (…)</strong> step and no tool call. You get no count from
+the database: either <em>No relevant knowledge found</em>, or an answer drawn from the platform's documentation —
+which describes the demo database but holds none of its rows.</p>
+<p>Now ask what Focus is for:</p>
+<pre class="highlight"><code>What is the difference between an Optimize agent and a Coordinate agent?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> An answer built from the retrieved documentation; the Live Status step lists the documents it
+matched. A Focus agent knows exactly what its repositories hold — no more.</p>
+<h2 id="step-5-optimize-plan-act-answer">Step 5 · Optimize — plan, act, answer</h2>
+<p>New session → <strong>@OPGGT</strong> → the ticket question.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The pattern from guide 04: <strong>Strategic Meta-Plan Generated</strong>, a <code>base_readQuery</code> call (via a
+tactical step or the fast path), the answer <strong>35</strong> open tickets, and a <strong>Grounding Gate</strong> check that the figure
+came from the returned rows.</p>
+<p>Optimize spends more calls than Ideate + tools on a one-line question, but every step is planned, recorded and
+checked — and repeated questions get cheaper as its planner repository learns (guide 07).</p>
+<h2 id="step-6-coordinate-route-to-the-expert-who-knows">Step 6 · Coordinate — route to the expert who knows</h2>
+<p>New session → <strong>@COGGT</strong> → the ticket question.</p>
+<p><strong class="checkpoint">Checkpoint</strong> Live Status shows <strong>LLM Routing Execution</strong>, <strong>Routing to 1 expert</strong>,
+<strong>Invoking Expert: @OPGGT</strong>, <strong>Expert @OPGGT Completed</strong>, then <strong>Synthesis Skipped</strong>. The answer is @OPGGT's:
+<strong>35</strong>.</p>
+<p>The coordinator skipped its own answer call because nothing needed combining. It does so only when all of
+these hold — otherwise it synthesises:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Synthesis call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One expert answered, and there is no earlier turn to weave in</td>
+<td><strong>Skipped</strong> — the expert's answer is passed through</td>
+</tr>
+<tr>
+<td>One expert answered, but it was a Focus or Ideate expert and an Optimize expert went uncalled</td>
+<td>Runs — the coordinator decides whether the Optimize expert is still needed</td>
+</tr>
+<tr>
+<td>Two or more experts answered</td>
+<td>Runs</td>
+</tr>
+<tr>
+<td>A later turn in <strong>Full Context</strong> mode (there is history)</td>
+<td>Runs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Start another new session and ask a question that spans both experts:</p>
+<pre class="highlight"><code>What is a Focus agent, and which five products have the lowest stock?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> <strong>Routing to 2 experts</strong>, both experts invoked, then <strong>LLM Synthesis Started</strong> and
+<strong>LLM Synthesis Results</strong>: one answer that explains Focus from the documentation and lists the five products
+(Precor EFX 835 Elliptical <strong>7</strong>, Force USA G20 All-In-One Trainer <strong>8</strong>, Life Fitness Club Series+ Treadmill
+<strong>9</strong>, Life Fitness T5 Treadmill <strong>10</strong>, Assault AirRunner <strong>11</strong>).</p>
+<h2 id="step-7-compare-what-each-class-spent">Step 7 · Compare what each class spent</h2>
+<p>You now have one session per class for the same question. Open each and read <strong>Last Turn</strong> <em>In / Out</em> and
+<strong>Turn Cost</strong> at the top of Live Status:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Where the tokens went</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ideate</td>
+<td>One call: the question and the agent's instructions</td>
+</tr>
+<tr>
+<td>Ideate + tools</td>
+<td>Each tool round re-sends the conversation and the tool definitions</td>
+</tr>
+<tr>
+<td>Focus</td>
+<td>One call: the question plus the retrieved document chunks</td>
+</tr>
+<tr>
+<td>Optimize</td>
+<td>The planning call, any tactical step the fast path did not skip, the answer</td>
+</tr>
+<tr>
+<td>Coordinate</td>
+<td>The routing call, and the synthesis call when it runs. Each expert's turn runs in its own child session and is billed there, not added again here</td>
+</tr>
+</tbody>
+</table></div>
+<p>Do not choose the cheapest class: choose the class whose answer you can <strong>use</strong>. Ideate's turn was cheapest
+and could not answer; Optimize's was dearest and can be audited line by line.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="05:1"> <span>@IDGGT, @OPGGT and @COGGT are activated; @COGGT's experts are @OPGGT and @UDERIA.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="05:2"> <span>Ideate without tools gave no database figure; with tools it found <strong>35</strong> open tickets.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="05:3"> <span>Focus searched its repository and did not query the database.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="05:4"> <span>Optimize planned, queried, and passed the Grounding Gate with <strong>35</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="05:5"> <span>Coordinate showed <strong>Synthesis Skipped</strong> for one expert and <strong>LLM Synthesis Results</strong> for two.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>@FOGGT's test: <em>None of the configured knowledge collections are accessible.</em></td>
+<td>Its repository number does not exist on this installation</td>
+<td>Use @UDERIA (step 1); guide 06 builds a Focus agent with its own repository</td>
+</tr>
+<tr>
+<td>@COGGT fails on the starter experts</td>
+<td>@OPTIM and @FOCUS run on OpenRouter, which you have not keyed, and @FOCUS has no repository</td>
+<td>Step 1: experts @OPGGT and @UDERIA</td>
+</tr>
+<tr>
+<td>@COGGT's test: <em>Genie profile has no child profiles configured.</em></td>
+<td>No expert ticked</td>
+<td>Tick at least one in <strong>Available Child Profiles</strong></td>
+</tr>
+<tr>
+<td>An agent disappears from the <code>@</code> menu after an edit</td>
+<td>It is no longer activated</td>
+<td><strong>Test</strong>, then <strong>Activate for Consumption</strong></td>
+</tr>
+<tr>
+<td>Ideate + tools: the activation toggle flips back off</td>
+<td>The model does not call tools (<em>Tool calling: …</em> line)</td>
+<td>Choose a tool-capable model (<a href="02-connect-an-llm-provider.html">guide 02</a>)</td>
+</tr>
+<tr>
+<td>Coordinate routed the ticket question to @UDERIA</td>
+<td>The routing call misread the question</td>
+<td>Ask again naming the data (<em>"in fitness_db"</em>); a coordinator routes on the experts' descriptions</td>
+</tr>
+<tr>
+<td>No <strong>Synthesis Skipped</strong> on the first Coordinate question</td>
+<td>The session already had a turn</td>
+<td>Start a new session</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Profile class</strong> — how an agent works: <strong>Ideate</strong> converses, <strong>Focus</strong> answers from knowledge repositories,
+  <strong>Optimize</strong> plans and runs tools, <strong>Coordinate</strong> routes to other agents.</li>
+<li><strong>Ideate + tools</strong> — an Ideate agent with <strong>Use MCP Tools</strong> on: tool calls inside a conversation loop, no plan.</li>
+<li><strong>Expert</strong> — an agent a Coordinate agent may call; listed under <strong>Available Child Profiles</strong>, called without
+  activation.</li>
+<li><strong>Synthesis pass-through</strong> — a coordinator returning one expert's answer as it is, saving a call.</li>
+<li><strong>Grounding Gate</strong> — Optimize's check that the answer's figures come from the rows it fetched.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="06-create-a-knowledge-repository-and-a-focus-agent.html">Guide 06 · Create a knowledge repository and a Focus agent</a></td>
+<td>A Focus agent on your own documents</td>
+</tr>
+<tr>
+<td><a href="07-teach-an-optimize-agent-with-planner-repositories.html">Guide 07 · Teach an Optimize agent with planner repositories</a></td>
+<td>Make Optimize cheaper on repeated questions</td>
+</tr>
+<tr>
+<td><a href="08-build-a-coordinate-agent.html">Guide 08 · Build a Coordinate agent from experts</a></td>
+<td>Design experts and descriptions that route well</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/COORDINATOR_ARCHITECTURE.md" target="_blank" rel="noopener">Coordinator architecture</a></td>
+<td>Routing and synthesis in detail</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/ENGINE_MODULARIZATION_ARCHITECTURE.md" target="_blank" rel="noopener">Engine modularization</a></td>
+<td>One engine per class, underneath</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="04-build-your-first-data-agent.html"><span>Previous</span>04 · Build your first data agent</a><a class="next" href="34-get-help-from-uderia.html"><span>Next</span>34 · Get help from @UDERIA, the built-in help agent</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/05-choose-a-profile-class.md" target="_blank" rel="noopener"><code>docs/guides/howto/05-choose-a-profile-class.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

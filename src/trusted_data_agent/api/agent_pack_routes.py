@@ -128,17 +128,14 @@ def _cleanup_subscriber_profiles(
             and p.get("source_pack_installation_id") == source_installation_id
         )
         if not is_this_pack:
-            # Legacy fallback: profiles created before the marker system (no is_subscribed
-            # flag) that share the same tag as a pack profile are treated as orphan
-            # subscribe artifacts and removed.
+            # An agent without the subscribe markers is the user's own — never removed
+            # here, even when its tag matches a pack profile. (A former "legacy orphan"
+            # rule deleted such agents and with them work the user had built.)
             if not p.get("is_subscribed") and p.get("tag") in pack_profile_tags:
-                removed_ids.add(p["id"])
-                profiles_removed += 1
                 app_logger.info(
-                    f"pack cleanup: removing legacy orphan profile @{p.get('tag')} "
-                    f"(user={user_uuid}, no subscribe markers, tag matches pack)"
+                    f"pack cleanup: kept @{p.get('tag')} (user={user_uuid}) — same tag as a "
+                    f"pack profile but no subscribe markers, so it is the user's own agent"
                 )
-                continue
             remaining.append(p)
             continue
 
@@ -2822,6 +2819,33 @@ async def subscribe_marketplace_agent_pack(current_user, pack_id: str):
         except ValueError as ve:
             return jsonify({"status": "error", "message": str(ve)}), 400
 
+        # ── Guard: a pack tag already used by one of the subscriber's agents ───
+        # Checked BEFORE anything is written. The subscriber's own agents are never
+        # removed to make room (a former pre-clean deleted any same-tag agent without
+        # the subscribe markers — the user's own work); the conflict is reported so the
+        # user renames or removes their agent, or forks the pack instead.
+        _pack_tags = {
+            r.get("resource_tag") for r in pack_resources
+            if r.get("resource_type") == "profile" and r.get("resource_tag")
+        }
+        _clashing = sorted({
+            p.get("tag") for p in (config_manager.get_profiles(user_uuid) or [])
+            if p.get("tag") in _pack_tags
+            and not (p.get("is_subscribed")
+                     and p.get("source_pack_installation_id") == source_installation_id)
+        })
+        if _clashing:
+            return jsonify({
+                "status": "tag_conflict",
+                "conflicting_tags": _clashing,
+                "message": (
+                    "Tag conflict: this pack's agent tag(s) "
+                    + ", ".join(f"@{t}" for t in _clashing)
+                    + " are already used by agents in your account. Rename or remove those "
+                    "agents, or fork the pack instead of subscribing."
+                ),
+            }), 409
+
         # ── Atomically create grant + collection subscriptions (Fix 1C) ────────
         with get_db_session() as session:
             grant = MarketplaceSharingGrant(
@@ -2855,28 +2879,6 @@ async def subscribe_marketplace_agent_pack(current_user, pack_id: str):
                         ))
                         newly_subscribed_collection_ids.append(collection_id)
             # session commits on exit from context manager
-
-        # ── Pre-subscribe: purge legacy same-tag orphans before adding new profiles ──
-        # Profiles created by the old subscribe code (before marker system) have no
-        # is_subscribed flag.  Purge any that share a tag with this pack so the new
-        # profiles don't create duplicates.
-        pack_tags_to_subscribe = {
-            r.get("resource_tag") for r in pack_resources
-            if r.get("resource_type") == "profile" and r.get("resource_tag")
-        }
-        if pack_tags_to_subscribe:
-            existing_profiles = config_manager.get_profiles(user_uuid)
-            legacy_ids = [
-                p["id"] for p in existing_profiles
-                if not p.get("is_subscribed") and p.get("tag") in pack_tags_to_subscribe
-            ]
-            for lid in legacy_ids:
-                config_manager.remove_profile(lid, user_uuid)
-                app_logger.info(
-                    f"subscribe pre-clean: removed legacy orphan profile {lid} "
-                    f"(tag={next((p.get('tag') for p in existing_profiles if p['id'] == lid), '?')}, "
-                    f"user={user_uuid})"
-                )
 
         # ── Add profiles with compensating rollback on partial failure (Fix 2A) ──
         profiles_added = 0

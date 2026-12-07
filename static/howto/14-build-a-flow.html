@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 · Build a flow — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">14 · Build a flow</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 14 · Track 3 — Components in practice · about 25 minutes</p>
+    <h1>Build a flow</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-switch-the-flow-orchestrator-on-for-fit" class="lvl-2">Step 1 · Switch the Flow Orchestrator on for @FIT</a><a href="#step-2-create-the-flow-by-conversation" class="lvl-2">Step 2 · Create the flow by conversation</a><a href="#step-3-add-a-flow-parameter" class="lvl-2">Step 3 · Add a flow parameter</a><a href="#step-4-add-the-first-step-a-tool-node" class="lvl-2">Step 4 · Add the first step — a Tool node</a><a href="#step-5-add-the-fit-step-an-llm-task" class="lvl-2">Step 5 · Add the @FIT step — an LLM Task</a><a href="#step-6-add-the-last-step-by-conversation" class="lvl-2">Step 6 · Add the last step by conversation</a><a href="#step-7-run-it-and-watch" class="lvl-2">Step 7 · Run it and watch</a><a href="#step-8-read-what-each-step-produced" class="lvl-2">Step 8 · Read what each step produced</a><a href="#step-9-find-the-run-history" class="lvl-2">Step 9 · Find the run history</a><a href="#step-10-when-the-flow-is-changed-elsewhere" class="lvl-2">Step 10 · When the flow is changed elsewhere</a><a href="#step-11-schedule-it-optional" class="lvl-2">Step 11 · Schedule it (optional)</a><a href="#when-a-step-asks-a-question" class="lvl-2">When a step asks a question</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li><strong>Restock check</strong>, a flow of three steps on the <code>fitness_db</code> demo database: a <strong>Tool</strong> step that finds the
+  product type with the most open service tickets, an <strong>@FIT</strong> step that lists the lowest-stock products of
+  that type, and an <strong>@FIT</strong> step that writes a short restock note;</li>
+<li>built it partly by conversation and partly in the canvas editor, with one <strong>flow parameter</strong>;</li>
+<li>run it, watched each step light up as it ran, and read what each step produced;</li>
+<li>found its run history, and know what happens when the flow is changed elsewhere, how to schedule it, and
+  what a step that asks a question does to a run.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Switch Flow on] --&gt; B[2 · Create by conversation]
+    B --&gt; C[3 · Add a parameter]
+    C --&gt; D[4 · Tool step]
+    D --&gt; E[5 · @FIT step]
+    E --&gt; F[6 · Last step by conversation]
+    F --&gt; G[7 · Run and watch]
+    G --&gt; H[8 · Read results]
+    H --&gt; I[9 · Run history]
+    I --&gt; J[10 · Changed elsewhere]
+    J --&gt; K[11 · Schedule]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>A <strong>flow</strong> is a graph of steps that you save once and run whenever you like. Each box is a <strong>node</strong>; each
+arrow says which step runs after which. A flow runs from <strong>Start</strong> to <strong>End</strong>.</p>
+<pre class="mermaid">flowchart TB
+    S([Start]) --&gt; T[&quot;Top ticket type&lt;br/&gt;Tool · base_readQuery&lt;br/&gt;no LLM, 0 tokens&quot;]
+    T --&gt;|&quot;product_type, open_tickets&quot;| L[&quot;Lowest-stock items&lt;br/&gt;LLM Task · @FIT&quot;]
+    L --&gt;|output| N[&quot;Restock note&lt;br/&gt;LLM Task · @FIT&quot;]
+    N --&gt; E([End])</pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>What it does</th>
+<th>Costs tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LLM Task</strong></td>
+<td>Sends a prompt to an agent, which runs a full turn — for @FIT, plan, SQL and answer</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Tool</strong></td>
+<td>Calls one tool directly with the arguments you give — for example <code>base_readQuery</code> with fixed SQL</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Prompt</strong></td>
+<td>Runs an MCP prompt; offered only when the flow's default agent is an Optimize agent</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Function</strong></td>
+<td>Evaluates a Python expression over earlier results</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Decision</strong></td>
+<td>Evaluates a condition and follows its <strong>true</strong> or its <strong>false</strong> branch</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Merge</strong></td>
+<td>Joins branches</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Judge</strong></td>
+<td>Gives a pass or fail verdict on the step before it; can end a loop</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Canvas</strong></td>
+<td>Writes the previous step's code into a canvas, one version per run</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>File input</strong> · <strong>File output</strong></td>
+<td>Read a file kept in Files · keep a step's result as a file; offered when Files is available to you</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>A step reads the results of the steps <strong>directly before it</strong>, by name:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Earlier step</th>
+<th>Later steps refer to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Tool step that ran SQL</td>
+<td>Each column of its <strong>first row</strong> by name — <code>{product_type}</code> for <code>... AS product_type</code></td>
+</tr>
+<tr>
+<td>An LLM Task</td>
+<td>Its answer text as <code>{output}</code></td>
+</tr>
+<tr>
+<td>A flow parameter you defined</td>
+<td><code>{top_n}</code> or <code>$top_n</code>, in every step</td>
+</tr>
+</tbody>
+</table></div>
+<p>An LLM Task's prompt can only reach the step immediately before it. To use a value from further back, let the
+step in between carry it.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong> exists, answers on <code>fitness_db</code> and is
+  <strong>activated</strong>. A flow's LLM steps send their questions through the platform's REST API, and only an
+  activated agent can be called that way.</li>
+<li>Everything in this guide is in the public core; no licence is needed. (An <strong>Action</strong> node, which performs a
+  signed write, comes with the OBDA planes of the enterprise package and is not used here.)</li>
+<li>If you signed @FIT in guide 18, switching a component on changes what was signed — re-sign afterwards.</li>
+</ul>
+<blockquote>
+<p><strong>Why a switch is needed.</strong> New agents made in the editor start with the Flow Orchestrator component off.
+You need it on for @FIT only to build and run flows <strong>by conversation</strong>. The canvas editor and the
+<strong>Components</strong> view work without it.</p>
+</blockquote>
+<hr>
+<h2 id="step-1-switch-the-flow-orchestrator-on-for-fit">Step 1 · Switch the Flow Orchestrator on for @FIT</h2>
+<ol>
+<li>Open <strong>Anatomy</strong> → <strong>Agent Profiles</strong> → the <strong>Optimize</strong> tab.</li>
+<li>On the <strong>Fitness Analyst</strong> card, open <strong>More options</strong> ⋯ → <strong>Edit Profile</strong>.</li>
+<li>Choose <strong>Capabilities</strong>. Under <strong>Component Configuration</strong>, find the <strong>Flow Orchestrator</strong> row and switch it
+   on. Leave the intensity at <strong>Medium</strong>: the agent then uses flows when you ask for one, and does not propose
+   them on its own.</li>
+<li>Press <strong>Save Profile</strong>.</li>
+</ol>
+<p>The row carries <strong>Reset to default</strong> and no <strong>Auto</strong> mark: when @FIT was created, the editor stored <em>off</em> for
+this component, so the switch is yours. With the component on, its companion skill (<code>flow-designer</code>) is
+applied to @FIT automatically.</p>
+<p><strong class="checkpoint">Checkpoint</strong> Reopen <strong>Edit Profile</strong> → <strong>Capabilities</strong>: the <strong>Flow Orchestrator</strong> row is on.</p>
+<h2 id="step-2-create-the-flow-by-conversation">Step 2 · Create the flow by conversation</h2>
+<ol>
+<li>Open <strong>Reasoning</strong> and start a new session.</li>
+<li>Type <code>@</code>, choose <strong>@FIT</strong>, and ask:</li>
+</ol>
+<pre class="highlight"><code>Create a flow named Restock check.</code></pre>
+<ol start="3">
+<li>Under the answer, a flow card appears. Press <strong>View in Canvas →</strong> on it.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The card reads <strong>Restock check</strong> · <strong>2 nodes · 1 edge</strong> (Start and End). A panel opens beside
+the conversation with <strong>Start</strong> joined to <strong>End</strong>. Its toolbar shows the flow's name, <strong>Params</strong>, <strong>History</strong>,
+<strong>Layout</strong>, <strong>Auto</strong> · <strong>Off</strong>, <strong>Options</strong>, <strong>In Chat</strong> · <strong>New Session</strong> and <strong>Run Flow</strong>; the button for the
+flow's <strong>default profile</strong> reads <strong>FIT</strong> — the agent that created the flow. Steps that name no agent of their
+own run under it. The column on the left, <strong>Add</strong>, is the node palette.</p>
+<h2 id="step-3-add-a-flow-parameter">Step 3 · Add a flow parameter</h2>
+<p>A parameter is a value every step can read. Here it is how many products to list.</p>
+<ol>
+<li>Press <strong>Params</strong>. Under <strong>Flow Parameters</strong>, press <strong>Add parameter</strong>.</li>
+<li>Enter <code>top_n</code> as the name and <code>3</code> as the value. The value is saved when you leave the field.</li>
+<li>Click on the canvas to close the panel.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> <strong>Params</strong> carries a badge <strong>1</strong>.</p>
+<p><strong>Global Variables</strong>, in the same panel, are shared by all your flows. Both are stored in plain text — never
+put a secret in either.</p>
+<h2 id="step-4-add-the-first-step-a-tool-node">Step 4 · Add the first step — a Tool node</h2>
+<ol>
+<li>Hover over the line between <strong>Start</strong> and <strong>End</strong>. Press <strong>+</strong> (<em>Insert a node on this connection</em>) and
+   choose <strong>Tool</strong>.</li>
+<li>Click the new <strong>Tool</strong> node. The inspector opens, titled <strong>Edit: Tool</strong>.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Label</td>
+<td><code>Top ticket type</code></td>
+</tr>
+<tr>
+<td>Tool</td>
+<td><strong>Select a tool…</strong> → <code>base_readQuery</code> (the list holds @FIT's tools)</td>
+</tr>
+<tr>
+<td>Arguments (JSON)</td>
+<td>the SQL below</td>
+</tr>
+<tr>
+<td>Profile (optional — selects the data connection)</td>
+<td>leave <strong>— inherit flow default: FIT —</strong></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="highlight"><code class="language-json">{
+  "sql": "SELECT TOP 1 p.ProductType AS product_type, COUNT(*) AS open_tickets FROM fitness_db.ServiceTickets t JOIN fitness_db.Products p ON p.ProductID = t.ProductID WHERE t.Status = 'Open' GROUP BY p.ProductType ORDER BY open_tickets DESC"
+}</code></pre>
+<ol start="3">
+<li>Press <strong>Save changes</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The canvas reads <strong>Start</strong> → <strong>Top ticket type</strong> → <strong>End</strong>.</p>
+<p>A Tool node always calls exactly the tool you named, with exactly these arguments — no model chooses anything,
+and it costs no tokens. Use one wherever the query is known in advance. The <code>AS product_type</code> and
+<code>AS open_tickets</code> aliases are the names the next step will use.</p>
+<h2 id="step-5-add-the-fit-step-an-llm-task">Step 5 · Add the @FIT step — an LLM Task</h2>
+<ol>
+<li>Hover over the line between <strong>Top ticket type</strong> and <strong>End</strong>, press <strong>+</strong> and choose <strong>LLM Task</strong>.</li>
+<li>Click the new node and fill in the inspector:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Label</td>
+<td><code>Lowest-stock items</code></td>
+</tr>
+<tr>
+<td>Prompt template</td>
+<td>the text below</td>
+</tr>
+<tr>
+<td>Profile ID</td>
+<td>leave <strong>— inherit flow default: FIT —</strong>, or pick <strong>@FIT</strong></td>
+</tr>
+<tr>
+<td>Session context</td>
+<td>leave <strong>In session (result in chat)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="highlight"><code>From fitness_db, list the $top_n products of type '{product_type}' with the lowest StockQuantity, lowest first. Give each product's stock and its number of open service tickets. This type has {open_tickets} open tickets in all.</code></pre>
+<ol start="3">
+<li>Press <strong>Save changes</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The canvas reads <strong>Start</strong> → <strong>Top ticket type</strong> → <strong>Lowest-stock items</strong> → <strong>End</strong>.</p>
+<p>When the step runs, <code>$top_n</code> becomes <code>3</code> and <code>{product_type}</code> and <code>{open_tickets}</code> become the values in the first
+row the Tool step returned. @FIT then answers the resulting question with a full turn of its own.</p>
+<h2 id="step-6-add-the-last-step-by-conversation">Step 6 · Add the last step by conversation</h2>
+<p>The canvas stays open. In the conversation, ask @FIT:</p>
+<pre class="highlight"><code>In the flow Restock check, add an LLM step after Lowest-stock items, labelled Restock note, with the prompt: Write a three-sentence restock note for the service manager from this list: {output}</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> @FIT confirms in one sentence, and the open canvas shows the new node without a reload:
+<strong>Start</strong> → <strong>Top ticket type</strong> → <strong>Lowest-stock items</strong> → <strong>Restock note</strong> → <strong>End</strong>.</p>
+<p>The agent edited the same stored flow the canvas shows; its edits during your turn reach the open canvas
+live. Edits are kept as versions — a burst of edits from one agent turn as one: <strong>History</strong> lists them,
+and <strong>Restore</strong> brings one back. <strong>⌘Z</strong> undoes your last edit in the canvas.</p>
+<h2 id="step-7-run-it-and-watch">Step 7 · Run it and watch</h2>
+<ol>
+<li>In the toolbar, leave <strong>In Chat</strong> selected — the run's LLM steps post into this conversation. (<strong>New
+   Session</strong> runs each time in a fresh session named after the flow.)</li>
+<li>Press <strong>Run Flow</strong>. While the run lasts, the button reads <strong>Cancel</strong>.</li>
+</ol>
+<p>Watch the canvas: each node turns blue while it runs and green when it has finished; <strong>Top ticket type</strong> is
+done almost at once, because it calls no model. In the conversation, each LLM step appears as a turn of its
+own, its question tagged <strong>Flow</strong>; a <strong>Flow Run</strong> card closes the run.</p>
+<p><strong class="checkpoint">Checkpoint</strong> All nodes are green, and the <strong>Flow Run</strong> card in the conversation reports the run as
+complete. The results are these <em>(values as of December 2026)</em>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top ticket type</td>
+<td><strong>Stationary Bike</strong>, <strong>7</strong> open tickets</td>
+</tr>
+<tr>
+<td>Lowest-stock items</td>
+<td><strong>Peloton Bike+</strong> — stock 15, 1 open ticket · <strong>Keiser M3i Indoor Cycle</strong> — 18, none · <strong>NordicTrack S22i Studio Cycle</strong> — 24, 1 open ticket</td>
+</tr>
+<tr>
+<td>Restock note</td>
+<td>Three sentences, in @FIT's words, built on that list</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-8-read-what-each-step-produced">Step 8 · Read what each step produced</h2>
+<ol>
+<li>Click <strong>Top ticket type</strong>. Under the inspector, the <strong>Data</strong> panel shows the step's <strong>Input</strong> and
+   <strong>Output</strong>; the output holds the row <code>"product_type": "Stationary Bike"</code>, <code>"open_tickets": "7"</code>.</li>
+<li>Click <strong>Lowest-stock items</strong>: its output is @FIT's answer text.</li>
+<li>Press the bar-chart button in the toolbar (<em>Show per-node execution stats</em>) to see tokens and cost per
+   node. The Tool step shows none.</li>
+</ol>
+<p><strong>Run node</strong> in the <strong>Data</strong> panel reruns one step with its last inputs. Right-click a node for <strong>Run only
+this node</strong> and <strong>Run from here →</strong> — useful while you adjust one prompt, since the steps before it are not
+run again.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The <strong>Data</strong> panel of <strong>Top ticket type</strong> shows <strong>Stationary Bike</strong> and <strong>7</strong>.</p>
+<h2 id="step-9-find-the-run-history">Step 9 · Find the run history</h2>
+<p>Each run is stored with its status, its tokens and cost, and the result of every node.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Earlier runs</strong>, in the canvas status line</td>
+<td>Up to the last 15 finished runs — when, status, cost. Pick one and the canvas shows how that run ended</td>
+</tr>
+<tr>
+<td><strong>Components</strong> → the <strong>Flow Orchestrator</strong> card → the <strong>Flows</strong> tab → <strong>Profile Flows</strong> → <strong>Restock check</strong> → <strong>Recent Runs</strong> → <strong>Load history</strong></td>
+<td>The ten most recent runs: status, when, how long, tokens</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/flows/&lt;flow_id&gt;/runs</code></td>
+<td>The same, for a script — see the <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/RestAPI/restAPI.md#332-flow-execution--monitoring" target="_blank" rel="noopener">REST API reference</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>If a step fails, the canvas turns it red and shows a banner, <em>Run failed at "…"</em>, with the message and two
+buttons: <strong>Retry from failed node</strong> reruns that step and everything after it, reusing the results of the
+steps before it; <strong>Run full flow</strong> starts over.</p>
+<p><strong class="checkpoint">Checkpoint</strong> <strong>Earlier runs</strong> lists your run as <strong>complete</strong>. Pick it: the status line reads <em>Showing the
+last run of … — complete</em>.</p>
+<h2 id="step-10-when-the-flow-is-changed-elsewhere">Step 10 · When the flow is changed elsewhere</h2>
+<p>A flow is one stored object. You can edit it in the canvas, @FIT can edit it in conversation, and a script can
+edit it over the REST API. The canvas never redraws itself under your hand:</p>
+<ol>
+<li>Open the platform in a second browser tab, start a session there, and open <strong>Components</strong> → <strong>Flow
+   Orchestrator</strong> → <strong>Flows</strong> → <strong>Profile Flows</strong> → <strong>Restock check</strong> → <strong>Open Canvas</strong>.</li>
+<li>In that tab, double-click <strong>Restock note</strong> and rename it to <code>Restock summary</code>.</li>
+<li>Go back to the first tab.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The flow panel in the first tab shows the notice <em>Changed elsewhere</em> with one button,
+<strong>Reload</strong>. Press it: the node reads <strong>Restock summary</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Change made</th>
+<th>What the open canvas does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>By you, in this canvas</td>
+<td>Applies it</td>
+</tr>
+<tr>
+<td>By the agent, during your turn in this tab</td>
+<td>Applies it live (step 6)</td>
+</tr>
+<tr>
+<td>In another tab, or by a script</td>
+<td>Keeps your view and offers <strong>Reload</strong></td>
+</tr>
+<tr>
+<td>The flow is deleted anywhere</td>
+<td>Closes the panel</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Canvas Workspace component behaves differently: with nothing unsaved it reloads by itself; with an
+unsaved edit it holds the edit and offers <strong>Reload</strong> and <strong>Keep mine</strong>. A flow saves every edit as you make
+it, so the flow notice only offers <strong>Reload</strong>.</p>
+<h2 id="step-11-schedule-it-optional">Step 11 · Schedule it (optional)</h2>
+<p>A flow has no timer of its own; the <strong>Task Scheduler</strong> component runs it.</p>
+<ol>
+<li>In @FIT's <strong>Edit Profile</strong> → <strong>Capabilities</strong> → <strong>Component Configuration</strong>, switch <strong>Task Scheduler</strong> on
+   too (it is off for new agents) and press <strong>Save Profile</strong>.</li>
+<li>In a session with @FIT, ask:</li>
+</ol>
+<pre class="highlight"><code>Every Monday at 08:00, run the flow Restock check.</code></pre>
+<p>@FIT creates a scheduled task whose prompt asks to execute the flow — the Flow component tells it to write
+<code>Execute flow &lt;flow id&gt;</code>. When the task fires, @FIT receives that prompt and starts the flow with its Flow
+tool, so both components must stay on.</p>
+<p><strong class="checkpoint">Checkpoint</strong> <strong>Components</strong> → <strong>Task Scheduler</strong> → <strong>Jobs</strong> → <strong>Profile Jobs</strong> lists the new job. <a href="13-schedule-a-recurring-report.html">Guide 13</a> ·
+Schedule a recurring report covers schedules, delivery and overlap rules.</p>
+<hr>
+<h2 id="when-a-step-asks-a-question">When a step asks a question</h2>
+<p>An LLM step runs a full turn of its agent, and a turn may stop to ask you something — a missing value, a
+choice between two readings of the question. In a flow, that does not fail the run:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What happens</th>
+<th>Where you see it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The asking step is recorded as waiting, and the run stops with status <code>input_required</code> and the results so far</td>
+<td>The run's status in <strong>Earlier runs</strong> and <strong>Load history</strong></td>
+</tr>
+<tr>
+<td>The question waits for you</td>
+<td>Under that step's turn in the conversation, under <strong>Workspace</strong> → <strong>Needs Input</strong>, and in the Assurance Inbox — see <a href="20-work-the-review-queue.html">guide 20</a></td>
+</tr>
+<tr>
+<td>You answer</td>
+<td>A new run starts <strong>at the step that asked</strong>, with your answer and the earlier steps' results carried over. The steps before it do not run again</td>
+</tr>
+</tbody>
+</table></div>
+<p>An unanswered question expires; answer it before then.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="14:1"> <span>The <strong>Flow Orchestrator</strong> row is on for @FIT.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="14:2"> <span><strong>Restock check</strong> has five nodes: Start, Top ticket type, Lowest-stock items, Restock note, End.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="14:3"> <span><strong>Params</strong> holds <code>top_n</code> = <code>3</code>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="14:4"> <span>A run finished with every node green.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="14:5"> <span><strong>Top ticket type</strong> returned <strong>Stationary Bike</strong> and <strong>7</strong>; the list starts with <strong>Peloton Bike+</strong> (15).</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="14:6"> <span><strong>Earlier runs</strong> lists the run as <strong>complete</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="14:7"> <span>A rename in a second tab produced <em>Changed elsewhere</em> · <strong>Reload</strong>.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>"Create a flow…"</em> gets a prose answer and no flow card</td>
+<td>The Flow Orchestrator is off for @FIT</td>
+<td>Step 1</td>
+</tr>
+<tr>
+<td>The <strong>Flow Orchestrator</strong> row is greyed out with <em>Disabled globally</em></td>
+<td>An administrator withheld the component</td>
+<td>Ask an administrator — <strong>Administration</strong> → <strong>Config</strong> → <strong>Features</strong> → <strong>Component Management</strong></td>
+</tr>
+<tr>
+<td><strong>Open Canvas</strong> is greyed out: <em>Start a conversation first to enable the canvas</em></td>
+<td>No session is open in that tab</td>
+<td>Open <strong>Reasoning</strong>, start a session, come back</td>
+</tr>
+<tr>
+<td>The tool list in the inspector has no <code>base_readQuery</code></td>
+<td>The node runs under an agent without the demo server</td>
+<td>Set the toolbar's default profile, or the node's <strong>Profile</strong>, to <strong>@FIT</strong></td>
+</tr>
+<tr>
+<td><strong>Run Flow</strong> is greyed out</td>
+<td>The flow has no steps, or a template left <strong>slots to fill</strong></td>
+<td>Add steps; or press the <em>N slots to fill</em> button and give each slot an agent</td>
+</tr>
+<tr>
+<td><em>Run failed at "Lowest-stock items"</em> — <em>Profile @FIT is not activated and cannot be used via the API</em></td>
+<td>LLM steps call agents through the REST API</td>
+<td>Activate @FIT — guide 04, step 2</td>
+</tr>
+<tr>
+<td>The step's question in the chat shows <code>{product_type}</code> literally</td>
+<td>The name does not match a column of the step directly before it</td>
+<td>Check the <code>AS</code> aliases in the SQL; an LLM Task only sees its direct predecessor</td>
+</tr>
+<tr>
+<td>@FIT's list differs from the table in step 7</td>
+<td>@FIT wrote different SQL</td>
+<td>Open that turn's <strong>Tool Execution Intent</strong> in Live Status, as in guide 04, step 7</td>
+</tr>
+<tr>
+<td>The run stops with <code>input_required</code></td>
+<td>An LLM step asked a question</td>
+<td>Answer it — <em>When a step asks a question</em> above</td>
+</tr>
+<tr>
+<td><em>Changed elsewhere</em> appears while you edit</td>
+<td>Another tab or a script wrote the flow</td>
+<td>Press <strong>Reload</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Flow</strong> — a stored graph of steps, run on demand, by schedule or over REST; each run is recorded.</li>
+<li><strong>Node</strong> — one step: an agent turn (<strong>LLM Task</strong>), a direct tool call (<strong>Tool</strong>), an expression, a branch,
+  a verdict.</li>
+<li><strong>Default profile</strong> — the agent every step without its own uses; set to the agent that created the flow.</li>
+<li><strong>Flow parameter</strong> — a value every step reads as <code>{name}</code> or <code>$name</code>, kept with the flow.</li>
+<li><strong>Run target</strong> — <strong>In Chat</strong> (this conversation) or <strong>New Session</strong> (a fresh session per run).</li>
+<li><strong>Run history</strong> — every run's status, tokens, cost and per-node results.</li>
+<li><strong>Changed elsewhere</strong> — the notice that keeps an open canvas from being redrawn by a change made in another
+  place.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="13-schedule-a-recurring-report.html">Guide 13 · Schedule a recurring report</a></td>
+<td>Schedules, delivery by e-mail or webhook, overlap rules</td>
+</tr>
+<tr>
+<td><a href="20-work-the-review-queue.html">Guide 20 · Work the review queue</a></td>
+<td>Answer the questions a paused run is waiting on</td>
+</tr>
+<tr>
+<td><a href="24-drive-an-agent-from-the-rest-api.html">Guide 24 · Drive an agent from the REST API</a></td>
+<td>The same token and polling pattern starts a flow: <code>POST /api/v1/flows/&lt;flow_id&gt;/execute</code></td>
+</tr>
+<tr>
+<td><a href="08-build-a-coordinate-agent.html">Guide 08 · Build a Coordinate agent from experts</a></td>
+<td>When the order of steps is not known in advance, let a coordinator choose them</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/FLOW_COMPONENT_ARCHITECTURE.md" target="_blank" rel="noopener">Flow component architecture</a></td>
+<td>Loops, decisions, topology templates, session sharing and the full REST surface</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="13-schedule-a-recurring-report.html"><span>Previous</span>13 · Schedule a recurring report</a><a class="next" href="15-use-agent-memory-across-sessions.html"><span>Next</span>15 · Use Agent Memory across sessions</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/14-build-a-flow.md" target="_blank" rel="noopener"><code>docs/guides/howto/14-build-a-flow.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

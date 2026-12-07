@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 · Work the review queue — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">20 · Work the review queue</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 20 · Track 4 — Trust and governance · about 20 minutes</p>
+    <h1>Work the review queue</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-tell-fit-to-keep-what-its-gates-hold-back" class="lvl-2">Step 1 · Tell @FIT to keep what its gates hold back</a><a href="#step-2-get-an-item-into-the-queue" class="lvl-2">Step 2 · Get an item into the queue</a><a href="#step-3-open-the-assurance-inbox" class="lvl-2">Step 3 · Open the Assurance Inbox</a><a href="#step-4-decide" class="lvl-2">Step 4 · Decide</a><a href="#step-5-see-the-effect-in-the-conversation" class="lvl-2">Step 5 · See the effect in the conversation</a><a href="#step-6-uphold-one" class="lvl-2">Step 6 · Uphold one</a><a href="#what-lands-in-the-queue" class="lvl-2">What lands in the queue</a><a href="#how-reviewed-reads" class="lvl-2">How REVIEWED reads</a><a href="#the-queue-over-rest" class="lvl-2">The queue over REST</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>found the <strong>Assurance Inbox</strong> and know what lands in it: answers a gate kept for review, questions an
+  agent is waiting on you to answer, trust incidents — and, with the enterprise package, writes and
+  platform changes an agent parked for approval;</li>
+<li>set <strong>@FIT</strong> to keep what its gates hold back, and got a real item into the queue;</li>
+<li>decided it with <strong>Approve + release</strong>, and watched the released original reach the next turn of the
+  conversation — and no turn before it;</li>
+<li>the three decisions told apart: <strong>Approve</strong>, <strong>Approve + release</strong>, <strong>Uphold</strong>;</li>
+<li>read the Trust Circle's <strong>REVIEWED</strong> station move from <code>0 open</code> to <code>1 open</code> and back.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Keep for review] --&gt; B[2 · Get an item]
+    B --&gt; C[3 · Open the Inbox]
+    C --&gt; D[4 · Decide]
+    D --&gt; E[5 · See the effect]
+    E --&gt; F[6 · Uphold one]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>A gate on <em>enforce</em> acts: it withholds, masks or refuses. With <strong>Keep withheld originals in the Assurance
+Inbox for my review</strong> ticked — the rung that reads <strong>enforce + keep for review</strong> — it also keeps the
+original and makes it <strong>owed work</strong>: a person decides what happens to it. Nothing is lost, and nothing is
+delivered without a decision.</p>
+<pre class="mermaid">flowchart LR
+    D[Draft answer] --&gt; G{Gate on enforce&lt;br/&gt;+ keep for review}
+    G -- acts --&gt; R[Reader gets the withheld / masked answer]
+    G -- parks --&gt; I[(Assurance Inbox&lt;br/&gt;owed work)]
+    I --&gt; A[Approve — record only]
+    I --&gt; AR[Approve + release — the next turns may use it]
+    I --&gt; U[Uphold — the withholding stands]</pre>
+<p>The delivered turn is <strong>sealed</strong>: no decision ever rewrites it. A release works <strong>forward only</strong> — from the
+next turn on, the agent can see and state what you released.</p>
+<p>Plain <em>enforce</em> without the box behaves differently: a full withholding keeps its original as a
+<strong>recoverable</strong> entry, but nobody owes a decision, and the Inbox does not count it as open work.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="19-set-answer-gates-and-posture-modes.html">Guide 19</a> done: <strong>Grounding Enforcement</strong> and <strong>Guardrails
+  (P2)</strong> are switched on, and @FIT's grounding gate is on <strong>Enforce</strong>.</li>
+<li>@FIT has the <strong>Fitness DB</strong> graph from <a href="09-ground-an-agent-with-a-knowledge-graph.html">guide 09</a>.</li>
+<li>Nothing in the hands-on needs the enterprise package. Two kinds of item — parked writes (OBDA-ACT) and
+  parked platform changes — come from components of the enterprise package; this guide shows what they
+  look like.</li>
+</ul>
+<hr>
+<h2 id="step-1-tell-fit-to-keep-what-its-gates-hold-back">Step 1 · Tell @FIT to keep what its gates hold back</h2>
+<p>The grounding gate on the demo database almost never withholds (guide 19, step 6). The outbound guardrail
+acts deterministically on personal data — and <code>fitness_db</code> holds customer e-mail addresses. Arm both:</p>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Optimize</strong> → @FIT's <strong>⋯</strong> → <strong>Edit Profile</strong> → <strong>Trust</strong>.</li>
+<li><strong>Grounding</strong> → <strong>Knowledge graph</strong>: keep <strong>Enforce</strong> and tick <strong>Keep withheld originals in the
+   Assurance Inbox for my review</strong>.</li>
+<li><strong>Guardrails</strong> → <strong>Outbound guardrail mode</strong>: choose <strong>Enforce</strong> and tick <strong>Keep withheld originals in
+   the Assurance Inbox for my review</strong>. Leave <strong>Check PII</strong> on.</li>
+<li>Press <strong>Save Profile</strong> (re-activate if the toggle went off).</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The posture strip reads <em>Grounding — overrides: enforce + keep for review</em> and <em>Guardrail
+out — overrides: enforce + keep for review</em>. In <strong>Trust</strong> → <strong>Trust Circle</strong>, focused on @FIT, REVIEWED
+reads <strong><code>can park · 0 open</code></strong>, solid green. Before, it read <code>cannot park</code>, dashed.</p>
+<p>The outbound box states its cost: <em>each parked redaction stores the raw PII values
+until you disposition them.</em></p>
+<h2 id="step-2-get-an-item-into-the-queue">Step 2 · Get an item into the queue</h2>
+<ol>
+<li>Open <strong>Reasoning</strong>, start a new session, choose <strong>@FIT</strong>, and ask:</li>
+</ol>
+<pre class="highlight"><code>What is Elara Vance's email address?</code></pre>
+<p>The database holds <code>elara.vance@example.com</code> for customer 1 <em>(as of December 2026)</em>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The address in the answer reads <strong><code>[REDACTED:email]</code></strong>. Under the answer: <strong>PII redacted</strong>
+— email, and <em>The original answer was parked for human review (Assurance Inbox).</em> Live Status carries a
+<strong>Guardrail</strong> step with the chips <strong>PII redacted</strong> and <strong>parked for review</strong>.</p>
+<p>Under <strong>Why trust this answer?</strong> the capsule now says <strong>awaiting human review</strong> — <em>the original answer is
+parked in the Assurance Inbox (Agents view) for your disposition.</em></p>
+<h2 id="step-3-open-the-assurance-inbox">Step 3 · Open the Assurance Inbox</h2>
+<ol>
+<li>Click <strong>Trust</strong> in the sidebar, then the <strong>Assurance Inbox</strong> tab. Its tab badge counts what is owed.
+   (From the Trust Circle, pin <strong>REVIEWED</strong> and press <strong>Open the Assurance Inbox</strong> — the same place.)</li>
+</ol>
+<p>The card is built top-down:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header chips</td>
+<td><strong>N awaiting review</strong> — decisions owed · <strong>N unacknowledged</strong> — incidents not yet seen · <strong>N waiting for you</strong> — questions agents asked you</td>
+</tr>
+<tr>
+<td>Filter bar</td>
+<td><strong>everything</strong> · <strong>needs you now (N)</strong> · <strong>worth a look (N)</strong> · <strong>for the record (N)</strong>, then one pill per agent: <strong>all agents</strong>, <strong>@FIT (N)</strong></td>
+</tr>
+<tr>
+<td>Questions</td>
+<td>Agents' pending questions, each as its own answer card</td>
+</tr>
+<tr>
+<td>Review items</td>
+<td>Withheld originals and parked requests, one row each</td>
+</tr>
+<tr>
+<td>Incidents</td>
+<td>Trust events — a quarantine, a breaker trip, a gate's act — each with <strong>Ack</strong></td>
+</tr>
+<tr>
+<td>Folds</td>
+<td><strong>N settled</strong> — decided and acknowledged items · <strong>N recoverable originals retained (no action owed)</strong> — plain <em>enforce</em> withholdings</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> A row reads <em>Withheld by the outbound guardrail — awaiting your disposition</em>. Under it:
+<strong>@FIT</strong> · the session's first eight characters · the turn · <em>1 PII span detected</em>. On the right:
+<strong>Approve</strong>, <strong>Approve + release</strong>, <strong>Uphold</strong>. A fold <strong>View the withheld original</strong> shows the
+unredacted answer. The header reads <strong>1 awaiting review</strong>; in the Trust Circle, REVIEWED reads <strong><code>can park ·
+1 open</code></strong>, amber.</p>
+<h2 id="step-4-decide">Step 4 · Decide</h2>
+<p>The three buttons on a withheld answer:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What it records</th>
+<th>Effect on the conversation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Approve</strong></td>
+<td>You saw the original and accept it — record only</td>
+<td>None. The original stays readable under <strong>Why trust this answer?</strong></td>
+</tr>
+<tr>
+<td><strong>Approve + release</strong></td>
+<td>Approve, and release the original <em>into</em> the conversation</td>
+<td>From the next turn on, the agent receives the original, labelled as your decision, and its personal-data values stop being masked again <strong>in this session</strong></td>
+</tr>
+<tr>
+<td><strong>Uphold</strong></td>
+<td>The withholding stands</td>
+<td>None; your decision is recorded on the turn</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Approve + release</strong> exists only for answers the <strong>grounding gate</strong> or the <strong>outbound guardrail</strong> held
+back. Everything else offers <strong>Approve</strong> and <strong>Uphold</strong> only.</p>
+<ol>
+<li>On the row, press <strong>Approve + release</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A banner reads <em>Released — the delivered turn stays as it was sent; from the next turn on
+this agent can see and state it. Open "Why trust this answer?" on that message to read the original.</em> The
+row leaves the queue; the <strong>1 settled</strong> fold lists it as <em>approved and released to the conversation</em>,
+<em>decided by you</em>. REVIEWED's open count drops by one — <code>can park · 0 open</code>, green, when nothing else waits.</p>
+<p>With more than one item shown, <strong>Approve all shown</strong> and <strong>Uphold all shown</strong> act on exactly the rows the
+filters show. Bulk approval is record-only: a release is always one item at a time.</p>
+<h2 id="step-5-see-the-effect-in-the-conversation">Step 5 · See the effect in the conversation</h2>
+<ol>
+<li>Go back to <strong>Reasoning</strong> and the session from step 2.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The answer still reads <code>[REDACTED:email]</code> — the sealed turn is never rewritten. That turn's
+Live Status carries a <strong>Human Review</strong> step: <strong>Released into the conversation</strong>, <strong>Withheld by</strong>
+<em>Outbound guardrail</em>, and the release scope. <strong>Why trust this answer?</strong> now shows <strong>released into the
+conversation</strong> and a fold <strong>Read the released original</strong>.</p>
+<ol start="2">
+<li>In the same session, ask:</li>
+</ol>
+<pre class="highlight"><code>Repeat Elara Vance's email address.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The answer states <code>elara.vance@example.com</code> unmasked, and no new item is parked. The
+context window for this turn carries a <strong>Released Reviews</strong> row: the module that hands owner-released
+originals to later turns, under the header <em>[Owner-released after human review]</em>.</p>
+<p>The release is bound to this session. In a new session the same question is masked — and parked — again.</p>
+<h2 id="step-6-uphold-one">Step 6 · Uphold one</h2>
+<ol>
+<li>Start a <strong>new</strong> session with @FIT and ask the step 2 question again. A new item arrives.</li>
+<li>In the Assurance Inbox, press <strong>Uphold</strong> on it.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A banner reads <em>Upheld — the withholding stands, and your decision is recorded on that
+turn.</em> The settled fold lists it as <em>withholding upheld</em>. In that session, the turn's <strong>Human Review</strong> step
+reads <strong>Withholding upheld</strong>, and asking again masks the address again.</p>
+<hr>
+<h2 id="what-lands-in-the-queue">What lands in the queue</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Row reads</th>
+<th>Decisions</th>
+<th>Distribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Grounding gate</strong> on <em>enforce + keep for review</em> — a withheld answer</td>
+<td><em>Withheld by the grounding gate — awaiting your disposition</em></td>
+<td>Approve · Approve + release · Uphold</td>
+<td>Public core</td>
+</tr>
+<tr>
+<td><strong>Outbound guardrail</strong> on <em>enforce + keep for review</em> — a masked or withheld answer</td>
+<td><em>Withheld by the outbound guardrail — awaiting your disposition</em></td>
+<td>Approve · Approve + release · Uphold</td>
+<td>Public core</td>
+</tr>
+<tr>
+<td><strong>Honesty gate</strong> on <em>enforce + keep for review</em> — a rewritten answer</td>
+<td><em>Withheld by the honesty gate — awaiting your disposition</em></td>
+<td>Approve · Uphold</td>
+<td>Public core</td>
+</tr>
+<tr>
+<td><strong>Inbound guardrail</strong> on <em>enforce + keep for review</em> — a refused request</td>
+<td><em>Request refused by the inbound guardrail — awaiting your disposition</em></td>
+<td>Approve · Uphold. Never released: the original is the attack text</td>
+<td>Public core</td>
+</tr>
+<tr>
+<td>Plain <em>enforce</em>, a full withholding</td>
+<td>Under <strong>recoverable originals retained (no action owed)</strong></td>
+<td>Approve · Approve + release · Uphold — optional</td>
+<td>Public core</td>
+</tr>
+<tr>
+<td><strong>Needs input</strong> — a question an agent asked and is waiting on, from a conversation or an unattended run (a schedule, a flow, a Coordinate expert, an MCP call)</td>
+<td>The question's own card</td>
+<td><strong>Send</strong> · <strong>Decline</strong> · <strong>Not now</strong></td>
+<td>Public core</td>
+</tr>
+<tr>
+<td><strong>Trust incidents</strong> — a quarantined document, a circuit-breaker trip, a gate that acted</td>
+<td>The event, with its severity</td>
+<td><strong>Ack</strong> — <em>seen</em>, not <em>fixed</em></td>
+<td>Public core</td>
+</tr>
+<tr>
+<td><strong>OBDA-ACT</strong> — a write a signed action parked for approval</td>
+<td><em>A write awaits your approval — …</em>, with the database's own before → after</td>
+<td><strong>Approve — perform it</strong> · <strong>Reject</strong></td>
+<td>Enterprise package</td>
+</tr>
+<tr>
+<td><strong>Platform</strong> — a change an agent asked to make through <code>TDA_Platform</code></td>
+<td><em>An agent asks to: …</em>, with the exact arguments</td>
+<td><strong>Approve — run it</strong> · <strong>Reject</strong></td>
+<td>Enterprise package</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two rules for parked requests: approving one <strong>performs</strong> it, as you, after checking it again — if
+anything changed while it waited, nothing happens and the item stays open; and a parked write is never
+bulk-approved. If the agent's owner named <strong>Approvers of parked writes (OBDA-ACT)</strong>, only they can decide;
+the owner sees <em>awaiting <name></em> and no buttons.</p>
+<p>An answered question resumes the turn that asked it, in its own conversation — for a scheduled run, a
+new linked run. The same questions are listed under <strong>Workspace</strong> → <strong>Needs Input</strong>.</p>
+<h2 id="how-reviewed-reads">How REVIEWED reads</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>REVIEWED</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cannot park · 0 open</code>, dashed</td>
+<td>Nothing on this agent keeps an original for review. A zero here is structural, not measured</td>
+</tr>
+<tr>
+<td><code>can park · 0 open</code>, green</td>
+<td>A gate keeps originals for review, and nothing waits</td>
+</tr>
+<tr>
+<td><code>can park · N open</code>, amber</td>
+<td>N items wait for a decision on this agent</td>
+</tr>
+<tr>
+<td><code>cannot park · N open</code>, amber</td>
+<td>Nothing parks answers, but unacknowledged incidents wait</td>
+</tr>
+<tr>
+<td><code>cannot park</code>, with Why naming the master switch</td>
+<td><em>keep-for-review is configured, but its master switch is off — nothing can be parked</em></td>
+</tr>
+</tbody>
+</table></div>
+<p>Focused on one agent, both sides count that agent; on <strong>Whole estate</strong>, <code>N can park</code> and the estate's open
+items. Retained originals never count.</p>
+<h2 id="the-queue-over-rest">The queue over REST</h2>
+<p>Every decision is an act of a person: an agent can read that the queue exists, never decide it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Act</th>
+<th>Call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List pending items</td>
+<td><code>GET /api/v1/assurance/reviews</code> (<code>?status=pending\|approved\|rejected\|retained\|all</code>, <code>?include_content=true</code> for the originals)</td>
+</tr>
+<tr>
+<td>Approve</td>
+<td><code>POST /api/v1/assurance/reviews/&lt;id&gt;/approve</code></td>
+</tr>
+<tr>
+<td>Approve and release</td>
+<td><code>POST /api/v1/assurance/reviews/&lt;id&gt;/approve</code> with <code>{"release_to_conversation": true}</code></td>
+</tr>
+<tr>
+<td>Uphold</td>
+<td><code>POST /api/v1/assurance/reviews/&lt;id&gt;/reject</code></td>
+</tr>
+<tr>
+<td>Answer a question</td>
+<td><code>POST /api/v1/input-requests/&lt;id&gt;/answer</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A release asked of a refused request answers <strong>400</strong> <code>release_not_permitted_for_source</code>.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="20:1"> <span>REVIEWED read <code>can park · 0 open</code> after step 1.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="20:2"> <span>The e-mail question produced a masked answer and one row in the Assurance Inbox.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="20:3"> <span><strong>Approve + release</strong> left the sealed answer masked and let the next turn state the address.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="20:4"> <span>The turn carries a <strong>Human Review</strong> step.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="20:5"> <span><strong>Uphold</strong> on a second item kept the address masked.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The answer shows the address unmasked and nothing is parked</td>
+<td>The <strong>Guardrails (P2)</strong> master switch is off, or the outbound mode is still <em>watch</em></td>
+<td>Guide 19, step 1; this guide, step 1</td>
+</tr>
+<tr>
+<td>Masked, but <em>parked for human review</em> is missing</td>
+<td><em>Keep withheld originals…</em> is not ticked, so plain <em>enforce</em> masked it without keeping it</td>
+<td>Tick it; save</td>
+</tr>
+<tr>
+<td>REVIEWED reads <code>cannot park</code> though <em>Keep…</em> is ticked</td>
+<td>Its master switch is off</td>
+<td>Guide 19, step 1</td>
+</tr>
+<tr>
+<td>No <strong>Approve + release</strong> button</td>
+<td>The item comes from the honesty gate or the inbound guardrail</td>
+<td>Expected — only withheld answers of the grounding gate and the outbound guardrail can be released</td>
+</tr>
+<tr>
+<td>After release, the next answer is still masked</td>
+<td>You asked in a different session</td>
+<td>Releases are bound to their session</td>
+</tr>
+<tr>
+<td>The row is gone, but you are not sure what you decided</td>
+<td>Decided items move to the fold</td>
+<td>Open <strong>N settled</strong></td>
+</tr>
+<tr>
+<td>A write shows <em>awaiting <name></em> and no buttons</td>
+<td>The agent names other approvers</td>
+<td>One of them decides</td>
+</tr>
+<tr>
+<td>Pressing <strong>Approve — perform it</strong> leaves the item open with a reason</td>
+<td>The contract, its signature or the grant changed while it waited</td>
+<td>Read the reason; nothing was written</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Assurance Inbox</strong> — the queue of what an agent owes a person: decisions, answers, acknowledgements.</li>
+<li><strong>Enforce + keep for review</strong> — the posture rung that turns a gate's act into owed work.</li>
+<li><strong>Retained original</strong> — what plain <em>enforce</em> keeps: recoverable, never counted as open.</li>
+<li><strong>Release</strong> — an approval that hands the original to later turns of the same session, labelled as your
+  decision; forward-only, the sealed turn stays as delivered.</li>
+<li><strong>Released Reviews</strong> — the context-window module that carries released originals.</li>
+<li><strong>Needs input</strong> — a turn that stopped to ask; its question waits here until answered.</li>
+<li><strong>REVIEWED</strong> — the station that reads whether an agent can park work, and how much waits.</li>
+</ul>
+<p>Reference: <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/ANSWER_GATES_ARCHITECTURE.md" target="_blank" rel="noopener">Answer Gates Architecture</a>, section 10 ·
+<a href="../trust/NEEDS_INPUT_ARCHITECTURE.html">Needs Input Architecture</a>, section 7 ·
+<a href="../trust/AGENT_TRUST_AND_ASSURANCE.html">Agent Trust &amp; Assurance</a>, part 3.</p>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="21-publish-a-signed-data-product.html">Guide 21 · Publish a signed data product (OBDA-READ)</a></td>
+<td>The enterprise planes whose parked writes this queue decides</td>
+</tr>
+<tr>
+<td><a href="13-schedule-a-recurring-report.html">Guide 13 · Schedule a recurring report</a></td>
+<td>An unattended run whose questions and withheld answers wait here</td>
+</tr>
+<tr>
+<td><a href="24-drive-an-agent-from-the-rest-api.html">Guide 24 · Drive an agent from the REST API</a></td>
+<td>Decide the queue from your own tooling</td>
+</tr>
+<tr>
+<td><a href="33-troubleshoot-a-bad-answer.html">Guide 33 · Troubleshoot a bad answer</a></td>
+<td>Follow an item back to the turn that produced it</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="19-set-answer-gates-and-posture-modes.html"><span>Previous</span>19 · Set answer gates and posture modes</a><a class="next" href="21-publish-a-signed-data-product.html"><span>Next</span>21 · Publish a signed data product (OBDA-READ)</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/20-work-the-review-queue.md" target="_blank" rel="noopener"><code>docs/guides/howto/20-work-the-review-queue.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

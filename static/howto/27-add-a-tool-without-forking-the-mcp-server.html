@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>27 · Add a tool without forking the MCP server — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">27 · Add a tool without forking the MCP server</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 27 · Track 6 — Integration and automation · about 30 minutes</p>
+    <h1>Add a tool without forking the MCP server</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-write-the-tool" class="lvl-2">Step 1 · Write the tool</a><a href="#step-2-mount-the-directory-into-the-server" class="lvl-2">Step 2 · Mount the directory into the server</a><a href="#step-3-restart-the-server-and-test-the-connection" class="lvl-2">Step 3 · Restart the server and test the connection</a><a href="#step-4-point-fit-at-your-server-and-enable-the-tool" class="lvl-2">Step 4 · Point @FIT at your server and enable the tool</a><a href="#step-5-reclassify-the-agent" class="lvl-2">Step 5 · Reclassify the agent</a><a href="#step-6-ask-fit" class="lvl-2">Step 6 · Ask @FIT</a><a href="#the-three-rules" class="lvl-2">The three rules</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>a <strong>custom tool</strong>, <code>fitness_openTicketsByType</code>, defined in one YAML file you keep under version control;</li>
+<li>that file <strong>mounted read-only</strong> into your own Teradata MCP server, which registers it as a tool at start;</li>
+<li><strong>@FIT</strong> calling the new tool to answer <em>"How many open service tickets are there per product type?"</em>;</li>
+<li>the three rules that keep a customisation like this safe and durable.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Write the YAML] --&gt; B[2 · Mount it with CONFIG_DIR] --&gt; C[3 · Restart and Test]
+    C --&gt; D[4 · Point @FIT at the server] --&gt; E[5 · Reclassify] --&gt; F[6 · Ask @FIT]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>The <a href="https://github.com/Teradata/teradata-mcp-server">Teradata MCP server</a> has its own extension point:
+at start it reads every file named <code>*_objects.yml</code> in its <strong>configuration directory</strong> (<code>CONFIG_DIR</code>) and
+registers each entry of <code>type: tool</code> as an MCP tool. The SQL lives in the YAML; no Python, no change to the
+server's code, no fork.</p>
+<pre class="mermaid">flowchart LR
+    G[Your repository&lt;br/&gt;mcp-objects/fitness_objects.yml] -- mounted read-only --&gt; S[MCP server container&lt;br/&gt;CONFIG_DIR=/config]
+    S -- registers at start --&gt; T[fitness_openTicketsByType]
+    T -- SQL as the server&#x27;s DB account --&gt; D[(Database)]
+    P[Agent on the Uderia platform] -- tool call --&gt; T</pre>
+<p>Two facts decide how you use it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A YAML tool runs through the same handler as <code>base_readQuery</code>, and that handler applies <strong>no statement-type check</strong></td>
+<td>The tool's name and description are conventions, not guards. A YAML tool can run <code>DELETE</code> as easily as <code>SELECT</code>.</td>
+</tr>
+<tr>
+<td>The server runs every statement as <strong>its own database account</strong></td>
+<td>The account is the real boundary. A tool can do only what that account may do.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The YAML format is upstream's: see
+<a href="https://github.com/Teradata/teradata-mcp-server/blob/main/docs/server_guide/CUSTOMIZING.md">Customizing the MCP Server</a>
+(section <em>Custom Objects Implementation Details</em>).</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>Guide 03 done, <strong>Part B, Option 1</strong>: you run <strong>your own</strong> Teradata MCP server (Docker Compose, as in
+  upstream's quickstart) and its card on <strong>Anatomy</strong> → <strong>MCP Servers</strong> passes <strong>Test</strong>.
+  The public demo server cannot be changed: you need a server whose configuration is yours.</li>
+<li>The database behind it holds <code>fitness_db</code> (tables <code>Products</code> and <code>ServiceTickets</code>). If it does not,
+  point the SQL in step 1 at one of your own tables; every other step stays the same.</li>
+<li>The server's database account — the one in its <code>DATABASE_URI</code> — may <strong>only read</strong> <code>fitness_db</code>.
+  Ask your DBA for <code>SELECT</code> rights and nothing more; that is what makes the tool safe (see <em>The three rules</em>).</li>
+<li>Guide 04 done: you have <strong>@FIT</strong>, an activated Optimize agent with <strong>Tools in context</strong> on
+  <strong>Relevant per turn</strong>.</li>
+<li>Everything in this guide is in the public core; no enterprise package is needed.</li>
+</ul>
+<hr>
+<h2 id="step-1-write-the-tool">Step 1 · Write the tool</h2>
+<p>In the repository that holds your MCP server's <code>docker-compose.yml</code>, create a directory <code>mcp-objects/</code> and
+in it a file <code>fitness_objects.yml</code>. The name must end in <code>_objects.yml</code>, or the server ignores it.</p>
+<pre class="highlight"><code class="language-yaml">fitness_openTicketsByType:
+  type: tool
+  description: &gt;-
+    Count the open service tickets in fitness_db per product type, most first.
+    Use for questions about open, unresolved support tickets by product type.
+    Read-only; takes no arguments.
+  sql: |
+    SELECT p.ProductType, COUNT(*) AS OpenTickets
+    FROM fitness_db.ServiceTickets t
+    JOIN fitness_db.Products p ON p.ProductID = t.ProductID
+    WHERE t.Status = 'Open'
+    GROUP BY p.ProductType
+    ORDER BY OpenTickets DESC, p.ProductType</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>top-level name</td>
+<td>yes</td>
+<td>Becomes the tool's name. Agents and the Uderia platform's tool ranking read it — name it after what it answers.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>yes</td>
+<td><code>tool</code>. (Upstream also supports <code>prompt</code>, <code>cube</code> and <code>glossary</code>.)</td>
+</tr>
+<tr>
+<td><code>sql</code></td>
+<td>yes</td>
+<td>The statement the tool runs.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>no</td>
+<td>What the model reads when it chooses a tool. Say what the tool answers and when to use it.</td>
+</tr>
+<tr>
+<td><code>parameters</code></td>
+<td>no</td>
+<td>One entry per argument: <code>description</code>, optional <code>default</code>, optional <code>type_hint</code> (default <code>str</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Arguments, if you need them.</strong> Write a value placeholder as <code>:name</code> in the SQL and declare it under
+<code>parameters</code> — the server binds it as a value:</p>
+<pre class="highlight"><code class="language-yaml">  sql: |
+    SELECT p.ProductType, COUNT(*) AS Tickets
+    FROM fitness_db.ServiceTickets t
+    JOIN fitness_db.Products p ON p.ProductID = t.ProductID
+    WHERE t.Status = :status
+    GROUP BY p.ProductType
+  parameters:
+    status:
+      description: "Ticket status: Open, In Progress or Closed."
+      default: Open</code></pre>
+<p>Avoid <code>{name}</code> placeholders unless you mean them: when the SQL contains <code>{</code>, the server pastes the argument
+into the SQL text instead of binding it. That is meant for identifiers (table names), not for values.</p>
+<p><strong class="checkpoint">Checkpoint</strong> <code>mcp-objects/fitness_objects.yml</code> exists and is committed with the rest of your server
+configuration.</p>
+<h2 id="step-2-mount-the-directory-into-the-server">Step 2 · Mount the directory into the server</h2>
+<p>Add two lines to the MCP server's service in <code>docker-compose.yml</code> — a read-only volume and <code>CONFIG_DIR</code>.
+Shown on the service from upstream's <code>docker-compose.yml</code>; keep your own values:</p>
+<pre class="highlight"><code class="language-yaml">services:
+  teradata-mcp-server:
+    image: teradata-mcp-server:latest
+    environment:
+      - DATABASE_URI=${DATABASE_URI}
+      - LOGMECH=TD2
+      - MCP_TRANSPORT=streamable-http
+      - MCP_PATH=/mcp/
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=8001
+      - PROFILE=${PROFILE}
+      - CONFIG_DIR=/config              # new: where the server looks for *_objects.yml
+    volumes:
+      - ./mcp-objects:/config:ro        # new: your directory, read-only
+    ports:
+      - "${PORT:-8001}:8001"</code></pre>
+<p>The <code>:ro</code> matters: the container can read the tool definitions but never change them. The only way to
+change a tool is to change the file in your repository.</p>
+<p><strong class="checkpoint">Checkpoint</strong> <code>docker compose config</code> prints the service with the <code>/config</code> volume and <code>CONFIG_DIR=/config</code>.</p>
+<h2 id="step-3-restart-the-server-and-test-the-connection">Step 3 · Restart the server and test the connection</h2>
+<ol>
+<li>Recreate the container so it picks up the new volume and variable:</li>
+</ol>
+<pre class="highlight"><code class="language-bash">docker compose up -d teradata-mcp-server</code></pre>
+<p>(Later edits to the YAML alone need only <code>docker compose restart teradata-mcp-server</code> — tools are
+   registered at start.)
+2. Check the server's log:</p>
+<pre class="highlight"><code class="language-bash">docker compose logs teradata-mcp-server | grep "custom object files"</code></pre>
+<p>It reads <em>Found 1 custom object files in config directory: ['fitness_objects.yml']</em>.
+3. In the Uderia platform: <strong>Anatomy</strong> → <strong>MCP Servers</strong> → <strong>Test</strong> on your server's card.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The card reads <strong>Connection successful! Found N tools.</strong> — one more than before this guide.</p>
+<h2 id="step-4-point-fit-at-your-server-and-enable-the-tool">Step 4 · Point @FIT at your server and enable the tool</h2>
+<p>@FIT was built on the demo server. Bind it to yours (skip item 2 if it already uses your server).</p>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Optimize</strong> → @FIT's <strong>More options</strong> ⋯ → <strong>Edit Profile</strong>.</li>
+<li><strong>Data sources</strong> → <strong>MCP server</strong>: choose your server.</li>
+<li><strong>Resources</strong> → <strong>MCP Tools &amp; Prompts</strong>: the lists load live from the server. Find
+   <code>fitness_openTicketsByType</code> under <strong>Available Tools</strong> and make sure it is checked.
+   - If every tool was checked when you last saved, the agent keeps <em>all</em> tools, and new ones arrive
+     checked.
+   - If you narrowed the list (<a href="10-control-what-the-agent-sees.html">guide 10</a>), the agent keeps exactly the
+     tools you checked — a new tool arrives <strong>unchecked</strong>. Check it, or press <strong>Check All</strong>.</li>
+<li>Press <strong>Save Profile</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> Reopening <strong>Edit Profile</strong> shows <code>fitness_openTicketsByType</code> checked. If you changed the
+server, the card shows <strong>Reclassification Recommended</strong>.</p>
+<h2 id="step-5-reclassify-the-agent">Step 5 · Reclassify the agent</h2>
+<p>An Optimize agent does not ask the server for its catalog on every turn: it uses the catalog captured when
+it was last <strong>classified</strong>. A tool added to the server later is not in that snapshot until you reclassify.</p>
+<ol>
+<li>On @FIT's card press <strong>Classification</strong> → <strong>Reclassify</strong>. (The item is greyed out while the agent is not
+   activated, or while it inherits its classification from another agent.)</li>
+<li>Wait for the card to finish.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The card reads <strong>✓ Reclassification completed successfully</strong>, and <strong>Classification</strong> →
+<strong>Show Results</strong> lists <code>fitness_openTicketsByType</code>.</p>
+<blockquote>
+<p><strong>Signed agent?</strong> If you signed @FIT (<a href="18-sign-attest-and-activate.html">guide 18</a>), its tool catalog is part
+of what the deployment half covers: SIGNED now reads <strong>changed</strong>, and the drift line names the new tool.
+Use <strong>Re-attest this deployment</strong>, as guide 18 describes.</p>
+</blockquote>
+<h2 id="step-6-ask-fit">Step 6 · Ask @FIT</h2>
+<p>Open a new session and ask:</p>
+<pre class="highlight"><code>@FIT How many open service tickets are there per product type?</code></pre>
+<p>Watch <strong>Live Status</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tool Surface</strong></td>
+<td><code>fitness_openTicketsByType</code> among the offered tools: its name shares <em>open</em>, <em>ticket</em> and <em>type</em> with the question</td>
+</tr>
+<tr>
+<td><strong>Tool Execution Intent</strong></td>
+<td>The call to <code>fitness_openTicketsByType</code>, with no SQL argument — the SQL lives on the server</td>
+</tr>
+<tr>
+<td><strong>Tool Execution Result</strong></td>
+<td>The rows below</td>
+</tr>
+</tbody>
+</table></div>
+<p>The data of <code>fitness_db</code> (as of December 2026) — 35 open tickets across 12 product types:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ProductType</th>
+<th>OpenTickets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stationary Bike</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Treadmill</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Elliptical</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Home Gym</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Rower</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Weights</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Accessory</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Air Bike</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Bench</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Barbell</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Elliptical Hybrid</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Rack</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> The answer names <strong>Stationary Bike</strong> with <strong>7</strong> open tickets as the largest group, and the
+counts add up to 35.</p>
+<p>The planner may still choose <code>base_readQuery</code> and write the SQL itself — the custom tool is an offer, not
+an order. If it does, sharpen the tool's <code>description</code> (step 1), restart the server, and reclassify.</p>
+<hr>
+<h2 id="the-three-rules">The three rules</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Never commit a customisation into a fork of the server.</strong> Keep the YAML in <em>your</em> repository and mount it.</td>
+<td>Upstream's code and your tools never touch the same files. A fork kept free of your changes updates by fast-forward; a fork carrying them must be merged on every upstream release.</td>
+</tr>
+<tr>
+<td><strong>Never edit objects inside a running container.</strong> Change the file, then restart.</td>
+<td>A tool edited in place exists in no repository: nobody reviews it, and the next rebuild deletes it without a trace.</td>
+</tr>
+<tr>
+<td><strong>Grant per endpoint, and let the database account decide.</strong></td>
+<td>Several server endpoints may run one image. An endpoint that does not mount the directory does not <em>forbid</em> the tool — the tool does not exist there. Within an endpoint, the account in <code>DATABASE_URI</code> decides what any tool may do; give each endpoint the account its tools need, and no more.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The third rule follows from <em>The idea in one minute</em>: a YAML tool has no statement-type check, so a
+read-only promise is kept by the account, not by the tool's name.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="27:1"> <span><code>mcp-objects/fitness_objects.yml</code> is in your repository and mounted read-only at <code>/config</code>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="27:2"> <span>The server log names <code>fitness_objects.yml</code>; the server card's <strong>Test</strong> finds one tool more.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="27:3"> <span>@FIT has <code>fitness_openTicketsByType</code> checked and reclassified without error.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="27:4"> <span>@FIT's answer: Stationary Bike 7, 35 open tickets in total, through <code>fitness_openTicketsByType</code>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="27:5"> <span>The server's database account can read <code>fitness_db</code> and cannot write.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The log has no <em>custom object files</em> line; the tool count is unchanged</td>
+<td>The file name does not end in <code>_objects.yml</code>, <code>CONFIG_DIR</code> is not set, or the volume path is wrong</td>
+<td>Rename the file; run <code>docker compose exec teradata-mcp-server ls /config</code> and compare</td>
+</tr>
+<tr>
+<td>The file is found, but the tool is still missing</td>
+<td>The server runs with a <code>PROFILE</code> whose tool patterns do not match <code>fitness_…</code> — YAML tools are filtered by the profile too</td>
+<td>Run without <code>PROFILE</code> (all tools), or add a <code>profiles.yml</code> to the same directory with a profile listing <code>fitness_.*</code> next to your other patterns, and set <code>PROFILE</code> to it</td>
+</tr>
+<tr>
+<td>The log reports <em>Failed to load YAML from …</em></td>
+<td>A YAML syntax error, usually indentation under <code>sql: \|</code></td>
+<td>Fix the file; the error names it</td>
+</tr>
+<tr>
+<td><strong>Test</strong> finds the tool, but @FIT never offers it</td>
+<td>The agent's classification is older than the tool</td>
+<td>Step 5 — <strong>Classification</strong> → <strong>Reclassify</strong></td>
+</tr>
+<tr>
+<td><strong>Reclassify</strong> is greyed out</td>
+<td>@FIT is not activated, or it inherits its classification</td>
+<td>Activate it, or turn off <strong>Inherit Classification</strong> in the same menu</td>
+</tr>
+<tr>
+<td>The tool is in <strong>Show Results</strong> but not among @FIT's enabled tools</td>
+<td>You narrowed @FIT's tools earlier; the new tool is unchecked</td>
+<td>Step 4, item 3</td>
+</tr>
+<tr>
+<td>The call fails with a database permission error</td>
+<td>The server's account may not read <code>fitness_db</code></td>
+<td>Ask the DBA for <code>SELECT</code> on <code>fitness_db</code> — and only that</td>
+</tr>
+<tr>
+<td>A parameter arrives as text in the SQL</td>
+<td>The SQL contains <code>{…}</code>, so the server substitutes text instead of binding</td>
+<td>Use <code>:name</code> for values</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong><code>CONFIG_DIR</code></strong> — the Teradata MCP server's configuration directory; every <code>*_objects.yml</code> in it is read
+  at start.</li>
+<li><strong>Custom object</strong> — a YAML entry the server registers by its key: <code>tool</code>, <code>prompt</code>, <code>cube</code> or <code>glossary</code>.</li>
+<li><strong>Bind parameter</strong> — <code>:name</code> in the SQL, filled as a value; <code>{name}</code> is text substitution.</li>
+<li><strong>Classification</strong> — the catalog snapshot an Optimize agent plans with; <strong>Reclassify</strong> refreshes it.</li>
+<li><strong>The database account</strong> — the boundary: what it may not do, no tool on that server can do.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="10-control-what-the-agent-sees.html">10 · Control what the agent sees</a></td>
+<td>Narrow @FIT's tools to the ones it needs, and deny the rest</td>
+</tr>
+<tr>
+<td><a href="18-sign-attest-and-activate.html">18 · Sign, attest and activate</a></td>
+<td>Record @FIT's new make-up in its signature</td>
+</tr>
+<tr>
+<td><a href="25-use-the-uderia-platform-as-an-mcp-server.html">25 · Use the Uderia platform as an MCP server</a></td>
+<td>The other direction: offer your agents as tools to other MCP clients</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/MULTI_SOURCE_ARCHITECTURE.md" target="_blank" rel="noopener">Multi-source agents</a></td>
+<td>Keep the demo server and add yours as a second source of the same agent</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="26-automate-with-n8n-airflow-or-flowise.html"><span>Previous</span>26 · Automate with n8n, Airflow or Flowise</a><a class="next" href="28-connect-google-microsoft-365-or-slack.html"><span>Next</span>28 · Connect Google, Microsoft 365 or Slack accounts</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/27-add-a-tool-without-forking-the-mcp-server.md" target="_blank" rel="noopener"><code>docs/guides/howto/27-add-a-tool-without-forking-the-mcp-server.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

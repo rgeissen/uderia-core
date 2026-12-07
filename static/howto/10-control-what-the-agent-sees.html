@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 · Control what the agent sees: tool surface, components, skills — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">10 · Control what the agent sees: tool surface, components, skills</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 10 · Track 2 — Building agents · about 25 minutes</p>
+    <h1>Control what the agent sees: tool surface, components, skills</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-measure-a-turn-on-relevant-per-turn" class="lvl-2">Step 1 · Measure a turn on Relevant per turn</a><a href="#step-2-measure-the-same-question-on-all-enabled-tools" class="lvl-2">Step 2 · Measure the same question on All enabled tools</a><a href="#step-3-narrow-the-enabled-tools-and-deny-one" class="lvl-2">Step 3 · Narrow the enabled tools, and deny one</a><a href="#step-4-read-the-agents-components" class="lvl-2">Step 4 · Read the agent&#x27;s components</a><a href="#step-5-switch-a-skill-on-and-call-it-with-" class="lvl-2">Step 5 · Switch a skill on and call it with #</a><a href="#step-6-read-the-resource-panel-rail" class="lvl-2">Step 6 · Read the Resource Panel rail</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>measured what <strong>Tools in context</strong> costs: the same question on <strong>@FIT</strong> with <em>Relevant per turn</em> and with
+  <em>All enabled tools</em>, compared in the token counters;</li>
+<li>read a <strong>Tool Surface</strong> step — <em>Offered</em>, <em>Held</em>, <em>Found by the model</em>, <em>Denied by authority</em> — and made a
+  tool appear under <em>Denied by authority</em>;</li>
+<li>read @FIT's <strong>Component Configuration</strong>: which components are on, which ones the platform holds (<strong>Auto</strong>)
+  and which ones you hold (<strong>Reset to default</strong>);</li>
+<li>switched a <strong>skill</strong> on for @FIT and called it with <code>#name</code> from the question box;</li>
+<li>read every badge on the <strong>Resource Panel</strong> rail.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Measure Relevant per turn] --&gt; B[2 · Measure All enabled tools]
+    B --&gt; C[3 · Narrow and deny tools]
+    C --&gt; D[4 · Read the components]
+    D --&gt; E[5 · Use a skill]
+    E --&gt; F[6 · Read the rail]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>On every turn an agent's model reads four kinds of material besides your question. Each has its own
+control, and each costs tokens:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Material</th>
+<th>Control</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tool definitions</strong> — what each MCP tool does and takes</td>
+<td>Which tools are enabled; which of them are <em>shown</em> on a turn; which are <em>denied</em></td>
+<td><strong>Edit Profile</strong> → <strong>Resources</strong> → <strong>MCP Tools &amp; Prompts</strong>; <strong>Data sources</strong> → <strong>Tools in context</strong>; <strong>Trust</strong> → <strong>Agent Authority</strong></td>
+</tr>
+<tr>
+<td><strong>Component instructions</strong> — how to use a chart, the compute tool, a graph</td>
+<td>Which components are on, and how intensely</td>
+<td><strong>Edit Profile</strong> → <strong>Capabilities</strong> → <strong>Component Configuration</strong></td>
+</tr>
+<tr>
+<td><strong>Skills</strong> — reusable instructions: a style, domain knowledge</td>
+<td>Which skills are enabled, which apply on every turn</td>
+<td><strong>Edit Profile</strong> → <strong>Resources</strong> → <strong>Skills</strong>; <code>#name</code> in the question box</td>
+</tr>
+<tr>
+<td><strong>Everything else</strong> — history, graph, documents</td>
+<td>The context window type</td>
+<td><a href="11-tune-the-context-window.html">Guide 11 · Tune the context window</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Three words describe the state of any of these for an agent, and every badge uses them:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>available</strong></td>
+<td>Is it on this agent's list at all?</td>
+</tr>
+<tr>
+<td><strong>enabled</strong></td>
+<td>Is it switched on — usable <em>when asked</em>?</td>
+</tr>
+<tr>
+<td><strong>active</strong></td>
+<td>Is it in effect on <em>every turn</em>, without being asked?</td>
+</tr>
+</tbody>
+</table></div>
+<p>What the model is <em>shown</em> and what the agent is <em>allowed</em> to call are separate. <strong>Tools in context</strong> changes
+only what is shown; a tool that is not enabled, or that Agent Authority denies, cannot be called either way.</p>
+<pre class="mermaid">flowchart LR
+    S[MCP server&lt;br/&gt;47 demo tools] --&gt; E[Enabled for the agent&lt;br/&gt;MCP Tools &amp; Prompts]
+    E --&gt; D{Agent Authority}
+    D -- denied --&gt; X[Never offered,&lt;br/&gt;never found]
+    D -- allowed --&gt; T{Tools in context}
+    T -- All enabled tools --&gt; M[Every tool, every turn]
+    T -- Relevant per turn --&gt; O[Offered: the tools&lt;br/&gt;this question needs]
+    T -- Relevant per turn --&gt; H[Held: findable&lt;br/&gt;with TDA_FindTools]</pre>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong> exists, is activated and answers on <code>fitness_db</code>.</li>
+<li><a href="09-ground-an-agent-with-a-knowledge-graph.html">Guide 09</a> is optional. If you did it, @FIT has the
+  Knowledge Graph component on; the steps work either way.</li>
+<li>Everything here is in the public core; no licence is needed.</li>
+</ul>
+<blockquote>
+<p><strong>A signed agent.</strong> If you signed @FIT in <a href="18-sign-attest-and-activate.html">guide 18</a>: switching a component,
+or enabling or disabling an MCP tool, changes its signed make-up, and it reads <em>changed</em> until you re-sign.
+<strong>Tools in context</strong> and <strong>Agent Authority</strong> are not part of the signature.</p>
+</blockquote>
+<hr>
+<h2 id="step-1-measure-a-turn-on-relevant-per-turn">Step 1 · Measure a turn on <em>Relevant per turn</em></h2>
+<p>@FIT was created with <strong>Tools in context</strong> on <strong>Relevant per turn</strong>. On each turn the platform decides which
+of the enabled tools could answer <em>this</em> question and shows the model only those, with their full
+descriptions:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offered on every turn</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The <em>backbone</em> — the database, table and column discovery tools and the SQL execution tool</td>
+<td>Every data question may need them</td>
+</tr>
+<tr>
+<td>Every framework and component tool — names starting <code>TDA_</code></td>
+<td>They are the agent's own instruments</td>
+</tr>
+<tr>
+<td>Tools whose name, category or description share a word with the question — or with the tables a bound knowledge graph named</td>
+<td>Matched by <strong>words</strong></td>
+</tr>
+<tr>
+<td>Up to 5 more tools that are near the question in <strong>meaning</strong></td>
+<td>Matched by an embedding: at least 0.18 similar, and at least 80% as similar as the question's best match</td>
+</tr>
+</tbody>
+</table></div>
+<p>Everything else is <strong>held</strong>. A held tool is not lost: the model can call <strong>TDA_FindTools</strong> with a short
+description of what it needs, and the matching held tools join the turn.</p>
+<ol>
+<li>Open <strong>Reasoning</strong>, start a new session, choose <strong>@FIT</strong> with <code>@</code>.</li>
+<li>Ask:</li>
+</ol>
+<pre class="highlight"><code>Which five products have the lowest stock?</code></pre>
+<ol start="3">
+<li>In <strong>Live Status</strong>, expand <strong>Tool Surface</strong>.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>On the card</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A chip <em>offered N of M</em></td>
+<td>N tools were shown, of M that the agent has</td>
+</tr>
+<tr>
+<td><strong>What happened</strong></td>
+<td>The same in words, plus <em>N denied by authority</em> and <em>N found by the model</em> when they apply</td>
+</tr>
+<tr>
+<td><strong>Ranked by</strong></td>
+<td><em>words · meaning (…: N added)</em> — the embedding model and how many tools it added. <em>meaning: warming up — words only this turn</em> right after a server start</td>
+</tr>
+<tr>
+<td><strong>Offered</strong> · <strong>Held</strong></td>
+<td>The tools on each side. Hover a chip for the reason, e.g. <em>backbone — discovery and execution</em> or <em>held — findable with TDA_FindTools</em></td>
+</tr>
+<tr>
+<td><strong>Found by the model</strong></td>
+<td>Held tools the model brought in with TDA_FindTools</td>
+</tr>
+<tr>
+<td><strong>Denied by authority</strong></td>
+<td>Tools Agent Authority forbids (step 3)</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li>Expand <strong>Context Window Assembly</strong> and note the <strong>Tool Definitions</strong> label's tokens. Note <strong>Last Turn</strong>
+   <strong>In</strong> in the counters at the top of Live Status.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The <strong>Tool Surface</strong> step reads <em>offered N of M</em> with N well below M, and the answer lists
+the five products of <a href="04-build-your-first-data-agent.html#step-3--ask-a-first-question">guide 04, step 3</a> —
+the Precor EFX 835 Elliptical (7 in stock) first. You have two numbers written down: Tool Definitions and
+Last Turn In.</p>
+<h2 id="step-2-measure-the-same-question-on-all-enabled-tools">Step 2 · Measure the same question on <em>All enabled tools</em></h2>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Optimize</strong> → <strong>Fitness Analyst</strong> → <strong>More options</strong> ⋯ →
+   <strong>Edit Profile</strong>.</li>
+<li><strong>Data sources</strong> → <strong>Tools in context</strong>: choose <strong>All enabled tools</strong>. Press <strong>Save Profile</strong>.</li>
+<li>Start a <strong>new session</strong> (the first turn of a session is the fair comparison — see below), choose @FIT, and
+   ask the question from step 1 again.</li>
+<li>Read the same two numbers.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> There is <strong>no Tool Surface step</strong> — nothing was selected, every enabled tool was shown.
+The <strong>Tool Definitions</strong> label is larger than in step 1, and so, normally, is <strong>Last Turn</strong> <strong>In</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Relevant per turn</th>
+<th>All enabled tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tools shown on turn 1</td>
+<td>The few that could answer, in full</td>
+<td>All enabled tools, in full</td>
+</tr>
+<tr>
+<td>Tools shown on later turns</td>
+<td>Again the few for <em>that</em> question, in full</td>
+<td>All enabled tools, <strong>names only</strong></td>
+</tr>
+<tr>
+<td>A tool the model was not shown</td>
+<td>Found with TDA_FindTools</td>
+<td>— (it saw every name)</td>
+</tr>
+<tr>
+<td>Tool Surface step</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="5">
+<li>Switch <strong>Tools in context</strong> back to <strong>Relevant per turn</strong> and press <strong>Save Profile</strong>.</li>
+</ol>
+<blockquote>
+<p><strong>When to keep <em>All enabled tools</em>.</strong> An agent with only a handful of tools gains little from selection.
+Relevant per turn pays off with many tools — the demo server has 47 — and with weaker models, which
+pick the wrong tool more often from a long list.</p>
+</blockquote>
+<h2 id="step-3-narrow-the-enabled-tools-and-deny-one">Step 3 · Narrow the enabled tools, and deny one</h2>
+<p>Two controls remove tools for good. They do different things:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Effect</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Resources</strong> → <strong>MCP Tools &amp; Prompts</strong> → <strong>Available Tools</strong> — uncheck a tool</td>
+<td>The agent does not have the tool: it is not in the M of <em>offered N of M</em>, and cannot be found</td>
+<td>Families the agent should never need — <code>dba_</code>, <code>sec_</code> for a business analyst</td>
+</tr>
+<tr>
+<td><strong>Trust</strong> → <strong>Agent Authority</strong> → <strong>Denied tools</strong></td>
+<td>The tool stays on the list but is refused at every call; the surface lists it under <em>Denied by authority</em> and TDA_FindTools never finds it</td>
+<td>A guarantee you want recorded and enforced, not just hidden</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Narrow the list.</strong></p>
+<ol>
+<li>Open @FIT's <strong>Edit Profile</strong> → <strong>Resources</strong> → <strong>MCP Tools &amp; Prompts</strong>.</li>
+<li>Under <strong>Available Tools</strong>, uncheck the three <code>sec_</code> tools (<code>sec_userDbPermissions</code>, <code>sec_rolePermissions</code>,
+   <code>sec_userRoles</code>). <strong>Check All</strong> and <strong>Uncheck All</strong> set the whole list at once.</li>
+<li>Press <strong>Save Profile</strong>.</li>
+</ol>
+<p><strong>Deny one.</strong></p>
+<ol start="4">
+<li>In the same dialog, open <strong>Trust</strong> → the <strong>Agent Authority</strong> card.</li>
+<li><strong>Denied tools</strong>: enter <code>dba_tableSpace</code>.</li>
+<li>Further down in the same card, switch on <strong>Apply to interactive turns too</strong>. Without it, Agent Authority applies only when the agent runs
+   unattended — as a Coordinate expert, a scheduled task, in a flow or over MCP — and your own chat is not
+   restricted.</li>
+<li>Press <strong>Save Profile</strong>. Then, in a new session, ask @FIT:</li>
+</ol>
+<pre class="highlight"><code>How much disk space does each table in fitness_db use?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The <strong>Tool Surface</strong> step shows <code>dba_tableSpace</code> under <strong>Denied by authority</strong>, and <em>offered
+N of M</em> has an M three lower than in step 1. If the model asked for the denied tool anyway, an <strong>Asked for,
+denied</strong> row names it.</p>
+<ol start="8">
+<li>Undo the denial: clear <strong>Denied tools</strong>, switch <strong>Apply to interactive turns too</strong> off, press
+   <strong>Save Profile</strong>. Keep the <code>sec_</code> tools off or switch them back on, as you prefer.</li>
+</ol>
+<h2 id="step-4-read-the-agents-components">Step 4 · Read the agent's components</h2>
+<p>Open @FIT's <strong>Edit Profile</strong> → <strong>Capabilities</strong> → <strong>Component Configuration</strong>. One row per installed
+component, alphabetical:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>On a row</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The toggle</td>
+<td>On: the component's instructions and its tool reach the model. Off: they do not</td>
+</tr>
+<tr>
+<td><code>action</code> · <code>system</code></td>
+<td>An action component is called by the model (a chart, a computation); a system component works on its own</td>
+</tr>
+<tr>
+<td><strong>every turn</strong></td>
+<td>The component acts on every turn without being called — it is <strong>active</strong> whenever it is on: <strong>Context Window Manager</strong>, <strong>Agent Memory</strong>, <strong>Needs Input</strong></td>
+</tr>
+<tr>
+<td><strong>Auto</strong></td>
+<td>The platform holds the switch: the agent stores no setting and follows the component's default for its class. A release may change that default</td>
+</tr>
+<tr>
+<td><strong>Reset to default</strong></td>
+<td>You hold the switch: the agent stores your setting. Pressing it hands the switch back (the row shows <strong>Auto</strong> again)</td>
+</tr>
+<tr>
+<td><strong>Disabled globally</strong></td>
+<td>An administrator switched the component off for the deployment (<strong>Administration</strong> → <strong>Config</strong> → <strong>Features</strong> → <strong>Component Management</strong>); the row is greyed out</td>
+</tr>
+<tr>
+<td><strong>exclusive</strong></td>
+<td>Switching it on switches another off — <strong>Data Visualization</strong> and <strong>Dashboard</strong></td>
+</tr>
+<tr>
+<td>Intensity — <strong>Minimal</strong> · <strong>Low</strong> · <strong>Medium</strong> · <strong>High</strong></td>
+<td>On action components. On the <strong>Knowledge Graph</strong> it sets how many columns per table the graph contributes (Low 6 · Medium 12 · High 24). Leave the others at <strong>Medium</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>What a new agent made in the editor starts with — @FIT's rows read like this unless you changed them:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>State on a new agent</th>
+<th>Components</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On, <strong>Auto</strong></td>
+<td><strong>Context Window Manager</strong>, <strong>Needs Input</strong>, <strong>Compute with Lineage</strong>, <strong>Data Visualization</strong>, <strong>Files</strong>, <strong>Tool Finder</strong>, <strong>Skill Library</strong></td>
+</tr>
+<tr>
+<td>Off, <strong>Reset to default</strong> — the editor stored <em>off</em></td>
+<td><strong>Agent Memory</strong>, <strong>Canvas Workspace</strong>, <strong>Dashboard</strong>, <strong>Database Navigator</strong>, <strong>EXPLAIN Plan</strong>, <strong>Flow Orchestrator</strong>, <strong>Knowledge Graph</strong>, <strong>Task Scheduler</strong></td>
+</tr>
+<tr>
+<td>Off, <strong>Auto</strong> — off for every class</td>
+<td><strong>Platform</strong>; and, with the enterprise package, <strong>OBDA-READ</strong>, <strong>OBDA-MODEL</strong>, <strong>OBDA-ACT</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Three of the default-on components cost nothing until they are needed: <strong>Tool Finder</strong> is offered only on
+<em>Relevant per turn</em>; <strong>Skill Library</strong> only when the agent has a progressive skill active; and <strong>Files</strong>
+gives the model a tool only when you switch on its second toggle, <em>The agent can list, read and save files
+itself (TDA_Files)</em>.</p>
+<p><strong>What a component costs per turn.</strong> An enabled component adds its instructions to the <strong>Component
+Instructions</strong> module of the context window, and — if it has one — its <strong>companion skill</strong> (step 5) to the
+skills of the turn. Measured on the shipped files (cl100k tokenizer, as of December 2026; rounded):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Instructions</th>
+<th>Companion skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data Visualization</td>
+<td>about 1,300</td>
+<td><code>chart-expert</code>, about 800</td>
+</tr>
+<tr>
+<td>Compute with Lineage</td>
+<td>about 200</td>
+<td><code>compute-expert</code>, about 900</td>
+</tr>
+<tr>
+<td>Knowledge Graph</td>
+<td>about 500 <em>(plus the graph's own share, guide 09)</em></td>
+<td><code>knowledge-graph-expert</code>, about 700</td>
+</tr>
+<tr>
+<td>Agent Memory</td>
+<td>about 200</td>
+<td><code>memory-expert</code>, about 900</td>
+</tr>
+<tr>
+<td>Database Navigator</td>
+<td>about 400</td>
+<td><code>database-navigator-expert</code>, about 1,300</td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td>about 200</td>
+<td><code>dashboard-expert</code>, about 1,100</td>
+</tr>
+<tr>
+<td>Task Scheduler</td>
+<td>about 300</td>
+<td><code>scheduler-expert</code>, about 800</td>
+</tr>
+<tr>
+<td>Flow Orchestrator</td>
+<td>about 800</td>
+<td><code>flow-designer</code>, about 1,700</td>
+</tr>
+<tr>
+<td>Needs Input</td>
+<td>about 100</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Your own figures are in every turn's trace: the <strong>Component Instructions</strong> label under <strong>Context Window
+Assembly</strong>, and the <strong>Skills applied</strong> step.</p>
+<p><strong>Change one, to see the mark move.</strong> Switch <strong>Agent Memory</strong> on (it reads <strong>Reset to default</strong> — the switch
+was already yours), then press <strong>Reset to default</strong> on it: the toggle returns to off and <strong>Auto</strong> appears.
+Press <strong>Save Profile</strong> — or <strong>Cancel</strong> to leave @FIT as it was.</p>
+<p><strong class="checkpoint">Checkpoint</strong> You can name, for @FIT, one component the platform holds (<strong>Auto</strong>) and one you hold
+(<strong>Reset to default</strong>), and which components act on <strong>every turn</strong>.</p>
+<blockquote>
+<p><strong>Your own defaults for new agents.</strong> In the <strong>Components</strong> view (side bar), choose a component: its
+<strong>On for my new agents</strong> switch decides whether <em>your</em> next new agent starts with it. It never changes an
+existing agent.</p>
+</blockquote>
+<h2 id="step-5-switch-a-skill-on-and-call-it-with-">Step 5 · Switch a skill on and call it with <code>#</code></h2>
+<p>A <strong>skill</strong> is a block of instructions added to the model's context for a turn. It never enters the
+conversation history.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Skill kind</th>
+<th>Examples</th>
+<th>How it reaches a turn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Companion skill</strong> of a component</td>
+<td><code>chart-expert</code>, <code>compute-expert</code>, <code>knowledge-graph-expert</code></td>
+<td>Automatically, while its component is on for the agent (the <strong>Auto</strong> badge)</td>
+</tr>
+<tr>
+<td>Style</td>
+<td><code>concise</code>, <code>detailed</code>, <code>step-by-step</code>, <code>table-format</code></td>
+<td>When you call it with <code>#name</code>, or on every turn if you make it active</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td><code>teradata-sql-expert</code>, <code>teradata-patterns</code></td>
+<td>The same</td>
+</tr>
+</tbody>
+</table></div>
+<p>All skills are listed in <strong>Anatomy</strong> → <strong>Skills</strong>, where <strong>+ Add Skill</strong> writes your own (<strong>Create Skill</strong>)
+and <strong>Import</strong> loads one from a <code>.zip</code> file.</p>
+<ol>
+<li>Open @FIT's <strong>Edit Profile</strong> → <strong>Resources</strong> → <strong>Skills</strong> (<em>Auto-assigned skills for this profile</em>).
+   Each row has two switches:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Switch on</th>
+<th>The skill is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Enabled</strong> (blue)</td>
+<td>May be called with <code>#name</code> on a turn</td>
+<td><strong>enabled</strong></td>
+</tr>
+<tr>
+<td><strong>Auto</strong> (green)</td>
+<td>Applied on every turn without being called</td>
+<td><strong>active</strong> — which needs Enabled</td>
+</tr>
+</tbody>
+</table></div>
+<p>Companion skills carry an <strong>Auto</strong> badge next to their name: they follow their component — on while the
+   component is on. Toggling one makes it yours (<strong>Reset to default</strong> appears, as with components).
+2. On the <strong>concise</strong> row (<em>Brief, focused responses without preamble or filler text</em>), switch <strong>Enabled</strong>
+   on; leave its <strong>Auto</strong> column off. Press <strong>Save Profile</strong>.
+3. Start a new session, choose <strong>@FIT</strong>, and type <code>#</code> in the question box. A menu lists @FIT's enabled
+   skills; skills already applied on every turn carry an <strong>AUTO</strong> tag and cannot be picked. Choose
+   <strong>#concise</strong> — a badge appears in the box.
+4. Ask:</p>
+<pre class="highlight"><code>How many service tickets are open, in progress and closed?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> Live Status has a <strong>Skills applied</strong> step listing <code>#concise</code> — with <code>chart-expert</code> and
+<code>compute-expert</code>, applied because their components are on (and <code>knowledge-graph-expert</code>, if you did
+guide 09) — each with its injection target and estimated tokens. The answer is short: <strong>35</strong> open, <strong>24</strong> in progress, <strong>41</strong> closed <em>(as of December 2026)</em>.</p>
+<p>A skill called with <code>#name</code> must be <strong>Enabled</strong> on the agent: a name the agent does not have enabled is
+skipped. A skill with parameters is called as <code>#name:param</code>.</p>
+<h2 id="step-6-read-the-resource-panel-rail">Step 6 · Read the Resource Panel rail</h2>
+<p>The <strong>Resource Panel</strong> sits above the chat in <strong>Reasoning</strong>; if it is closed, open it with the round button
+on the top edge of the chat (<em>Toggle Capabilities Panel</em>). It always shows the agent chosen in the question
+box — choose @FIT with <code>@</code> and the rail switches to @FIT.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rail label (hover title)</th>
+<th>Holds</th>
+<th>Badge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Comps</strong> (Components)</td>
+<td>The components, with an <strong>Enabled</strong> / <strong>Enable</strong> button each</td>
+<td><em>active/enabled/available</em></td>
+</tr>
+<tr>
+<td><strong>Connect</strong> (Connectors)</td>
+<td>Platform connectors offered to the agent</td>
+<td><em>enabled/available</em></td>
+</tr>
+<tr>
+<td><strong>Context</strong> (Context)</td>
+<td>The agent's context window type and the last turn's use of it — <a href="11-tune-the-context-window.html">guide 11</a></td>
+<td>The last turn's utilisation, as a percentage</td>
+</tr>
+<tr>
+<td><strong>Graphs</strong> (Knowledge Graphs)</td>
+<td>Graphs assigned to the agent; shown only when there is one</td>
+<td><em>enabled/available</em> — the active graph over the assigned ones</td>
+</tr>
+<tr>
+<td><strong>MCP Prompts</strong></td>
+<td>The server's prompts, per category</td>
+<td><em>enabled/available</em></td>
+</tr>
+<tr>
+<td><strong>MCP Tools</strong></td>
+<td>The server's tools, per category</td>
+<td><em>enabled/available</em></td>
+</tr>
+<tr>
+<td><strong>Extensions</strong></td>
+<td>Activated extensions</td>
+<td><em>enabled/available</em></td>
+</tr>
+<tr>
+<td><strong>Skills</strong></td>
+<td>The skills on the agent's list</td>
+<td><em>active/enabled/available</em></td>
+</tr>
+<tr>
+<td><strong>Sources</strong> (Resources)</td>
+<td>MCP resources — shown only when the server offers any</td>
+<td><em>enabled/available</em></td>
+</tr>
+<tr>
+<td><strong>Work</strong> (Workspace)</td>
+<td>What the agent's components keep — dashboards, flows, canvases, files</td>
+<td><em>items · sections</em></td>
+</tr>
+</tbody>
+</table></div>
+<p>How to read a badge:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Badge form</th>
+<th>Read it as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a/b</code></td>
+<td><strong>a</strong> enabled of <strong>b</strong> available</td>
+</tr>
+<tr>
+<td><code>a/b/c</code></td>
+<td><strong>a</strong> active, of <strong>b</strong> enabled, of <strong>c</strong> available. Skills: always-on skills, of the skills you may call, of the skills on the list. Components: those that act on every turn, of those on, of those installed</td>
+</tr>
+<tr>
+<td><code>a · b</code></td>
+<td>Workspace: <strong>a</strong> items in <strong>b</strong> sections. A middle dot, never a slash — it is not a fraction</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> With @FIT chosen, the <strong>Skills</strong> badge reads three figures whose middle one counts
+<code>concise</code> among the enabled skills, and the <strong>Comps</strong> badge's first figure counts the components marked
+<strong>every turn</strong> that are on for @FIT.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="10:1"> <span>You compared Tool Definitions and Last Turn In between <em>Relevant per turn</em> and <em>All enabled tools</em>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="10:2"> <span>@FIT is back on <strong>Relevant per turn</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="10:3"> <span>A <strong>Tool Surface</strong> step showed a tool under <strong>Denied by authority</strong> — and the denial is undone.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="10:4"> <span>You can say which of @FIT's components are <strong>Auto</strong> and which are yours.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="10:5"> <span><code>#concise</code> was offered by the <code>#</code> menu and appeared in <strong>Skills applied</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="10:6"> <span>You can read the <strong>Skills</strong>, <strong>Comps</strong> and <strong>Work</strong> badges on the rail.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <strong>Tool Surface</strong> step</td>
+<td><strong>Tools in context</strong> is <em>All enabled tools</em></td>
+<td>Step 2, item 5</td>
+</tr>
+<tr>
+<td><strong>Ranked by</strong> reads <em>meaning: warming up — words only this turn</em></td>
+<td>The embedding model is still loading after a server start</td>
+<td>Expected; the next turns use it</td>
+</tr>
+<tr>
+<td><strong>Ranked by</strong> ends with <em>no Tool Finder on this agent — nothing held</em></td>
+<td>The <strong>Tool Finder</strong> component is off, so nothing can be held</td>
+<td>Switch <strong>Tool Finder</strong> on in <strong>Component Configuration</strong></td>
+</tr>
+<tr>
+<td>The right tool is under <strong>Held</strong> and the model never found it</td>
+<td>The question shares no word with the tool, and the meaning match was too weak</td>
+<td>Name the capability (<em>"table space"</em>, <em>"permissions"</em>); or enable fewer, clearer tools</td>
+</tr>
+<tr>
+<td><code>dba_tableSpace</code> is not under <strong>Denied by authority</strong></td>
+<td><strong>Apply to interactive turns too</strong> is off, so the authority does not apply to your chat</td>
+<td>Step 3, item 6</td>
+</tr>
+<tr>
+<td>The <code>#</code> menu does not open, or lacks a skill</td>
+<td>The skill is not <strong>Enabled</strong> on the agent, or the badge in the box is a different agent</td>
+<td>Step 5, item 2; choose @FIT with <code>@</code> first</td>
+</tr>
+<tr>
+<td><strong>Skills applied</strong> lists a skill you did not call</td>
+<td>A companion skill of an enabled component, or a skill with <strong>Auto</strong> on</td>
+<td>Expected — switch the component off, or the skill's <strong>Auto</strong> column</td>
+</tr>
+<tr>
+<td>A component row is greyed out with <strong>Disabled globally</strong></td>
+<td>An administrator switched it off for the deployment</td>
+<td>Ask an administrator</td>
+</tr>
+<tr>
+<td>Switching <strong>Data Visualization</strong> on turned <strong>Dashboard</strong> off</td>
+<td>The two are <strong>exclusive</strong></td>
+<td>Expected</td>
+</tr>
+<tr>
+<td>The activation toggle on @FIT is off after saving</td>
+<td>A test is needed again</td>
+<td>Press <strong>Test</strong>, then switch <strong>Activate for Consumption</strong> on (guide 04, step 2)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Tools in context</strong> — <em>All enabled tools</em> or <em>Relevant per turn</em>: what the model is shown, never what it is
+  permitted. See <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/TOOL_SURFACE_ARCHITECTURE.md" target="_blank" rel="noopener">Tool surface architecture</a>.</li>
+<li><strong>Offered · held · found · denied</strong> — the four places a tool can be on a governed turn; <strong>TDA_FindTools</strong>
+  moves a held tool to <em>found</em>.</li>
+<li><strong>Words and meaning</strong> — the two rankers that pick the offered tools: shared identifier words, then up to
+  five tools near in meaning (floor 0.18, 80% of the best match).</li>
+<li><strong>Agent Authority</strong> — the per-agent scope enforced at every tool call; <strong>Denied tools</strong> is one part of it.
+  See <a href="../trust/AGENT_AUTHORITY_ARCHITECTURE.html">Agent authority architecture</a>.</li>
+<li><strong>Component</strong> — an instrument the agent can use; <strong>Auto</strong> means the platform holds its switch.
+  See <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/COMPONENT_ARCHITECTURE.md" target="_blank" rel="noopener">Component architecture</a>.</li>
+<li><strong>Skill</strong> — instructions added for a turn; <strong>companion skills</strong> follow their component. See
+  <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/SKILL_ARCHITECTURE.md" target="_blank" rel="noopener">Skill architecture</a>.</li>
+<li><strong>available · enabled · active</strong> — the three states every badge counts.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="11-tune-the-context-window.html">Guide 11 · Tune the context window</a></td>
+<td>Decide how the budget is split between tools, history, graph and documents</td>
+</tr>
+<tr>
+<td><a href="09-ground-an-agent-with-a-knowledge-graph.html">Guide 09 · Ground an agent with a knowledge graph</a></td>
+<td>The tables a graph names also widen the tool surface</td>
+</tr>
+<tr>
+<td><a href="19-set-answer-gates-and-posture-modes.html">Guide 19 · Set answer gates and posture modes</a></td>
+<td>Other per-agent controls in the <strong>Trust</strong> section</td>
+</tr>
+<tr>
+<td><a href="33-troubleshoot-a-bad-answer.html">Guide 33 · Troubleshoot a bad answer</a></td>
+<td><em>Tool not offered</em> and <em>slow or expensive</em> turns, diagnosed from the trace</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="09-ground-an-agent-with-a-knowledge-graph.html"><span>Previous</span>09 · Ground an agent with a knowledge graph</a><a class="next" href="11-tune-the-context-window.html"><span>Next</span>11 · Tune the context window</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/10-control-what-the-agent-sees.md" target="_blank" rel="noopener"><code>docs/guides/howto/10-control-what-the-agent-sees.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

@@ -130,6 +130,8 @@ The full list, with what each point adds: [Value Proposition: what the framework
 
 Python 3.12, a running MCP server and an API key for one supported LLM provider (or a local Ollama / MLX install) are the prerequisites. The full walk-through, including the bootstrap configuration and the first-login checklist, is the [Installation and Setup Guide](docs/guides/INSTALL.md).
 
+> **Learn it step by step:** the [How-to guides](docs/guides/howto/README.md) — 34 walkthroughs, from [a first answer in about 20 minutes](docs/guides/howto/01-zero-to-first-answer.md) to building, governing, sharing and operating agents. Each step ends with a checkpoint that says what you should see. A running deployment serves them too: user menu → **How-to guides**.
+
 **Minimum system requirements** (one server, a handful of users; the right-hand column is the maintainer's reference deployment):
 
 | | Minimum | Reference deployment |
@@ -160,7 +162,7 @@ python -c "import secrets; open('.env', 'a').write(f'TDA_ENCRYPTION_KEY={secrets
 python -m trusted_data_agent.main
 ```
 
-Open `http://localhost:5050`, sign in as `admin` / `admin`, and change the password immediately in the **Administration** panel. For a container, see [Docker Deployment](docs/guides/DOCKER.md).
+Open `http://localhost:5050`, sign in as `admin` / `admin`, and change the password immediately in the **Administration** panel. For a container, see [Docker Deployment](docs/guides/DOCKER.md). Next: [build your first data agent](docs/guides/howto/04-build-your-first-data-agent.md) on the demo database below.
 
 **Try it without a database of your own.** A new installation comes with one MCP server already configured, **Uderia demo — read-only (fitness_db)**, a public endpoint run by the author over a small sample schema (customers, sales, products, service tickets). Add an LLM key, and you can ask questions straight away. It is a shared demo: read-only, sample data only, rate- and time-limited, and it may be reset or unavailable at any time. Never connect your own data to it. To use your own database, add your own MCP server under **Anatomy → MCP Servers**.
 
@@ -170,6 +172,7 @@ Open `http://localhost:5050`, sign in as `admin` / `admin`, and change the passw
 
 | You want to | Start with |
 |---|---|
+| Learn it step by step | [How-to guides](docs/guides/howto/README.md) — 34 walkthroughs in seven tracks · start with [From zero to a first answer](docs/guides/howto/01-zero-to-first-answer.md) |
 | Understand why it matters | [Value Proposition](docs/value/VALUE_PROPOSITION.md) · [The trust story](https://rgeissen.github.io/trust/) · framings: the framework (`docs/value/POSITIONING_FRAMEWORK.md`) · Uderia on Teradata (`docs/value/POSITIONING_TERADATA.md`) |
 | See everything it does | [Capabilities](docs/capabilities/README.md) · [Key Features](docs/capabilities/KEY_FEATURES.md) |
 | Install and run it | [Installation](docs/guides/INSTALL.md) · [Docker](docs/guides/DOCKER.md) |

@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 · Build a Coordinate agent from experts — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">08 · Build a Coordinate agent from experts</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 08 · Track 2 — Building agents · about 20 minutes</p>
+    <h1>Build a Coordinate agent from experts</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-create-the-agent" class="lvl-2">Step 1 · Create the agent</a><a href="#step-2-choose-the-experts" class="lvl-2">Step 2 · Choose the experts</a><a href="#step-3-test-and-activate-it" class="lvl-2">Step 3 · Test and activate it</a><a href="#step-4-ask-a-data-question" class="lvl-2">Step 4 · Ask a data question</a><a href="#step-5-ask-a-follow-up" class="lvl-2">Step 5 · Ask a follow-up</a><a href="#step-6-ask-a-documentation-question" class="lvl-2">Step 6 · Ask a documentation question</a><a href="#step-7-ask-a-question-that-needs-both" class="lvl-2">Step 7 · Ask a question that needs both</a><a href="#step-8-give-the-coordinator-the-rows-full-data" class="lvl-2">Step 8 · Give the coordinator the rows — Full data</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li><strong>@DESK</strong>, a <strong>Coordinate</strong> agent whose experts are <strong>@FIT</strong> (Optimize, the <code>fitness_db</code> demo database) and
+  <strong>@UDERIA</strong> (Focus, the platform documentation);</li>
+<li>watched it route a data question to @FIT, a documentation question to @UDERIA, and a mixed question to both;</li>
+<li>seen when it passes an expert's answer straight through and when it spends an LLM call on <em>synthesis</em>;</li>
+<li>switched on <strong>Full data</strong> for @FIT and know what it buys and what it costs.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Create @DESK] --&gt; B[2 · Pick the experts]
+    B --&gt; C[3 · Test and activate]
+    C --&gt; D[4 · Data question]
+    D --&gt; E[5 · Follow-up]
+    E --&gt; F[6 · Docs question]
+    F --&gt; G[7 · Both]
+    G --&gt; H[8 · Full data]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>A <strong>Coordinate</strong> agent does no work of its own. It has one LLM, and each expert is a tool it can call —
+<code>invoke_FIT</code>, <code>invoke_UDERIA</code>. The tool's description is the expert's tag, name and <strong>Description</strong>, so
+that is what the coordinator routes on.</p>
+<pre class="mermaid">flowchart LR
+    Q[Your question] --&gt; R[Routing call&lt;br/&gt;coordinator LLM]
+    R --&gt;|invoke_FIT| F[&quot;@FIT&lt;br/&gt;own session&quot;]
+    R --&gt;|invoke_UDERIA| U[&quot;@UDERIA&lt;br/&gt;own session&quot;]
+    F --&gt; S{One expert,&lt;br/&gt;nothing to weave?}
+    U --&gt; S
+    S --&gt;|yes| P[Pass-through:&lt;br/&gt;expert&#x27;s answer as is]
+    S --&gt;|no| Y[Synthesis call&lt;br/&gt;coordinator LLM]</pre>
+<p>Each expert runs in a session of its own, with its own LLM, tools and history; the coordinator only reads
+its answer. Then one of two things happens:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>What the coordinator does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exactly one expert called, no earlier turns in this session, and it is not "a Focus or Ideate expert while an Optimize expert stood by unused"</td>
+<td><strong>Pass-through</strong> — hands you the expert's answer unchanged; no second LLM call</td>
+</tr>
+<tr>
+<td>Anything else — two experts, a follow-up turn, or a knowledge expert with an unused Optimize expert beside it</td>
+<td><strong>Synthesis</strong> — a second LLM call writes one answer from what the experts returned</td>
+</tr>
+</tbody>
+</table></div>
+<p>The third rule exists for two-step questions: a knowledge expert may have explained <em>what</em> to query, and the
+coordinator must decide whether the Optimize expert should now run it.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong> exists and answers questions on <code>fitness_db</code>.</li>
+<li><a href="01-zero-to-first-answer.html">Guide 01</a>: <strong>@UDERIA</strong> answers, on an LLM configuration that passes its test.</li>
+<li>The experts do <strong>not</strong> have to be activated. The coordinator calls them internally; activation (the
+  toggle) only governs calling an agent by its tag from the chat and over the REST API. @UDERIA can stay as
+  guide 01 left it.</li>
+</ul>
+<blockquote>
+<p><strong>A shortcut exists.</strong> Your starter configuration holds two Coordinate agents, <code>@COORD</code> (OpenRouter) and
+<code>@COGGT</code> (Gemini), each coordinating <code>@OPTIM</code> and <code>@FOCUS</code>. This guide builds one from scratch with experts
+you know.</p>
+</blockquote>
+<hr>
+<h2 id="step-1-create-the-agent">Step 1 · Create the agent</h2>
+<ol>
+<li>Open <strong>Anatomy</strong> → <strong>Agent Profiles</strong> → the <strong>Coordinate</strong> tab (orange).</li>
+<li>Press <strong>+ Add Profile</strong>. The dialog opens for a Coordinate agent.</li>
+<li><strong>Identity</strong> → <strong>Profile Details</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Profile Name</td>
+<td><code>Fitness Desk</code></td>
+<td>What people see</td>
+</tr>
+<tr>
+<td>Profile Tag</td>
+<td><code>DESK</code></td>
+<td>How people call it: <code>@DESK</code>. Up to five characters</td>
+</tr>
+<tr>
+<td>Description</td>
+<td><code>Answers questions about fitness_db and about the Uderia platform by asking its experts.</code></td>
+<td>Shown in the <code>@</code> menu</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li><strong>AI Stack</strong> → <strong>Provider Configuration</strong> → <strong>LLM Configuration</strong>: the configuration @FIT uses. The
+   coordinator routes by calling tools, so its model must support tool calling — a model that works for @FIT
+   does.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The dialog shows two extra cards under <strong>Capabilities</strong>: <strong>Available Child Profiles</strong> and
+<strong>Genie Coordination Settings</strong>.</p>
+<h2 id="step-2-choose-the-experts">Step 2 · Choose the experts</h2>
+<ol>
+<li>Open <strong>Capabilities</strong> → <strong>Available Child Profiles</strong> (<em>Profiles this Genie can coordinate</em>). The list holds
+   every other agent you have — activated or not.</li>
+<li>Tick the two experts. Each line shows tag, name and class:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line in the list</th>
+<th>Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>@FIT</strong> Fitness Analyst <em>(Efficiency Focused)</em></td>
+<td>Optimize — the list still uses the older name</td>
+</tr>
+<tr>
+<td><strong>@UDERIA</strong> Uderia Expert <em>(RAG Focused)</em></td>
+<td>Focus</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li>Next to @FIT a small <strong>Full data</strong> checkbox becomes usable when @FIT is ticked (it appears only for
+   Optimize experts). Leave it <strong>off</strong> for now — step 8 is about it.</li>
+<li>Open <strong>Genie Coordination Settings</strong> and read, without changing:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it governs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Temperature</td>
+<td><code>0.7</code> (slider 0–1)</td>
+<td>The coordinator's own LLM calls — routing and synthesis</td>
+</tr>
+<tr>
+<td>Query Timeout (seconds)</td>
+<td>empty → global <code>300</code> (60–900)</td>
+<td>How long the coordinator waits for one expert's answer</td>
+</tr>
+<tr>
+<td>Max Iterations</td>
+<td>empty → global <code>10</code> (1–25)</td>
+<td>How many routing rounds one turn may take</td>
+</tr>
+<tr>
+<td>Trust-aware routing</td>
+<td>off</td>
+<td>Route only to experts whose trust badge is green; see below</td>
+</tr>
+</tbody>
+</table></div>
+<p>An empty field uses the global default from <strong>Administration</strong> → <strong>Optimizer</strong> → <strong>Genie Coordination</strong>,
+   where an admin can also <strong>Lock</strong> a value for every coordinator (the card then reads <strong>Locked by Admin</strong>).</p>
+<ol start="5">
+<li>Press <strong>Save Profile</strong>.</li>
+</ol>
+<blockquote>
+<p><strong>Trust-aware routing — leave it off here.</strong> On, the coordinator calls only experts that are signed and
+unchanged, including everything they are built from; any other expert is excluded, and if none qualify the
+turn refuses with the reasons listed. Signing is part of the enterprise package. In the public core no
+expert of yours is signed, so switching it on makes every @DESK turn refuse. <a href="18-sign-attest-and-activate.html">Guide 18</a> · Sign, attest and
+activate an agent for REST use covers signing.</p>
+</blockquote>
+<p><strong class="checkpoint">Checkpoint</strong> The Coordinate tab shows a <strong>Fitness Desk</strong> card with an orange <strong>@DESK</strong> tag.</p>
+<h2 id="step-3-test-and-activate-it">Step 3 · Test and activate it</h2>
+<ol>
+<li>On the card, press <strong>Test</strong>. A Coordinate agent tests its own LLM and its list of experts.</li>
+<li>Switch on <strong>Activate for Consumption</strong> under the star.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> Below the LLM line, the test reports <em>Genie profile coordinating 2 child profile(s): @FIT,
+@UDERIA.</em> and <em>Genie profiles delegate to child profiles (no direct MCP connection).</em> The toggle stays on.</p>
+<p>The test checks that the experts <em>exist</em>, not that they <em>work</em>. If an expert's own LLM is broken, you find
+out on the first question routed to it — test @FIT and @UDERIA on their own cards first.</p>
+<h2 id="step-4-ask-a-data-question">Step 4 · Ask a data question</h2>
+<ol>
+<li>Open <strong>Reasoning</strong> and start a <strong>new session</strong> — the pass-through needs a session with no earlier turns.</li>
+<li>Type <code>@</code>, choose <strong>@DESK</strong>, and ask:</li>
+</ol>
+<pre class="highlight"><code>How many service tickets are open, in progress and closed?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The answer gives three counts:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Tickets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Closed</td>
+<td>41</td>
+</tr>
+<tr>
+<td>Open</td>
+<td>35</td>
+</tr>
+<tr>
+<td>In Progress</td>
+<td>24</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Values as of December 2026; 100 tickets in all.)</em></p>
+<p>Read <strong>Live Status</strong> top to bottom (other steps, such as <strong>Context Window Assembly</strong>, sit between these):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Coordinator Started</strong> — <em>Experts: 2 available</em></td>
+<td>@DESK began, with its two experts</td>
+</tr>
+<tr>
+<td><strong>LLM Routing Execution</strong></td>
+<td>The coordinator's first LLM call chose <code>invoke_FIT</code> — and what to ask it</td>
+</tr>
+<tr>
+<td><strong>Invoking Expert: @FIT</strong> → <strong>Expert @FIT: Processing query...</strong></td>
+<td>@FIT runs its full Optimize turn in its own session</td>
+</tr>
+<tr>
+<td><strong>Expert @FIT Completed (…s)</strong></td>
+<td>@FIT's answer is back</td>
+</tr>
+<tr>
+<td><strong>Synthesis Skipped</strong> — Status <em>Skipped</em>, Expert <em>@FIT</em></td>
+<td>Pass-through: one expert, no earlier turns, nothing to weave. The <em>Reason</em> line reads <em>Single knowledge expert, no prior context</em> whatever the expert's class</td>
+</tr>
+<tr>
+<td><strong>Coordinator Complete</strong></td>
+<td>Done — the coordinator made <strong>one</strong> LLM call</td>
+</tr>
+</tbody>
+</table></div>
+<p>The answer you see is @FIT's own, table included. In the session list, @FIT's session appears indented under
+the @DESK session; open it to see @FIT's plan and SQL exactly as in guide 04.</p>
+<h2 id="step-5-ask-a-follow-up">Step 5 · Ask a follow-up</h2>
+<p>In the same session, ask:</p>
+<pre class="highlight"><code>And how many of the open ones are for treadmills?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The answer is <strong>5</strong>.</p>
+<p>Live Status again shows <strong>LLM Routing Execution</strong> and <strong>Invoking Expert: @FIT</strong> — but now ends with
+<strong>LLM Synthesis Execution</strong> and <strong>LLM Synthesis Results</strong>, not <em>Synthesis Skipped</em>. One expert, but the
+session has an earlier turn, so the coordinator writes the answer itself and can tie it to that turn.</p>
+<p>Two kinds of memory are at work:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Memory</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The @DESK session</td>
+<td>Your conversation with the coordinator — what makes this turn a follow-up</td>
+</tr>
+<tr>
+<td>@FIT's own session</td>
+<td>@FIT's earlier turn: the coordinator reuses one session per expert for the whole @DESK session</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Holding <strong>Alt</strong> while you send (<em>hold Alt for turn summaries</em>) sends a question without the conversation
+history; with one expert, that turn passes through again.</p>
+</blockquote>
+<h2 id="step-6-ask-a-documentation-question">Step 6 · Ask a documentation question</h2>
+<p>Start a <strong>new session</strong>, choose <strong>@DESK</strong>, and ask:</p>
+<pre class="highlight"><code>What is the difference between a Focus agent and an Optimize agent?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> Live Status shows <strong>Invoking Expert: @UDERIA</strong>, not @FIT. The answer says, in the model's own
+words, that a Focus agent answers from knowledge repositories and an Optimize agent plans and calls tools.</p>
+<p>This is a first turn with a single expert — yet Live Status ends with <strong>LLM Synthesis Execution</strong> and
+<strong>LLM Synthesis Results</strong>. That is the third rule from <em>The idea in one minute</em>: @UDERIA is a Focus expert,
+and @FIT, an Optimize expert, stood by unused. The synthesis call decides whether @FIT should act on what
+@UDERIA said; for a question like this one it answers from @UDERIA's text alone.</p>
+<h2 id="step-7-ask-a-question-that-needs-both">Step 7 · Ask a question that needs both</h2>
+<p>Start a <strong>new session</strong>, choose <strong>@DESK</strong>, and ask:</p>
+<pre class="highlight"><code>List our treadmills with their stock, and explain how I could pin that list to a dashboard in the Uderia platform.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> Live Status shows <strong>Invoking Expert: @FIT</strong> <em>and</em> <strong>Invoking Expert: @UDERIA</strong> (the routing
+call may send both at once), then <strong>LLM Synthesis Execution</strong> and <strong>LLM Synthesis Results</strong>. The answer has
+two parts — the treadmills, and how to pin a result to a dashboard. The full list has twelve treadmills,
+341 units in all:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Treadmill</th>
+<th>Stock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Life Fitness Club Series+ Treadmill</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Life Fitness T5 Treadmill</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Assault AirRunner</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Peloton Tread</td>
+<td>16</td>
+</tr>
+<tr>
+<td>LifeSpan TR5500iM Folding Treadmill</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Commercial 1750 Treadmill</td>
+<td>25</td>
+</tr>
+<tr>
+<td>ProForm Pro 9000 Treadmill</td>
+<td>27</td>
+</tr>
+<tr>
+<td>Sole F80 Treadmill</td>
+<td>29</td>
+</tr>
+<tr>
+<td>ProForm SMART Pro 2000 Treadmill</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Sole F63 Treadmill</td>
+<td>35</td>
+</tr>
+<tr>
+<td>LifeSpan TR1200i Folding Treadmill</td>
+<td>48</td>
+</tr>
+<tr>
+<td>XTERRA Fitness TR150 Treadmill</td>
+<td>75</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Values as of December 2026.)</em></p>
+<p><strong>Synthesis</strong> is the coordinator's last LLM call: it receives your question and each expert's answer <em>as
+text</em>, and writes one reply. It does not see the rows behind @FIT's answer — only the words @FIT wrote. If
+@FIT summarised (<em>"12 treadmills, stock between 9 and 75"</em>), the synthesised reply can only summarise too.
+Compare the answer with the table: are all twelve there?</p>
+<h2 id="step-8-give-the-coordinator-the-rows-full-data">Step 8 · Give the coordinator the rows — Full data</h2>
+<ol>
+<li>On the @DESK card, <strong>More options</strong> (⋯) → <strong>Edit Profile</strong> → <strong>Capabilities</strong> → <strong>Available Child
+   Profiles</strong>.</li>
+<li>Tick <strong>Full data</strong> next to @FIT (tooltip: <em>Pass full data rows to coordinator synthesis LLM</em>).
+   <strong>Save Profile</strong>.</li>
+<li>Start a new session and ask step 7's question again.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The synthesised answer lists the treadmills from the rows themselves — all twelve, matching
+the table in step 7.</p>
+<p>With <strong>Full data</strong> on, every answer from @FIT reaches the coordinator with the rows @FIT fetched appended as a
+plain table — at most <strong>50 rows per result set</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Full data off <em>(default)</em></th>
+<th>Full data on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What the coordinator reads from @FIT</td>
+<td>@FIT's written answer</td>
+<td>The same, plus the rows as a table</td>
+</tr>
+<tr>
+<td>When it matters</td>
+<td>—</td>
+<td>Synthesised turns that must <em>list</em> things: enumerations, "all … with …", lists to merge with another expert's answer</td>
+</tr>
+<tr>
+<td>When it changes nothing</td>
+<td>—</td>
+<td>Pass-through turns: you already get @FIT's own answer</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>—</td>
+<td>More input tokens on every coordinator call that reads @FIT's answer. The twelve treadmill rows above, four columns, are about 260 tokens; a 50-row result is several times that</td>
+</tr>
+<tr>
+<td>Limit</td>
+<td>—</td>
+<td>Lists longer than 50 rows reach the coordinator cut off, marked <em>showing first 50 of …</em></td>
+</tr>
+</tbody>
+</table></div>
+<p>Turn it on for an Optimize expert whose rows the coordinator needs to repeat or combine; leave it off for
+one that answers with counts and totals.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="08:1"> <span>The <strong>@DESK</strong> card is activated and its test names <strong>@FIT</strong> and <strong>@UDERIA</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="08:2"> <span>The ticket counts in step 4 match, and Live Status showed <strong>Synthesis Skipped</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="08:3"> <span>The follow-up in step 5 answered <strong>5</strong> and ran a synthesis call.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="08:4"> <span>The documentation question went to <strong>@UDERIA</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="08:5"> <span>The mixed question called both experts.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="08:6"> <span>With <strong>Full data</strong> on, the synthesised answer listed all twelve treadmills.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Save Profile</strong> refuses: <em>Genie profiles require at least 1 child profile.</em></td>
+<td>No expert ticked</td>
+<td>Step 2</td>
+</tr>
+<tr>
+<td>@DESK is not in the <code>@</code> menu</td>
+<td>@DESK is not activated</td>
+<td>Step 3</td>
+</tr>
+<tr>
+<td>Every turn fails: <em>Trust-aware routing: this coordinator requires SIGNED (trusted) experts …</em></td>
+<td><strong>Trust-aware routing</strong> is on and no expert is signed</td>
+<td>Switch it off (step 2), or sign the experts — guide 18</td>
+</tr>
+<tr>
+<td>Live Status shows <strong>LLM Response Generation Execution</strong> and no expert is invoked</td>
+<td>The coordinator answered from its own model instead of routing</td>
+<td>Make the experts' <strong>Description</strong> fields say plainly what each knows; ask again</td>
+</tr>
+<tr>
+<td>A question goes to the wrong expert</td>
+<td>Routing reads the descriptions; two of them overlap</td>
+<td>Sharpen the descriptions — the coordinator reads each one as <em>@TAG (Name): Description</em></td>
+</tr>
+<tr>
+<td>Live Status shows <strong>Expert @UDERIA Failed</strong>, or the expert's result reads <em>Error from @UDERIA: …</em></td>
+<td>The expert's own turn failed — usually its LLM</td>
+<td>Press <strong>Test</strong> on that expert's card; fix its LLM configuration</td>
+</tr>
+<tr>
+<td>The expert's result in Live Status reads <em>Timeout waiting for @FIT response</em></td>
+<td>The expert took longer than <strong>Query Timeout</strong></td>
+<td>Raise <strong>Query Timeout</strong> (up to 900 seconds), or open @FIT's session to see why it was slow</td>
+</tr>
+<tr>
+<td>A synthesised list is shorter than the expert's</td>
+<td>The coordinator saw only the expert's words</td>
+<td>Step 8 — <strong>Full data</strong></td>
+</tr>
+<tr>
+<td>Step 4 shows a synthesis call, not <strong>Synthesis Skipped</strong></td>
+<td>The session already had a turn, or the coordinator called @FIT twice</td>
+<td>Start a new session and ask again</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Coordinate</strong> — the agent class that routes a question to expert agents and combines their answers; it
+  calls no data tools itself.</li>
+<li><strong>Experts</strong> (<em>Available Child Profiles</em>) — the agents a coordinator may call, each as one tool, each in a
+  session of its own, activated or not.</li>
+<li><strong>Routing</strong> — the coordinator's first LLM call, deciding which experts to ask and what to ask them, from
+  their tags, names and descriptions.</li>
+<li><strong>Pass-through</strong> — the shortcut for one expert on a first turn: the expert's answer is delivered as is and
+  the second LLM call is saved.</li>
+<li><strong>Synthesis</strong> — the coordinator's last LLM call, writing one answer from the experts' text answers.</li>
+<li><strong>Full data</strong> — per Optimize expert, append the fetched rows (up to 50 per result set) to what the
+  coordinator reads; for enumerations, at a token cost.</li>
+<li><strong>Trust-aware routing</strong> — restrict routing to signed, unchanged experts.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="06-create-a-knowledge-repository-and-a-focus-agent.html">Guide 06 · Create a knowledge repository and a Focus agent</a></td>
+<td>Build a documentation expert of your own to put beside @FIT</td>
+</tr>
+<tr>
+<td><a href="09-ground-an-agent-with-a-knowledge-graph.html">Guide 09 · Ground an agent with a knowledge graph</a></td>
+<td>Give @FIT the meaning of <code>fitness_db</code>, so the experts it feeds get better answers</td>
+</tr>
+<tr>
+<td><a href="17-read-the-trust-circle.html">Guide 17 · Read the Trust Circle in ten minutes</a></td>
+<td>See how a coordinator's trust depends on its weakest expert</td>
+</tr>
+<tr>
+<td><a href="18-sign-attest-and-activate.html">Guide 18 · Sign, attest and activate an agent for REST use</a></td>
+<td>Sign the experts, so <strong>Trust-aware routing</strong> can be switched on</td>
+</tr>
+<tr>
+<td><a href="22-export-import-and-republish-an-agent-pack.html">Guide 22 · Export, import and republish an agent pack</a></td>
+<td>Ship @DESK with its experts — the Full data setting travels with it</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="07-teach-an-optimize-agent-with-planner-repositories.html"><span>Previous</span>07 · Teach an Optimize agent with planner repositories</a><a class="next" href="09-ground-an-agent-with-a-knowledge-graph.html"><span>Next</span>09 · Ground an agent with a knowledge graph</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/08-build-a-coordinate-agent.md" target="_blank" rel="noopener"><code>docs/guides/howto/08-build-a-coordinate-agent.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

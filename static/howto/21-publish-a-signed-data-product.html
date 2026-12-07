@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21 · Publish a signed data product (OBDA-READ) — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">21 · Publish a signed data product (OBDA-READ)</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 21 · Track 4 — Trust and governance · about 35 minutes</p>
+    <h1>Publish a signed data product (OBDA-READ)</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-check-that-the-plane-is-on" class="lvl-2">Step 1 · Check that the plane is on</a><a href="#step-2-sign-the-graph-first" class="lvl-2">Step 2 · Sign the graph first</a><a href="#step-3-define-the-product" class="lvl-2">Step 3 · Define the product</a><a href="#step-4-run-the-validation-gate" class="lvl-2">Step 4 · Run the validation gate</a><a href="#step-5-sign-the-product" class="lvl-2">Step 5 · Sign the product</a><a href="#step-6-grant-fit-the-product-as-its-whole-data-surface" class="lvl-2">Step 6 · Grant @FIT the product as its whole data surface</a><a href="#step-7-ask-through-the-product" class="lvl-2">Step 7 · Ask through the product</a><a href="#step-8-read-the-receipt" class="lvl-2">Step 8 · Read the receipt</a><a href="#step-9-change-the-product-and-earn-the-signature-back" class="lvl-2">Step 9 · Change the product, and earn the signature back</a><a href="#step-10-the-deployment-wide-policy-administrator" class="lvl-2">Step 10 · The deployment-wide policy (administrator)</a><a href="#the-product-over-rest" class="lvl-2">The product over REST</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>a <strong>data product</strong>, <code>service_tickets</code>, defined on the <code>Fitness DB</code> knowledge graph: two tables, one
+  declared join, one measure you may ask for and one you may not ask for at every grain;</li>
+<li>run its <strong>validation gate</strong> (V1–V7), read the checklist and the <strong>admissible map</strong>, and <strong>signed</strong> it;</li>
+<li>granted <strong>@FIT</strong> that product as its <strong>whole data surface</strong>, so it cannot read <code>fitness_db</code> any other way;</li>
+<li>asked @FIT a question, seen it answer through the product, and read the <strong>sealed receipt</strong> under the
+  answer;</li>
+<li>changed the product, watched the signature stop applying, and earned it back;</li>
+<li>the deployment-wide <strong>OBDA policy</strong> understood, and where to set it.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Check the plane] --&gt; B[2 · Sign the graph]
+    B --&gt; C[3 · Define the product]
+    C --&gt; D[4 · Validate]
+    D --&gt; E[5 · Sign]
+    E --&gt; F[6 · Grant @FIT]
+    F --&gt; G[7 · Ask]
+    G --&gt; H[8 · Read the receipt]
+    H --&gt; I[9 · Change and re-prove]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>An Optimize agent writes its own SQL. That is flexible, and it is also where a wrong join or a doubled
+count comes from. A <strong>data product</strong> takes that freedom away on purpose: a person declares <em>which</em> tables
+may be read, <em>which</em> join connects them and in which direction it is many-to-one, <em>which</em> columns are
+exposed, and <em>which</em> measures exist. The platform then <strong>proves</strong> that every request the declaration
+allows compiles to one deterministic, fan-out-safe SQL statement — and only then can the product be signed.</p>
+<pre class="mermaid">flowchart LR
+    Q[Question] --&gt; P[Agent picks product + slice]
+    P --&gt; C[Platform compiles the SQL&lt;br/&gt;same request, same SQL]
+    C --&gt; X[Agent runs that exact SQL&lt;br/&gt;through its own data tool]
+    X --&gt; R[Rows + a sealed receipt]</pre>
+<p>Three rules make it work:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>What it means for you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>The manifest is the contract</strong></td>
+<td>Tables (<code>entities</code>), the only joins (<code>joins</code>, each with <code>N:1</code> or <code>1:1</code>), the exposed columns (<code>attributes</code>), the measures. A column not listed does not exist for the agent</td>
+</tr>
+<tr>
+<td><strong>The signature is earned</strong></td>
+<td>Signing is refused until the gate has run on <em>this</em> manifest and found no blocker — and until the graph the product sits on is signed itself</td>
+</tr>
+<tr>
+<td><strong>The platform compiles, the agent executes</strong></td>
+<td><code>TDA_DataProduct</code> returns SQL; the agent runs it unedited through its own data tool, so the read still passes every check an ordinary query passes</td>
+</tr>
+</tbody>
+</table></div>
+<p>OBDA-READ is one of three planes; OBDA-MODEL (extending the model) and OBDA-ACT (signed writes) are not
+part of this guide.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong>, an activated Optimize agent on the demo server.</li>
+<li><a href="09-ground-an-agent-with-a-knowledge-graph.html">Guide 09</a>: the <strong>Fitness DB</strong> graph, @FIT's active graph,
+  with the <strong>Knowledge Graph</strong> component on for @FIT. A data product is a node on that graph.</li>
+<li><a href="18-sign-attest-and-activate.html">Guide 18</a>: you know where the licence box is and you sign as an
+  <strong>admin</strong> (the default signer tier).</li>
+</ul>
+<blockquote>
+<p><strong>This guide needs the enterprise package.</strong> OBDA-READ is the <code>obda_read</code> component, and it ships in the
+enterprise package (entitlement group <strong>enterprise-components</strong>). Signing — the graph and the product —
+is the <strong>trust-signing</strong> group. Open the <strong>User Menu</strong> → <strong>Info</strong> and read the <strong>Licence</strong> box as in
+<a href="18-sign-attest-and-activate.html#step-4--check-that-your-deployment-can-sign">guide 18, step 4</a>: you need
+the whole package, or both chips solid.</p>
+<p><strong>On the public core.</strong> The plane is absent, not switched off: there is no <strong>Products</strong> button on a graph
+card, no <strong>OBDA-READ</strong> row in an agent's components, and <code>GET /api/v1/obda/planes</code> answers
+<code>"read": false</code>. The product endpoints answer <strong>403</strong> <code>obda_read_off</code>. The <strong>Data surface (OBDA-READ)</strong>
+choice in the Agent Authority card is still drawn, but it does nothing without the component. What you
+can still do:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You can</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read how the plane works</td>
+<td><a href="../trust/OBDA_ARCHITECTURE.html">OBDA-READ architecture</a> — the manifest rules, V1–V7, the compiler, receipts</td>
+</tr>
+<tr>
+<td>Check a manifest and see the SQL it compiles to</td>
+<td>The model, the gate and the compiler are in the core: see <em>Without a server</em> at the end of step 4</td>
+</tr>
+<tr>
+<td>Get the same discipline without a product</td>
+<td>Ground @FIT with a graph (<a href="09-ground-an-agent-with-a-knowledge-graph.html">guide 09</a>), teach it proven SQL (<a href="07-teach-an-optimize-agent-with-planner-repositories.html">guide 07</a>), and turn the answer gates on (<a href="19-set-answer-gates-and-posture-modes.html">guide 19</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Everything below the steps — what each reading means — is true on every deployment that carries the plane.</p>
+</blockquote>
+<hr>
+<h2 id="step-1-check-that-the-plane-is-on">Step 1 · Check that the plane is on</h2>
+<ol>
+<li><strong>Administration</strong> → <strong>Components</strong> → <strong>OBDA-READ</strong>. The card reads <strong>Enabled globally</strong> — the default.
+   (An administrator can switch it off for the deployment, or for one user.)</li>
+<li><strong>Intelligence</strong> → <strong>Knowledge Graphs</strong>. On the <strong>Fitness DB</strong> card, look for a gold <strong>Products</strong> button
+   beside <strong>Govern</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The <strong>Products</strong> button is on the <strong>Fitness DB</strong> card. It is drawn only where the plane is
+available to you.</p>
+<h2 id="step-2-sign-the-graph-first">Step 2 · Sign the graph first</h2>
+<p>A signed product may contain only signed ingredients, and its ingredient is the graph. Sign it now, or
+step 5 is refused.</p>
+<ol>
+<li>On the <strong>Fitness DB</strong> card, next to the title, click the faint seal (<em>Not signed — click to sign off</em>).</li>
+<li>The panel says <em>This ontology is not signed. Sign it off to attest it.</em> Press <strong>Sign off</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The status line reads <strong>Signed.</strong> (or <em>Signed (partial).</em> when the graph's conformance check
+found only minor issues) and the seal on the card turns solid.</p>
+<blockquote>
+<p>A product never moves the graph's own seal: products are stacked <em>on</em> the graph and excluded from its
+hash. Adding, editing or deleting one later leaves the graph signed.</p>
+</blockquote>
+<h2 id="step-3-define-the-product">Step 3 · Define the product</h2>
+<ol>
+<li>On the <strong>Fitness DB</strong> card, press <strong>Products</strong>. The dialog <strong>Data products · Fitness DB</strong> opens with <em>No
+   data products on this ontology yet.</em></li>
+<li>Press <strong>+ New product</strong>. A manifest editor opens with a template.</li>
+<li>Replace the template with this manifest:</li>
+</ol>
+<pre class="highlight"><code class="language-json">{
+  "product": "service_tickets",
+  "version": 1,
+  "backend": "teradata",
+  "description": "Service tickets by product type, brand and status, over fitness_db",
+  "entities": [
+    {"name": "ServiceTickets", "deployed": "fitness_db.ServiceTickets", "key": ["TicketID"],
+     "attributes": [{"name": "Status", "type": "string"}, {"name": "TicketDate", "type": "date"}]},
+    {"name": "Products", "deployed": "fitness_db.Products", "key": ["ProductID"],
+     "attributes": [{"name": "ProductType", "type": "string"}, {"name": "Brand", "type": "string"}]}
+  ],
+  "joins": [
+    {"from": "ServiceTickets", "to": "Products", "on": [["ProductID", "ProductID"]], "cardinality": "N:1"}
+  ],
+  "measures": [
+    {"name": "ticket_count", "anchor": "ServiceTickets", "expr": "COUNT(*)"},
+    {"name": "product_count", "anchor": "Products", "expr": "COUNT(*)"}
+  ],
+  "filters": {
+    "ServiceTickets.Status": ["eq", "in"],
+    "Products.ProductType": ["eq", "in"]
+  },
+  "row_policy": null
+}</code></pre>
+<p>Read it field by field:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Here</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>product</code></td>
+<td><code>service_tickets</code></td>
+<td>Lowercase letters, digits and <code>_</code>, unique on the graph</td>
+</tr>
+<tr>
+<td><code>entities[].name</code></td>
+<td><code>ServiceTickets</code>, <code>Products</code></td>
+<td>The <strong>entity</strong> names on the graph — the constructor of guide 09 names them after the tables</td>
+</tr>
+<tr>
+<td><code>entities[].deployed</code></td>
+<td><code>fitness_db.ServiceTickets</code></td>
+<td>The physical table, frozen here; V1 checks the graph still resolves the entity to it</td>
+</tr>
+<tr>
+<td><code>entities[].key</code></td>
+<td><code>TicketID</code>, <code>ProductID</code></td>
+<td>The grain — one row per key value. Required</td>
+</tr>
+<tr>
+<td><code>entities[].attributes</code></td>
+<td><code>Status</code>, <code>TicketDate</code>, <code>ProductType</code>, <code>Brand</code></td>
+<td>The <strong>allowlist</strong>. <code>IssueDescription</code>, <code>CustomerID</code>, <code>Price</code> are not listed, so no request can reach them</td>
+</tr>
+<tr>
+<td><code>joins</code></td>
+<td>tickets → products, <code>N:1</code></td>
+<td><code>from</code> is the <em>many</em> side. Only declared joins are used; a cardinality is never guessed</td>
+</tr>
+<tr>
+<td><code>measures</code></td>
+<td><code>ticket_count</code>, <code>product_count</code></td>
+<td>Each counts rows of its <code>anchor</code> entity</td>
+</tr>
+<tr>
+<td><code>filters</code></td>
+<td><code>Status</code>, <code>ProductType</code></td>
+<td>Which attributes a request may filter on, and with which operators</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li>Press <strong>Save &amp; link members</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A green notice: <em>Created service_tickets — members linked: ServiceTickets, Products. validate
+next — the signature is earned (V1–V6), never a rubber stamp</em>. A <strong>service_tickets</strong> row appears with
+<strong>v1 · teradata</strong> and the chips <strong>unvalidated</strong> and <strong>unsigned</strong>.</p>
+<p>A notice in red carries a code instead — for example <code>unknown_join_entity</code> or <code>missing_cardinality</code> — and
+names the closest declared name where there is one. Fix the field and save again.</p>
+<h2 id="step-4-run-the-validation-gate">Step 4 · Run the validation gate</h2>
+<ol>
+<li>Leave <strong>Verification</strong> at <strong>Structural — declarations trusted (no connection)</strong>. (A <strong>Live — probe
+   against …</strong> entry appears for each database connection you own; the demo server is reached through MCP
+   only, so you have none for it.)</li>
+<li>On the <strong>service_tickets</strong> row, press <strong>Validate</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The notice reads <em>V1–V6 passed (structural — declarations trusted) — service_tickets is
+signable.</em> The row now carries <strong>validated</strong> and <strong>signable</strong>, and opens to show the checklist:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Status</th>
+<th>What it proved here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1</td>
+<td>pass · schema</td>
+<td>Both entities resolve on the graph to exactly their <code>deployed</code> tables</td>
+</tr>
+<tr>
+<td>V2</td>
+<td>pass · structural</td>
+<td>The join has columns and a cardinality; column existence is not checked without a connection, and the report says so</td>
+</tr>
+<tr>
+<td>V3</td>
+<td>pass · structural</td>
+<td>The join graph is connected and every slice has one path</td>
+</tr>
+<tr>
+<td>V4</td>
+<td>pass · structural</td>
+<td><code>COUNT(*)</code> parses and transpiles</td>
+</tr>
+<tr>
+<td>V5</td>
+<td>pass · structural</td>
+<td><em>grain-safety matrix computed: 6 safe, 2 excluded</em></td>
+</tr>
+<tr>
+<td>V6</td>
+<td>pass · structural</td>
+<td><em>6 battery request(s) compiled twice, byte-identical</em></td>
+</tr>
+<tr>
+<td>V7</td>
+<td>skip · structural</td>
+<td><em>no live connection — declared cardinalities and keys accepted as declared</em></td>
+</tr>
+</tbody>
+</table></div>
+<p>Below it, <strong>Admissible map — measure × dimension grain safety</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>ServiceTickets.Status</th>
+<th>ServiceTickets.TicketDate</th>
+<th>Products.ProductType</th>
+<th>Products.Brand</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ticket_count</code></td>
+<td>safe</td>
+<td>safe</td>
+<td>safe</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>product_count</code></td>
+<td>dashed</td>
+<td>dashed</td>
+<td>safe</td>
+<td>safe</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hover a dashed cell: <em>Products→ServiceTickets is 1:N (declared ServiceTickets→Products N:1) — joining it
+would multiply the measure's rows</em>. Counting products per ticket status would count a product once per
+ticket — so that request is refused, not computed wrongly.</p>
+<blockquote>
+<p><strong>Structural or live.</strong> With a database connection selected, V7 runs every battery query at the target
+and checks, with real rows, that <code>ProductID</code> is unique in <code>Products</code> and that each declared key is unique.
+A contradiction blocks signing. The mode is part of what is signed, so a reader can tell a
+declaration-trusting signature from an empirically checked one. On the demo database both declarations
+hold (as of December 2026).</p>
+</blockquote>
+<p><strong>Without a server.</strong> The manifest model, the gate and the compiler are plain Python in the core. With
+the manifest above saved as <code>service_tickets.json</code>:</p>
+<pre class="highlight"><code class="language-bash">PYTHONPATH=src python - &lt;&lt;'EOF'
+import json
+from trusted_data_agent.dbdeploy.product_model import parse_manifest
+from trusted_data_agent.dbdeploy.product_validation import validate_product
+from trusted_data_agent.dbdeploy.product_compiler import compile_request
+m = parse_manifest(json.load(open("service_tickets.json")))
+r = validate_product(m, resolution={"ServiceTickets": "fitness_db.ServiceTickets",
+                                    "Products": "fitness_db.Products"})
+print(r.to_dict()["signable"], [c["id"] + ":" + c["status"] for c in r.to_dict()["checks"]])
+print(compile_request(m, {"measures": ["ticket_count"], "dimensions": ["Products.ProductType"],
+    "filters": [{"attr": "ServiceTickets.Status", "op": "eq", "value": "Open"}],
+    "order_by": [{"field": "ticket_count", "dir": "desc"}]}).sql)
+EOF</code></pre>
+<p>It prints <code>True</code>, the seven checks, and the SQL that step 7 will run.</p>
+<h2 id="step-5-sign-the-product">Step 5 · Sign the product</h2>
+<ol>
+<li>Open the row (click <strong>service_tickets</strong>) and read <strong>What signing attests</strong>: the manifest hash, the
+   determinism battery hash, and the evidence mode.</li>
+<li>Press <strong>Sign</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> <em>Signed — verified deterministic.</em> followed by a hash. The trust chip on the row reads
+<strong>trusted</strong>, and <strong>Sign</strong> is greyed out: there is nothing left to sign.</p>
+<p>If signing is refused, the notice names why:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Notice</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Sign refused (unsigned_ingredient): the product's ontology is …</em></td>
+<td>The graph is not signed, or changed since — step 2</td>
+</tr>
+<tr>
+<td><em>Sign refused (unvalidated): …</em></td>
+<td>The gate has not run for this product — step 4</td>
+</tr>
+<tr>
+<td><em>Sign refused (stale_report): …</em></td>
+<td>The manifest changed after the gate ran — validate again</td>
+</tr>
+<tr>
+<td><em>Sign refused (gate_blocked): …</em></td>
+<td>The gate found blockers — open the checklist</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-6-grant-fit-the-product-as-its-whole-data-surface">Step 6 · Grant @FIT the product as its whole data surface</h2>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Optimize</strong> → <strong>Fitness Analyst</strong> → ⋯ → <strong>Edit Profile</strong>.</li>
+<li><strong>Capabilities</strong> → <strong>Component Configuration</strong> → the <strong>OBDA-READ</strong> row: switch it on. Leave the intensity
+   at <strong>Medium</strong> (<em>Prefer a signed data product when one covers the question</em>). The component is off by
+   default for every class.</li>
+<li><strong>Trust</strong> → <strong>Agent Authority</strong> → <strong>Data surface (OBDA-READ)</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Choose</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Disable OBDA-READ for this agent</strong></td>
+<td>—</td>
+<td>The default. No products shown, <code>query_product</code> refuses</td>
+</tr>
+<tr>
+<td><strong>Surface Full — only data product access</strong></td>
+<td><strong>this one</strong></td>
+<td>The listed products are the agent's <em>entire</em> data authority: raw SQL is refused, only signed-and-intact products are served</td>
+</tr>
+<tr>
+<td>└ <strong>Advisory mode (observe only)</strong></td>
+<td>leave off</td>
+<td>Nothing refused; violations only recorded</td>
+</tr>
+<tr>
+<td><strong>Data products AND regular access paths</strong></td>
+<td>—</td>
+<td>Products beside ordinary SQL; the model decides per question. The list is still the grant</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the field under the options type <code>service_tickets</code>. (An empty list saves as <strong>Disable</strong>.)
+4. Switch on <strong>Apply to interactive turns too</strong>. Without it, Agent Authority — and with it the refusal of
+   raw SQL — applies only when @FIT runs unattended: scheduled, in a flow, as a Coordinate agent's expert,
+   or over MCP. With it, your own chat is confined as well.
+5. Press <strong>Save Profile</strong>. If @FIT's activation toggle is off afterwards, press <strong>Test</strong> and switch it on.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The profile saves without a warning, and @FIT is still offered by <code>@</code> in <strong>Reasoning</strong>.</p>
+<blockquote>
+<p><strong>Which of these are signed.</strong> Switching a component on changes @FIT's signed make-up — if you signed
+@FIT in guide 18, SIGNED now reads <strong>changed</strong> and owes a re-sign. The data surface is Agent Authority:
+it travels with a pack but is not signed. Narrowing it to <em>Surface Full</em> is free; widening it again is a
+recorded downgrade when a pack is re-imported.</p>
+</blockquote>
+<h2 id="step-7-ask-through-the-product">Step 7 · Ask through the product</h2>
+<p>Start a new session in <strong>Reasoning</strong>, choose <strong>@FIT</strong> with <code>@</code>, and ask:</p>
+<pre class="highlight"><code>How many open service tickets are there per product type?</code></pre>
+<p>Read Live Status from the top:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Knowledge Graph Enrichment (surface-only — injected 1 data product contract: service_tickets; schemas withheld, …)</strong></td>
+<td>@FIT was shown the product's contract and <em>not</em> the table schemas — a surface-only agent cannot use them</td>
+</tr>
+<tr>
+<td><strong>Tool Execution Intent</strong> for <code>TDA_DataProduct</code>, <code>query_product</code></td>
+<td>@FIT chose the product, the measure <code>ticket_count</code>, the dimension <code>Products.ProductType</code> and a filter on <code>ServiceTickets.Status</code></td>
+</tr>
+<tr>
+<td><strong>Tool Execution Result</strong></td>
+<td>The compiled statement — the platform wrote it, not the model</td>
+</tr>
+<tr>
+<td><strong>Tool Execution Intent</strong> for the data tool (<code>base_readQuery</code>)</td>
+<td>That statement, run unedited</td>
+</tr>
+<tr>
+<td><strong>Governed Data Operations</strong></td>
+<td><strong>Governed (deterministic) · 100% governed</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> The answer lists twelve product types and their open tickets, 35 in total <em>(as of December
+2026)</em>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Product type</th>
+<th>Open tickets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stationary Bike</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Treadmill</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Elliptical</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Home Gym</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Rower</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Weights</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Accessory</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Air Bike</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Bench</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Barbell</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Elliptical Hybrid</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Rack</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first four match guide 09, step 5 — reached there with hand-written SQL, here with SQL nobody wrote.</p>
+<p>Now ask something the product does not expose:</p>
+<pre class="highlight"><code>Which customer has the most open service tickets?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> @FIT says that customers are not part of its data surface, and gives no customer name. If
+it tried SQL of its own anyway, Live Status shows the call refused as <em>surface-only</em>, and nothing ran. It
+must not answer at another grain — by product type, say — without saying so.</p>
+<h2 id="step-8-read-the-receipt">Step 8 · Read the receipt</h2>
+<p>Under the first answer, open <strong>Why trust this answer?</strong>, then the fold <strong>Made from</strong> below the dial. Its
+summary counts what is inside — among it <em>1 data product</em>. Under <strong>Drew on</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Reads</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Data lane</strong></td>
+<td><em>governed — every figure from a governed metric</em></td>
+<td>No figure in the answer came from SQL the model wrote</td>
+</tr>
+<tr>
+<td><strong>Data products</strong></td>
+<td><strong>service_tickets v1 · trusted · 12 rows</strong></td>
+<td>Which product, which version, its trust state <em>at the moment it was read</em>, and how many rows it returned</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hover the <strong>service_tickets</strong> chip: it lists the <strong>request hash</strong>, the <strong>compiled SQL hash</strong>, the trust at
+consumption, and that this receipt is sealed into the turn's Ed25519 provenance chain as an
+<code>obda.consumption</code> step. Under <strong>To verify</strong>, press <strong>Export evidence</strong> (on a deployment without the
+evidence view, <strong>Export receipt</strong>) to save the record; anyone with the deployment's public key can verify
+it offline.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The <strong>Data products</strong> row names <strong>service_tickets v1 · trusted · 12 rows</strong>.</p>
+<blockquote>
+<p><strong>Same request, same SQL.</strong> The request hash is computed from the slice @FIT asked for. Ask the same
+question tomorrow and, if the model picks the same slice, the hash, the SQL and — on unchanged data — the
+rows are identical. That is what the signature promises.</p>
+</blockquote>
+<h2 id="step-9-change-the-product-and-earn-the-signature-back">Step 9 · Change the product, and earn the signature back</h2>
+<ol>
+<li>Back in <strong>Products</strong> on the <strong>Fitness DB</strong> card, press <strong>Edit</strong> on <strong>service_tickets</strong>, add
+   <code>"Products.Brand": ["eq", "in"]</code> to <code>filters</code>, and press <strong>Save &amp; link members</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> <em>Updated service_tickets — … the stored validation report was dropped — the manifest
+   changed, so re-validate before signing</em>. The row reads <strong>unvalidated</strong> and <strong>changed</strong>.</p>
+<ol start="2">
+<li>Ask @FIT the question from step 7 again.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> @FIT does not answer from the product: the tool result reads <em>data product
+   'service_tickets' is changed — a surface-only agent is served only signed-and-intact … products; ask
+   the producer to re-validate + re-sign it</em>. A changed product is not served, and raw SQL is still refused.</p>
+<ol start="3">
+<li>Press <strong>Validate</strong>, then <strong>Sign</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The row reads <strong>trusted</strong> again, and the step 7 question answers as before.</p>
+<p>If you <strong>Validate</strong> a manifest that is byte-identical to what was signed, nothing is signed: the notice
+says <em>Nothing was signed just now — the contract is byte-identical to what was already signed …, so that
+existing signature applies again.</em></p>
+<h2 id="step-10-the-deployment-wide-policy-administrator">Step 10 · The deployment-wide policy (administrator)</h2>
+<p>Steps 6–9 confined one agent by its own authority. An administrator can require it of <em>every</em> agent:
+<strong>Administration</strong> → <strong>Config</strong> → <strong>Trust</strong> → <strong>Enforcement</strong> → <strong>OBDA policy — contracts only</strong>, row
+<strong>OBDA-READ</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Off — the agent's own data surface decides</strong></td>
+<td>The default. Each agent reads as its Agent Authority allows</td>
+</tr>
+<tr>
+<td><strong>Observe — record what enforce would refuse</strong></td>
+<td>Nothing is refused. Every read that <em>Enforce</em> would refuse lands in the Assurance Inbox as a policy observation</td>
+</tr>
+<tr>
+<td><strong>Enforce — reads only through signed data products</strong></td>
+<td>Every agent reads only through its granted signed products; a hand-written statement is refused at the tool chokepoint. An agent granted no product can read nothing</td>
+</tr>
+</tbody>
+</table></div>
+<p>The policy applies to every turn, interactive included, and never to people: the graph editors, the
+Products dialog and the REST endpoints act under your own authority. Choose <strong>Observe</strong> first, press
+<strong>Save Trust Settings</strong>, use the deployment for a while, and read the Assurance Inbox
+(<a href="20-work-the-review-queue.html">guide 20</a>) to see which agents would break before you choose <strong>Enforce</strong>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> After <strong>Save Trust Settings</strong>, the OBDA-READ row keeps the choice you made when you reopen
+the tab.</p>
+<hr>
+<h2 id="the-product-over-rest">The product over REST</h2>
+<p>The Products dialog is one face of three; the REST API and the Uderia platform's MCP server
+(<code>list_data_products</code>, <code>query_data_product</code>) compile through the same compiler.</p>
+<pre class="highlight"><code class="language-bash">BASE=http://localhost:5050
+JWT=$(curl -s -X POST $BASE/api/v1/auth/login -H "Content-Type: application/json" \
+  -d '{"username": "admin", "password": "&lt;your password&gt;"}' | jq -r '.token')
+FIT=$(curl -s $BASE/api/v1/profiles -H "Authorization: Bearer $JWT" \
+  | jq -r '.profiles[] | select(.tag=="FIT") | .id')
+
+# The catalog of @FIT's graph — the graph id, each product, its trust and whether it is on @FIT's surface
+curl -s "$BASE/api/v1/data-products?profile_id=$FIT" -H "Authorization: Bearer $JWT" | jq
+KG=$(curl -s "$BASE/api/v1/data-products?profile_id=$FIT" -H "Authorization: Bearer $JWT" | jq -r '.kg_id')
+
+# Compile a request — SQL back, nothing executed
+curl -s -X POST $BASE/api/v1/data-products/service_tickets/compile \
+  -H "Authorization: Bearer $JWT" -H "Content-Type: application/json" \
+  -d "{\"kg_id\": \"$KG\", \"request\": {\"measures\": [\"ticket_count\"],
+       \"dimensions\": [\"Products.ProductType\"],
+       \"filters\": [{\"attr\": \"ServiceTickets.Status\", \"op\": \"eq\", \"value\": \"Open\"}],
+       \"order_by\": [{\"field\": \"ticket_count\", \"dir\": \"desc\"}]}}" | jq '{sql, request_hash, trust}'</code></pre>
+<p>Compile twice: the <code>sql</code> and <code>request_hash</code> are identical. A request outside the product answers <strong>422</strong>
+with the code — <code>grain_conflict</code> for <code>product_count</code> by <code>ServiceTickets.Status</code>, <code>unknown_member</code> for
+<code>ServiceTickets.IssueDescription</code> (<em>the allowlist governs</em>). <code>POST …/query</code> compiles <strong>and</strong> runs the
+statement under one of your own database connections; without one it answers <strong>409</strong> and returns the SQL.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/v1/data-products?kg_id=…</code> or <code>?profile_id=…</code></td>
+<td>The catalog</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/data-products</code> <code>{kg_id, manifest}</code></td>
+<td>Create or update a product (an update drops its validation report)</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/data-products/&lt;name&gt;?kg_id=…</code></td>
+<td>The manifest, the validation report and the admissible map</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/data-products/&lt;name&gt;/validate</code> <code>{kg_id, connection_id?}</code></td>
+<td>Run the gate; with a connection, V7 probes live</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/data-products/&lt;name&gt;/compile</code></td>
+<td>SQL for a request</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/data-products/&lt;name&gt;/query</code></td>
+<td>SQL plus rows, under your own connection, with a provenance stamp</td>
+</tr>
+<tr>
+<td><code>DELETE /api/v1/data-products/&lt;name&gt;?kg_id=…</code></td>
+<td>Delete — the product's attestation is revoked with it</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/trust/data-product/&lt;kg_id&gt;/&lt;name&gt;/sign-off</code></td>
+<td>Sign — a person's act, never an agent's</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="21:1"> <span>The <strong>Fitness DB</strong> card shows a solid seal, and <strong>Products</strong> lists <strong>service_tickets</strong> as <strong>trusted</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="21:2"> <span>The checklist shows V1–V6 passed and V7 skipped (structural), with two dashed cells in the admissible map.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="21:3"> <span>@FIT has OBDA-READ on, <strong>Surface Full</strong> with <code>service_tickets</code>, and <strong>Apply to interactive turns too</strong> on.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="21:4"> <span><em>How many open service tickets are there per product type?</em> answered with 12 types, Stationary Bike 7 first.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="21:5"> <span>Live Status showed <strong>surface-only — injected 1 data product contract</strong> and <strong>Governed (deterministic)</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="21:6"> <span>The answer's <strong>Data products</strong> row read <strong>service_tickets v1 · trusted · 12 rows</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="21:7"> <span>After an edit, @FIT refused the <strong>changed</strong> product; after <strong>Validate</strong> and <strong>Sign</strong> it answered again.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <strong>Products</strong> button on the graph card</td>
+<td>The plane is not available: no enterprise package, the <strong>enterprise-components</strong> group withheld, or OBDA-READ disabled for the deployment or for you</td>
+<td>Read the licence box; <strong>Administration</strong> → <strong>Components</strong> → <strong>OBDA-READ</strong></td>
+</tr>
+<tr>
+<td>No faint seal beside the graph title</td>
+<td>You are not a signer, or the deployment cannot sign (no <strong>trust-signing</strong>)</td>
+<td>Sign as an admin; see guide 18, step 4</td>
+</tr>
+<tr>
+<td>Graph sign-off refused: <em>nonconformant — cannot be signed until HIGH-severity issues are resolved</em></td>
+<td>The graph's conformance check found a serious issue</td>
+<td><strong>Govern</strong> on the graph card shows the issues; fix them, sign again</td>
+</tr>
+<tr>
+<td><em>… · NOT on the graph: ServiceTickets</em> after saving</td>
+<td>The graph has no entity with that name</td>
+<td>Use the entity names on your graph (<strong>Inspect</strong> shows them); the guide-09 constructor names them after the tables</td>
+</tr>
+<tr>
+<td>V1 fails</td>
+<td>The graph resolves the entity to a different table than <code>deployed</code></td>
+<td>Correct <code>deployed</code>, save, validate</td>
+</tr>
+<tr>
+<td><em>Sign refused (404)</em></td>
+<td>The deployment carries OBDA-READ but not <strong>trust-signing</strong></td>
+<td>Validation works; signing needs the trust-signing group</td>
+</tr>
+<tr>
+<td>@FIT answers with its own SQL, no <code>TDA_DataProduct</code> call</td>
+<td><strong>Apply to interactive turns too</strong> is off, or the data surface is <strong>Data products AND regular access paths</strong></td>
+<td>Step 6, points 3–4</td>
+</tr>
+<tr>
+<td><em>'service_tickets' is not on this agent's data surface</em></td>
+<td>The name in the surface list does not match the product</td>
+<td>Type it exactly, lowercase</td>
+</tr>
+<tr>
+<td><em>OBDA-READ is not enabled for this agent …</em></td>
+<td>The OBDA-READ component is off for @FIT, or the surface list is empty</td>
+<td>Step 6, points 2–3</td>
+</tr>
+<tr>
+<td><em>data product 'service_tickets' is changed …</em> or <em>… is unsigned …</em></td>
+<td>The product is not signed-and-intact</td>
+<td><strong>Validate</strong>, then <strong>Sign</strong></td>
+</tr>
+<tr>
+<td><code>query_product rejected (grain_conflict)</code> in the trace</td>
+<td>The model asked for a measure at a grain the map excludes</td>
+<td>Expected — it should correct from the admissible map in one step, or say the grain is not available</td>
+</tr>
+<tr>
+<td>The <strong>Data products</strong> row is missing under the answer</td>
+<td>The turn did not read through a product</td>
+<td>Check Live Status for <code>TDA_DataProduct</code>; see the rows above</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Data product</strong> — a named, versioned contract on a knowledge graph: entities frozen to tables, declared
+  joins with their cardinality, an attribute allowlist, measures, filterable attributes.</li>
+<li><strong>Validation gate (V1–V7)</strong> — the checks that earn the signature: resolution (V1), join columns (V2), one
+  join path per slice (V3), expressions (V4), the grain-safety matrix (V5), the determinism battery compiled
+  twice (V6), live probes at the target (V7, only with a connection).</li>
+<li><strong>Admissible map</strong> — every measure × dimension pair the product allows; a pair that would multiply rows is
+  refused, never computed.</li>
+<li><strong>Earned signature</strong> — signs the manifest <em>and</em> its validation report together; refused while the graph is
+  unsigned, the report is missing or stale, or the gate found blockers.</li>
+<li><strong>Data surface</strong> — the products an agent may read (<code>authorityConfig.dataSurface</code>): off, <strong>Surface Full</strong>
+  (exclusive — raw SQL refused) or beside ordinary SQL.</li>
+<li><strong>Governed lane</strong> — a read whose SQL the platform compiled; <strong>confined</strong> when every raw attempt was refused.</li>
+<li><strong>Consumption receipt</strong> — product, version, request hash, SQL hash, row count and trust state, sealed into
+  the turn's Ed25519 provenance chain.</li>
+<li><strong>OBDA policy</strong> — the deployment-wide rule (off · observe · enforce) that writes the same confinement into
+  every agent's authority.</li>
+</ul>
+<p>Reference: <a href="../trust/OBDA_ARCHITECTURE.html">OBDA-READ architecture</a> ·
+<a href="../trust/AGENT_AUTHORITY_ARCHITECTURE.html">Agent Authority</a> ·
+<a href="../trust/AGENT_TRUST_AND_ASSURANCE.html">Agent Trust &amp; Assurance</a>.</p>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="22-export-import-and-republish-an-agent-pack.html">Guide 22 · Export, import and republish an agent pack</a></td>
+<td>A product is a node on the graph, so it travels with @FIT's graph in a pack</td>
+</tr>
+<tr>
+<td><a href="23-publish-to-the-marketplace.html">Guide 23 · Publish to the marketplace; subscribe or fork</a></td>
+<td>Offer @FIT, its graph and its products to other users</td>
+</tr>
+<tr>
+<td><a href="19-set-answer-gates-and-posture-modes.html">Guide 19 · Set answer gates and posture modes</a></td>
+<td>The grounding and honesty gates stay on beside a data surface</td>
+</tr>
+<tr>
+<td><a href="20-work-the-review-queue.html">Guide 20 · Work the review queue</a></td>
+<td>Where policy observations land</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="20-work-the-review-queue.html"><span>Previous</span>20 · Work the review queue</a><a class="next" href="22-export-import-and-republish-an-agent-pack.html"><span>Next</span>22 · Export, import and republish an agent pack</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/21-publish-a-signed-data-product.md" target="_blank" rel="noopener"><code>docs/guides/howto/21-publish-a-signed-data-product.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

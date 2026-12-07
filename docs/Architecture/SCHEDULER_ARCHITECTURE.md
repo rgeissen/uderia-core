@@ -297,7 +297,7 @@ Both formats map to APScheduler trigger types:
 
 All schedules are interpreted in **UTC** (`AsyncIOScheduler(timezone="UTC")`).
 
-**Known gap — the `d` unit.** The handler's next-run preview (`handler._parse_interval_seconds`) understands `interval:1d`, but `task_scheduler._parse_interval` only knows `s` / `m` / `h` / a bare number, so registering an `interval:Nd` task raises and is logged as *Failed to register job* — the card shows next runs that never fire. Until the two parsers are unified, use `interval:24h` or a cron expression (`0 0 * * *`).
+**The `d` unit.** Both parsers — the handler's next-run preview (`handler._parse_interval_seconds`) and the engine's `task_scheduler._parse_interval` — accept `s` / `m` / `h` / `d` and a bare number (seconds), so an `interval:Nd` task fires as its card shows. (An earlier engine refused `d`; fixed.)
 **APScheduler job settings**:
 - `misfire_grace_time` — **per job type**: user jobs get `60` (firing a user's query hours late is surprising, not helpful); platform maintenance jobs get `3600` (they are idempotent and timestamp-guarded, so a late catch-up run is always correct, whereas silently skipping one leaves counters accumulating past their window)
 - `coalesce=True` — collapse multiple missed firings into one (prevents burst catch-up)
@@ -636,7 +636,7 @@ _execute_task_async()
 
 Events are delivered via `_emit_notification(user_uuid, notification)` which enqueues to all active SSE queues for that user (`APP_STATE['notification_queues'][user_uuid]`). If the user is not connected (no active SSE), events are silently dropped — notifications are fire-and-forget.
 
-The `source: 'scheduler'` field in `rest_task_complete` causes `notifications.js` to display a "Scheduled" source badge on both the user message and assistant message when they are rendered in the chat log.
+The `source: 'scheduler'` field in `rest_task_complete` causes `notifications.js` to display a "Scheduled" source badge on the user message (the question) when it is rendered in the chat log.
 
 ---
 

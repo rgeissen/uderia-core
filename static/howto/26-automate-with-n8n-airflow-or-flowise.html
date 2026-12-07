@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>26 · Automate with n8n, Airflow or Flowise — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">26 · Automate with n8n, Airflow or Flowise</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 26 · Track 6 — Integration and automation · about 40 minutes</p>
+    <h1>Automate with n8n, Airflow or Flowise</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-prepare-the-token-the-id-and-the-address" class="lvl-2">Step 1 · Prepare the token, the id and the address</a><a href="#step-2-n8n-the-simple-query-workflow" class="lvl-2">Step 2 · n8n — the Simple Query workflow</a><a href="#2a-import" class="lvl-3">2a · Import</a><a href="#2b-credential" class="lvl-3">2b · Credential</a><a href="#2c-settings" class="lvl-3">2c · Settings</a><a href="#2d-wait-for-the-answer" class="lvl-3">2d · Wait for the answer</a><a href="#2e-run" class="lvl-3">2e · Run</a><a href="#the-other-two-n8n-templates" class="lvl-3">The other two n8n templates</a><a href="#step-3-airflow-the-question-list-dag" class="lvl-2">Step 3 · Airflow — the question-list DAG</a><a href="#3a-install" class="lvl-3">3a · Install</a><a href="#3b-connection-and-variables" class="lvl-3">3b · Connection and Variables</a><a href="#3c-run" class="lvl-3">3c · Run</a><a href="#step-4-flowise-the-tda-conversation-agent-flow" class="lvl-2">Step 4 · Flowise — the TDA Conversation agent flow</a><a href="#4a-import" class="lvl-3">4a · Import</a><a href="#4b-flow-state" class="lvl-3">4b · Flow State</a><a href="#4c-chat" class="lvl-3">4c · Chat</a><a href="#step-5-clean-up" class="lvl-2">Step 5 · Clean up</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>a base URL and an access token that a workflow tool can use — also from inside a Docker container;</li>
+<li><strong>n8n</strong> asking <strong>@FIT</strong> a question with the imported <em>Uderia Simple Query</em> workflow, polling until the
+  answer is there;</li>
+<li><strong>Airflow</strong> running a list of questions against @FIT in one session with the <code>tda_00_execute_questions</code> DAG;</li>
+<li><strong>Flowise</strong> answering in its chat window through the <em>TDA Conversation</em> agent flow;</li>
+<li>a list of what each shipped template still gets wrong, and the setting that fixes it.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Token, id, address] --&gt; B[2 · n8n]
+    A --&gt; C[3 · Airflow]
+    A --&gt; D[4 · Flowise]
+    B --&gt; E[5 · Clean up]
+    C --&gt; E
+    D --&gt; E</pre>
+<p>You need only the tool you use: do step 1, then step 2, 3 or 4.</p>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>All three tools speak the REST contract of <a href="24-drive-an-agent-from-the-rest-api.html">guide 24</a> — nothing
+else. The templates differ only in where the three calls live:</p>
+<pre class="mermaid">sequenceDiagram
+    participant W as Workflow tool
+    participant P as Uderia platform
+    W-&gt;&gt;P: POST /api/v1/sessions  {profile_id}
+    P--&gt;&gt;W: 201 {session_id}
+    W-&gt;&gt;P: POST /api/v1/sessions/&lt;session_id&gt;/query  {prompt, profile_id}
+    P--&gt;&gt;W: 202 {task_id, status_url}
+    loop until status is complete, error or cancelled
+        W-&gt;&gt;P: GET /api/v1/tasks/&lt;task_id&gt;
+    end
+    P--&gt;&gt;W: {status, result: {final_answer_text, ...}}</pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Template</th>
+<th>The three calls live in</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>n8n</td>
+<td><code>docs/n8n/workflows/simple-query-ultraclean.json</code></td>
+<td>three <strong>HTTP Request</strong> nodes</td>
+<td>Chaining an answer into mail, chat or a database</td>
+</tr>
+<tr>
+<td>Airflow</td>
+<td><code>docs/Airflow/scripts/tda_00_execute_questions.py</code></td>
+<td>three Python tasks</td>
+<td>A batch of questions inside an existing data pipeline</td>
+</tr>
+<tr>
+<td>Flowise</td>
+<td><code>docs/Flowise/scripts/TDA Conversation Agents.json</code></td>
+<td>one <strong>Custom Function</strong> node</td>
+<td>A chat front end of your own</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three rules from guide 24 decide whether a template works:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>What breaks without it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Send <code>profile_id</code> on <strong>every</strong> call — session and query</td>
+<td>The session falls back to your <em>default</em> agent and is refused if that one is not activated</td>
+</tr>
+<tr>
+<td>Only <strong>activated</strong> agents answer over REST</td>
+<td><code>403</code> with <code>profile_not_activated</code> before anything runs</td>
+</tr>
+<tr>
+<td>Never put <code>@FIT</code> in the prompt</td>
+<td>The tag does not select the agent over REST; it is stored as part of the question</td>
+</tr>
+</tbody>
+</table></div>
+<p>None of the shipped templates puts a tag into the prompt. Several do not send <code>profile_id</code> when they open
+the session — each step below says what to set.</p>
+<blockquote>
+<p><strong>Inside the platform?</strong> A recurring question needs no external tool:
+<a href="13-schedule-a-recurring-report.html">Guide 13 · Schedule a recurring report</a> runs it with the Task
+Scheduler, and <a href="14-build-a-flow.html">Guide 14 · Build a flow</a> chains agents visually. Use n8n, Airflow or
+Flowise when the answer must travel on into systems they already connect.</p>
+</blockquote>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong> exists and its <strong>Activate for Consumption</strong> toggle is on.</li>
+<li>Your <strong>default</strong> agent (the filled star in <strong>Anatomy</strong> → <strong>Agent Profiles</strong>) is activated too — some
+  templates open their sessions for it.</li>
+<li><a href="24-drive-an-agent-from-the-rest-api.html">Guide 24</a>: you know how to create an access token and copy a
+  profile id.</li>
+<li>A running n8n, Airflow 3, or Flowise with Agentflow V2 — whichever you use. The Airflow DAG imports
+  <code>airflow.sdk</code> and needs Airflow 3; the Flowise file uses Agentflow V2's <strong>Start</strong> and <strong>Custom Function</strong> nodes.</li>
+</ul>
+<p>Everything on the Uderia side of this guide is part of the public core.</p>
+<hr>
+<h2 id="step-1-prepare-the-token-the-id-and-the-address">Step 1 · Prepare the token, the id and the address</h2>
+<ol>
+<li><strong>Token.</strong> <strong>Anatomy</strong> → <strong>Advanced</strong> → <strong>Access Token Management</strong> → <strong>Create Token</strong>. Create one token
+   per tool — <code>n8n</code>, <code>airflow</code>, <code>flowise</code> — so you can revoke one without the others. Copy each in the
+   <strong>Token Created!</strong> dialog; it is shown once.</li>
+<li><strong>Profile id.</strong> <strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Optimize</strong> → the copy icon on the <strong>@FIT</strong> card
+   (<strong>Copy Profile ID</strong>).</li>
+<li><strong>Address.</strong> Pick the base URL the <em>tool</em> uses to reach the platform:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where the tool runs</th>
+<th>Base URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On the same machine, not in a container</td>
+<td><code>http://localhost:5050</code></td>
+</tr>
+<tr>
+<td>In a container, platform on the host (Docker Desktop)</td>
+<td><code>http://host.docker.internal:5050</code></td>
+</tr>
+<tr>
+<td>In a container, platform on the host (Linux)</td>
+<td>the host's address, for example <code>http://192.168.1.100:5050</code></td>
+</tr>
+<tr>
+<td>In a container on the same Docker network as the platform's container</td>
+<td><code>http://&lt;container name&gt;:5050</code>, for example <code>http://uderia-v1-29:5050</code></td>
+</tr>
+<tr>
+<td>Anywhere else</td>
+<td>the address your reverse proxy publishes, for example <code>https://uderia.example.com</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Inside a container, <code>localhost</code> is the container itself, not your machine. A platform started with
+   <code>python -m trusted_data_agent.main</code> listens on <code>127.0.0.1</code> only; for a container on the host to reach
+   it, start it with <code>--host 0.0.0.0</code> — and keep port 5050 closed to networks you do not trust. The
+   platform's own <code>docker-compose.yml</code> already listens on <code>0.0.0.0</code> and publishes port 5050.</p>
+<ol start="4">
+<li><strong>Test from where the tool runs</strong> (inside its container, if it has one):</li>
+</ol>
+<pre class="highlight"><code class="language-bash">curl -s -o /dev/null -w '%{http_code}\n' "&lt;base URL&gt;/api/v1/auth/me" \
+  -H "Authorization: Bearer tda_..."</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> <code>200</code>. A <code>401</code> is a token problem; a connection error or a timeout is an address problem.</p>
+<h2 id="step-2-n8n-the-simple-query-workflow">Step 2 · n8n — the Simple Query workflow</h2>
+<p>The shipped workflow <strong>Uderia Simple Query</strong> (<code>simple-query-ultraclean.json</code>, seven nodes) opens a session,
+submits the question, waits eight seconds and fetches the task once. The steps below add what it lacks:
+the token, <code>profile_id</code> on the session, and a loop that waits for the answer.</p>
+<h3 id="2a-import">2a · Import</h3>
+<ol>
+<li>In n8n: open a new workflow → the <strong>⋮</strong> menu (top right) → <strong>Import from File</strong> →
+   <code>docs/n8n/workflows/simple-query-ultraclean.json</code>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The editor shows <strong>Manual Trigger</strong> → <strong>Set Config</strong> → <strong>Prepare Prompt</strong> →
+<strong>Create Session</strong> → <strong>Submit Query</strong> → <strong>Wait</strong> → <strong>Get Result</strong>.</p>
+<p>Use the <em>ultraclean</em> file. The other JSON files in that folder are earlier versions; the n8n notes
+(<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/n8n/IMPORT_STATUS.md" target="_blank" rel="noopener">IMPORT_STATUS</a>) record that the complex ones fail to open after import.</p>
+<h3 id="2b-credential">2b · Credential</h3>
+<p>Create one credential and attach it to the three HTTP Request nodes <strong>Create Session</strong>, <strong>Submit Query</strong> and
+<strong>Get Result</strong>: in each node set <strong>Authentication</strong> to the generic credential type <strong>Header Auth</strong>, and
+create (once) a credential named <code>Uderia API Token</code> with</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>Authorization</code></td>
+</tr>
+<tr>
+<td>Value</td>
+<td><code>Bearer tda_...</code> — the word <code>Bearer</code>, one space, the token</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2c-settings">2c · Settings</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Field</th>
+<th>Set to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Set Config</strong></td>
+<td><code>profile_id</code></td>
+<td>@FIT's id. If the field is missing after import, add it (type String)</td>
+</tr>
+<tr>
+<td><strong>Set Config</strong></td>
+<td><code>query</code></td>
+<td><code>How many service tickets are there per status (open, in progress, closed)?</code></td>
+</tr>
+<tr>
+<td><strong>Create Session</strong></td>
+<td>URL</td>
+<td><code>&lt;base URL&gt;/api/v1/sessions</code> (the template says <code>https://tda.uderia.com</code>)</td>
+</tr>
+<tr>
+<td><strong>Create Session</strong></td>
+<td>Send Body → JSON</td>
+<td><code>{{ { "profile_id": $json.profile_id } }}</code> (the template sends no body)</td>
+</tr>
+<tr>
+<td><strong>Submit Query</strong></td>
+<td>URL</td>
+<td><code>&lt;base URL&gt;/api/v1/sessions/{{ $json.session_id }}/query</code></td>
+</tr>
+<tr>
+<td><strong>Get Result</strong></td>
+<td>URL</td>
+<td><code>&lt;base URL&gt;/api/v1/tasks/{{ $json.task_id }}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Submit Query</strong> already sends the output of <strong>Prepare Prompt</strong> — <code>{prompt, profile_id}</code> — as its body;
+leave it as it is.</p>
+<h3 id="2d-wait-for-the-answer">2d · Wait for the answer</h3>
+<p>One eight-second wait is too short for most Optimize turns: <strong>Get Result</strong> then shows <code>"status":
+"processing"</code>. Add a loop:</p>
+<ol>
+<li>After <strong>Get Result</strong>, add an <strong>If</strong> node with one boolean condition:
+   <code>{{ ['pending', 'processing'].includes($json.status) }}</code> <em>is true</em>.</li>
+<li>Connect the If node's <strong>true</strong> output back to <strong>Wait</strong>.</li>
+<li>Leave the <strong>false</strong> output for what follows — it carries the finished task.</li>
+</ol>
+<p>The loop works because each task object carries its own <code>task_id</code>, which <strong>Get Result</strong> reads. Build the
+loop in the editor; the n8n notes record that importing workflows with loops failed.</p>
+<h3 id="2e-run">2e · Run</h3>
+<p>Press <strong>Execute Workflow</strong>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The nodes turn green; the loop runs until the If node's <strong>false</strong> output fires. Its data
+holds <code>"status": "complete"</code> and <code>result.final_answer_text</code> with <strong>35</strong> open, <strong>24</strong> in progress and
+<strong>41</strong> closed tickets — <strong>100</strong> in total. <em>(Values as of December 2026.)</em> In <strong>Reasoning</strong> a new session
+holds the turn, the question tagged <strong>Rest Call</strong>.</p>
+<p>To use the answer downstream, read <code>result.final_answer_text</code> (plain text) or <code>result.final_answer</code>
+(HTML); <code>result.turn_input_tokens</code> and <code>result.turn_output_tokens</code> carry the token counts.</p>
+<h3 id="the-other-two-n8n-templates">The other two n8n templates</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Template</th>
+<th>Change before you use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scheduled-report-ultraclean.json</code> (<strong>Daily at 8 AM</strong>)</td>
+<td>Neither request sends <code>profile_id</code>: add the Create Session body from 2c, and put <code>"profile_id"</code> into the JSON of <strong>Submit Report Query</strong> beside <code>"prompt"</code>. Replace the prompt — it asks about inventory below 10 units. Add the loop from 2d after <strong>Get Report</strong></td>
+</tr>
+<tr>
+<td><code>slack-integration-ultraclean.json</code> (webhook <code>uderia-slack</code>)</td>
+<td>The same <code>profile_id</code> changes. The body of <strong>Submit Query</strong> is built by pasting the Slack text into a JSON string, which breaks on a quotation mark: use <code>{{ { "prompt": $('Parse Slack Command').item.json.prompt, "profile_id": "&lt;FIT id&gt;" } }}</code>. The webhook answers only after the turn, while Slack expects a slash command's reply within three seconds — reply at once and post the answer later to the <code>responseUrl</code> the parse node keeps</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-3-airflow-the-question-list-dag">Step 3 · Airflow — the question-list DAG</h2>
+<p>The DAG <code>tda_00_execute_questions</code> reads <code>questions.txt</code>, opens one session, and asks the questions one
+after another in that session — so a later question can build on an earlier one.</p>
+<h3 id="3a-install">3a · Install</h3>
+<p>Copy both files into your Airflow <code>dags</code> folder, side by side:</p>
+<ul>
+<li><code>docs/Airflow/scripts/tda_00_execute_questions.py</code></li>
+<li><code>docs/Airflow/scripts/questions.txt</code></li>
+</ul>
+<p>Replace the contents of <code>questions.txt</code> (one question per line; <code>#</code> starts a comment):</p>
+<pre class="highlight"><code class="language-text"># @FIT — sales of the demo database
+How many sales were recorded in 2023, and what was their total amount?
+Which month had the highest total?</code></pre>
+<h3 id="3b-connection-and-variables">3b · Connection and Variables</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Airflow item</th>
+<th>Key</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connection (<strong>Admin</strong> → <strong>Connections</strong>)</td>
+<td>Connection Id <code>tda_api_conn</code></td>
+<td><strong>Host</strong>: the full base URL with its scheme, for example <code>http://localhost:5050</code>. The DAG uses the Host field as typed and adds <code>/api/v1/…</code></td>
+</tr>
+<tr>
+<td>Variable (<strong>Admin</strong> → <strong>Variables</strong>)</td>
+<td><code>tda_api_key</code></td>
+<td>the access token — required</td>
+</tr>
+<tr>
+<td>Variable</td>
+<td><code>tda_profile_id</code></td>
+<td>@FIT's id — sent as <code>profile_id</code> with every question</td>
+</tr>
+<tr>
+<td>Variable</td>
+<td><code>tda_session_id</code></td>
+<td>leave unset: each run opens a new session. Set it to an existing session id to continue that session across runs</td>
+</tr>
+</tbody>
+</table></div>
+<p>The DAG opens its session <strong>without</strong> <code>profile_id</code>, so it is checked against your default agent: keep the
+default activated (it is, if you set it with the star). With <code>tda_session_id</code> set, no session is opened.</p>
+<h3 id="3c-run">3c · Run</h3>
+<p>Wait until the scheduler has parsed the DAG (the questions are read at parse time), then trigger
+<code>tda_00_execute_questions</code>. It has no schedule of its own (<code>schedule=None</code>); add one when it works.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The run shows <code>get_api_key</code> → <code>get_or_create_session</code> → <code>submit_Q1</code> → <code>wait_for_Q1</code> →
+<code>submit_Q2</code> → <code>wait_for_Q2</code>, all green. The log of <code>wait_for_Q1</code> ends with <code>RESULT:</code> and the task result:
+its <code>final_answer_text</code> gives <strong>100</strong> sales totalling <strong>90,801.15</strong>; <code>wait_for_Q2</code> names <strong>October</strong> with
+<strong>15,116.94</strong>. <em>(Values as of December 2026.)</em> Both turns are in one session in <strong>Reasoning</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Know this</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wait_for_Q…</code> fails on status <code>error</code> or <code>cancelled</code></td>
+<td>The task raises <em>TDA Task failed with status: …</em>; the reason is in <strong>Reasoning</strong>, or in <code>result.error</code></td>
+</tr>
+<tr>
+<td>The poll has no time limit</td>
+<td>A stuck turn holds its worker. Set an Airflow <code>execution_timeout</code>, or cancel the turn (<code>POST /api/v1/tasks/&lt;task_id&gt;/cancel</code>)</td>
+</tr>
+<tr>
+<td>The session and submit tasks print each request's headers to the task log</td>
+<td>The <code>Authorization</code> header is among them. Airflow normally masks the values of Variables whose names look secret, such as <code>tda_api_key</code> — check one log before you share logs, and use a token made for Airflow alone</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-4-flowise-the-tda-conversation-agent-flow">Step 4 · Flowise — the TDA Conversation agent flow</h2>
+<p>The flow has four nodes: <strong>Start</strong> → <strong>TDA Request</strong> (session, query, poll every 2 seconds for up to 12
+minutes) → <strong>Response Extractor</strong> → <strong>Formatter</strong>, which writes the chat reply.</p>
+<h3 id="4a-import">4a · Import</h3>
+<p>Create a new agent flow in Flowise and load <code>docs/Flowise/scripts/TDA Conversation Agents.json</code> into it
+(the flow's settings menu offers loading from a file).</p>
+<p><strong class="checkpoint">Checkpoint</strong> The canvas shows the four nodes in a row.</p>
+<h3 id="4b-flow-state">4b · Flow State</h3>
+<p>Open the <strong>Start</strong> node. Its Flow State holds four keys; set them all — the file ships with values from
+another installation:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Shipped value</th>
+<th>Set to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseUrl</code></td>
+<td><code>http://localhost:5050</code></td>
+<td>your base URL from step 1</td>
+</tr>
+<tr>
+<td><code>apiToken</code></td>
+<td>empty</td>
+<td>the access token (<code>tda_...</code>), without <code>Bearer</code> — the flow adds it</td>
+</tr>
+<tr>
+<td><code>sessionId</code></td>
+<td>a session id of another installation</td>
+<td>a session <strong>you open for @FIT</strong> — see below</td>
+</tr>
+<tr>
+<td><code>profileId</code></td>
+<td><code>profile-1763993711628-vvbh23q09</code></td>
+<td>@FIT's id</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Open the session yourself.</strong> When <code>sessionId</code> is empty, <strong>TDA Request</strong> opens one with a JSON
+<code>Content-Type</code> header but no body; the platform cannot read that request and answers <code>500</code>
+<em>Failed to create session.</em> Open the session with one call instead — this also names @FIT, which the flow
+would not:</p>
+<pre class="highlight"><code class="language-bash">curl -s -X POST "&lt;base URL&gt;/api/v1/sessions" \
+  -H "Authorization: Bearer tda_..." -H "Content-Type: application/json" \
+  -d '{"profile_id": "&lt;FIT id&gt;"}'</code></pre>
+<p>Put the returned <code>session_id</code> into <code>sessionId</code>. Every chat message now goes to that session, with
+<code>profile_id</code> = @FIT's id — so a follow-up question knows the earlier ones.</p>
+<p><em>Alternative:</em> in your imported copy, give the session request in <strong>TDA Request</strong> a body — after
+<code>headers: HEADERS</code> in the <code>POST /api/v1/sessions</code> call, add
+<code>, body: JSON.stringify({ profile_id: $profileId })</code> — and leave <code>sessionId</code> empty. Each message then opens
+its own session for @FIT.</p>
+<h3 id="4c-chat">4c · Chat</h3>
+<p>Save the flow, open its chat and ask:</p>
+<pre class="highlight"><code class="language-text">Which customer has the highest total purchase amount?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The reply begins <strong>Answer:</strong> and names <strong>Mikhail Smirnov</strong> with <strong>6,999.00</strong> (a single
+purchase), followed by <strong>Key Observations</strong> and <strong>Synthesis</strong> where the agent wrote them. <em>(Values as of
+December 2026.)</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Know this</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The reply is built from the turn's spoken-summary fields (<code>result.tts_payload</code>)</td>
+<td>An Optimize turn that ends in a final report fills them. For other agents, or a turn without one, the reply is <strong>empty</strong>: in <strong>Response Extractor</strong>, use <code>result.final_answer_text</code> as <code>direct_answer</code> when <code>tts_payload</code> is missing</td>
+</tr>
+<tr>
+<td>An error also shows as an empty reply</td>
+<td><strong>TDA Request</strong> returns <code>{error: "Error: …"}</code>, which the Formatter does not print. Open the execution details of <strong>TDA Request</strong> to read it</td>
+</tr>
+<tr>
+<td>A session the flow opens is not kept</td>
+<td>The flow does not write a new session id back to the Flow State, so with the alternative above each message starts afresh</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-5-clean-up">Step 5 · Clean up</h2>
+<p>For every token you no longer need: <strong>Anatomy</strong> → <strong>Advanced</strong> → <strong>Access Token Management</strong> → <strong>Revoke</strong>.
+A workflow that still uses it fails with <code>401</code> on its first call.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The revoked cards show a <strong>Revoked</strong> badge.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="26:1"> <span><code>curl … /api/v1/auth/me</code> from where the tool runs answered <code>200</code>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="26:2"> <span>n8n: the loop ended on <code>complete</code>; <code>result.final_answer_text</code> gave <strong>35</strong> / <strong>24</strong> / <strong>41</strong> tickets.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="26:3"> <span>Airflow: <code>wait_for_Q1</code> logged <strong>100</strong> sales and <strong>90,801.15</strong>; <code>wait_for_Q2</code> named <strong>October</strong>, in the same session.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="26:4"> <span>Flowise: the chat answered <strong>Mikhail Smirnov</strong>, <strong>6,999.00</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="26:5"> <span>Every turn appears in <strong>Reasoning</strong>, its question tagged <strong>Rest Call</strong>, run by @FIT.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="26:6"> <span>No prompt contains <code>@FIT</code>; <code>profile_id</code> carries the agent.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>401</code> <code>{"error": "Authentication required"}</code></td>
+<td>No <code>Authorization</code> header, a missing <code>Bearer</code>, or an expired or revoked token</td>
+<td>n8n: check the credential's value; Airflow: <code>tda_api_key</code>; Flowise: <code>apiToken</code> without <code>Bearer</code></td>
+</tr>
+<tr>
+<td><code>403</code> with <code>profile_not_activated</code> on <strong>session</strong> creation</td>
+<td>The template opened the session without <code>profile_id</code>, and your default agent is not activated</td>
+<td>n8n: add the Create Session body (2c). Airflow: activate the default agent, or make @FIT the default with the star</td>
+</tr>
+<tr>
+<td><code>403</code> with <code>profile_not_activated</code> on the <strong>query</strong></td>
+<td>@FIT is not activated</td>
+<td>Switch on <strong>Activate for Consumption</strong> on its card</td>
+</tr>
+<tr>
+<td><code>403</code> with <code>profile_not_found</code></td>
+<td>The id is not one of the token user's agents — for example the Flowise file's shipped <code>profileId</code></td>
+<td>Copy @FIT's id again (step 1)</td>
+</tr>
+<tr>
+<td><code>400</code> <em>No default profile configured for this user. …</em></td>
+<td>The session was opened without <code>profile_id</code> and the token's user has no default agent</td>
+<td>Send <code>profile_id</code>, or set a default with the star</td>
+</tr>
+<tr>
+<td><code>404</code> <em>Session '…' not found.</em></td>
+<td>A reused session id that does not exist for this user — Flowise's shipped <code>sessionId</code>, or a stale <code>tda_session_id</code></td>
+<td>Clear it</td>
+</tr>
+<tr>
+<td>Connection refused, or a timeout</td>
+<td>The tool cannot reach the base URL — <code>localhost</code> inside a container, or the platform listening on <code>127.0.0.1</code></td>
+<td>Step 1, the address table</td>
+</tr>
+<tr>
+<td>n8n <strong>Get Result</strong> shows <code>"status": "processing"</code></td>
+<td>One fixed wait, no loop</td>
+<td>Add the loop (2d)</td>
+</tr>
+<tr>
+<td>The status ends <code>error</code>, <code>result.error</code> begins <em>Rate limit exceeded:</em> or <em>Token quota exceeded:</em></td>
+<td>The token user's consumption limit was reached</td>
+<td>Wait, or ask an administrator: <strong>Administration</strong> → <strong>Quotas</strong></td>
+</tr>
+<tr>
+<td>The answer is about another database or agent</td>
+<td>No <code>profile_id</code> on the query: the default agent answered</td>
+<td>Set the profile id (n8n <strong>Set Config</strong>, Airflow <code>tda_profile_id</code>, Flowise <code>profileId</code>)</td>
+</tr>
+<tr>
+<td>The question shows <code>@FIT</code> in <strong>Reasoning</strong></td>
+<td>A tag was typed into the prompt</td>
+<td>Remove it; <code>profile_id</code> selects the agent</td>
+</tr>
+<tr>
+<td>Flowise answers with nothing</td>
+<td>An error, or a turn without <code>tts_payload</code></td>
+<td>Step 4c, the table</td>
+</tr>
+<tr>
+<td>Flowise: <strong>TDA Request</strong> output reads <em>Session Create Failed: … Failed to create session.</em></td>
+<td><code>sessionId</code> is empty, and the flow's session request has a JSON header but no body</td>
+<td>Open the session yourself, or add the body (step 4b)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Three-call pattern</strong> — open a session, submit a question, poll the task until it is final; every tool here
+  is a different place to put those calls.</li>
+<li><strong>Access token</strong> — one per tool, revocable one by one.</li>
+<li><strong><code>profile_id</code></strong> — the agent choice; sent with the session and with every question.</li>
+<li><strong>Base URL</strong> — the platform's address <em>as the tool sees it</em>; inside a container that is not <code>localhost</code>.</li>
+<li><strong>Activation firewall</strong> — only activated agents answer, the default agent included when a session is
+  opened without <code>profile_id</code>.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/n8n/README.md" target="_blank" rel="noopener">n8n integration notes</a> · <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Airflow/Airflow.md" target="_blank" rel="noopener">Airflow DAG</a> · <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Flowise/Flowise.md" target="_blank" rel="noopener">Flowise flow</a></td>
+<td>Node-by-node descriptions of the templates. Where they differ from this guide, this guide follows the code — see the gaps above</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/RestAPI/restAPI.md" target="_blank" rel="noopener">REST API reference</a></td>
+<td>Every endpoint the templates could call next, including <code>POST /api/v1/tasks/&lt;task_id&gt;/cancel</code></td>
+</tr>
+<tr>
+<td><a href="25-use-the-uderia-platform-as-an-mcp-server.html">Guide 25 · Use the Uderia platform as an MCP server</a></td>
+<td>Let an assistant call @FIT as a tool instead of a workflow</td>
+</tr>
+<tr>
+<td><a href="13-schedule-a-recurring-report.html">Guide 13 · Schedule a recurring report</a></td>
+<td>The same recurring question, run by the platform itself</td>
+</tr>
+<tr>
+<td><a href="30-quotas-rate-limits-and-cost-tracking.html">Guide 30 · Quotas, rate limits and cost tracking</a></td>
+<td>What automated turns cost, and how limits are set per user</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="25-use-the-uderia-platform-as-an-mcp-server.html"><span>Previous</span>25 · Use the Uderia platform as an MCP server</a><a class="next" href="27-add-a-tool-without-forking-the-mcp-server.html"><span>Next</span>27 · Add a tool without forking the MCP server</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/26-automate-with-n8n-airflow-or-flowise.md" target="_blank" rel="noopener"><code>docs/guides/howto/26-automate-with-n8n-airflow-or-flowise.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

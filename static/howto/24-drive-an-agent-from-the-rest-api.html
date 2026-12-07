@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24 · Drive an agent from the REST API — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">24 · Drive an agent from the REST API</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 24 · Track 6 — Integration and automation · about 20 minutes</p>
+    <h1>Drive an agent from the REST API</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-copy-fits-profile-id" class="lvl-2">Step 1 · Copy @FIT&#x27;s profile id</a><a href="#step-2-create-an-access-token" class="lvl-2">Step 2 · Create an access token</a><a href="#step-3-open-a-session" class="lvl-2">Step 3 · Open a session</a><a href="#step-4-submit-a-question" class="lvl-2">Step 4 · Submit a question</a><a href="#step-5-poll-the-task" class="lvl-2">Step 5 · Poll the task</a><a href="#step-6-read-the-answer-and-the-token-counts" class="lvl-2">Step 6 · Read the answer and the token counts</a><a href="#step-7-ask-a-follow-up-in-the-same-session" class="lvl-2">Step 7 · Ask a follow-up in the same session</a><a href="#step-8-script-it" class="lvl-2">Step 8 · Script it</a><a href="#bash" class="lvl-3">Bash</a><a href="#python" class="lvl-3">Python</a><a href="#step-9-revoke-the-token-when-you-are-done" class="lvl-2">Step 9 · Revoke the token when you are done</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>a long-lived <strong>access token</strong> for scripts, and know when a short-lived <strong>JWT</strong> is the better choice;</li>
+<li>asked <strong>@FIT</strong> a question from the command line — session, query, poll, answer;</li>
+<li>read the <strong>answer text</strong> and the <strong>token counts</strong> out of the task result;</li>
+<li>asked a <strong>follow-up</strong> in the same session;</li>
+<li>one <strong>bash script</strong> and one <strong>Python script</strong> you can copy, and know how to <strong>revoke</strong> the token.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Copy @FIT&#x27;s id] --&gt; B[2 · Create a token]
+    B --&gt; C[3 · Open a session]
+    C --&gt; D[4 · Submit a question]
+    D --&gt; E[5 · Poll the task]
+    E --&gt; F[6 · Read the answer]
+    F --&gt; G[7 · Follow up]
+    G --&gt; H[8 · Script it]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>A REST turn is the same turn you run in <strong>Reasoning</strong> — same agent, same plan, same tools, same checks.
+Only the delivery differs: the platform does not stream it to you, it runs it as a <strong>background task</strong>
+that you poll.</p>
+<pre class="mermaid">sequenceDiagram
+    participant S as Your script
+    participant P as Uderia platform
+    S-&gt;&gt;P: POST /api/v1/sessions  {profile_id}
+    P--&gt;&gt;S: 201 {session_id}
+    S-&gt;&gt;P: POST /api/v1/sessions/&lt;session_id&gt;/query  {prompt, profile_id}
+    P--&gt;&gt;S: 202 {task_id, status_url}
+    loop every few seconds
+        S-&gt;&gt;P: GET /api/v1/tasks/&lt;task_id&gt;
+        P--&gt;&gt;S: {status: &quot;processing&quot;, ...}
+    end
+    P--&gt;&gt;S: {status: &quot;complete&quot;, result: {final_answer_text, ...}}</pre>
+<p>Three rules shape everything that follows:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>profile_id</code> selects the agent</td>
+<td>Send it on <strong>every</strong> call. Without it the platform uses your <em>default</em> agent, not the session's</td>
+</tr>
+<tr>
+<td>Only an <strong>activated</strong> agent answers over REST</td>
+<td>An agent that is not activated is refused with <code>403</code> before anything runs</td>
+</tr>
+<tr>
+<td>The prompt is sent as written</td>
+<td>Never put <code>@FIT</code> in it — see step 4</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong> exists and its <strong>Activate for Consumption</strong>
+  toggle is on.</li>
+<li>The platform runs at <code>http://localhost:5050</code> (otherwise, replace that address throughout).</li>
+<li><code>curl</code> and <code>python3</code> on the machine that runs the scripts. The Python example in step 8 also needs
+  <code>httpx</code> (<code>pip install httpx</code>; it is already installed wherever the Uderia platform is).</li>
+</ul>
+<p>Everything in this guide is part of the public core.</p>
+<hr>
+<h2 id="step-1-copy-fits-profile-id">Step 1 · Copy @FIT's profile id</h2>
+<p>The API names an agent by its <strong>profile id</strong>, not by its tag.</p>
+<ol>
+<li>Open <strong>Anatomy</strong> → <strong>Agent Profiles</strong> → the <strong>Optimize</strong> tab.</li>
+<li>On the <strong>@FIT</strong> card, press the small copy icon right of the purple tag (tooltip <strong>Copy Profile ID</strong>).</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A notification reads <em>Profile ID copied: profile-…</em>. Keep the id at hand.</p>
+<blockquote>
+<p>A script can also look the id up itself: <code>GET /api/v1/profiles</code> lists your agents (<code>id</code>, <code>tag</code>, …) and,
+in <code>active_for_consumption_profile_ids</code>, which of them are activated. The script in step 8 does exactly
+that, so the id never goes stale in a script.</p>
+</blockquote>
+<h2 id="step-2-create-an-access-token">Step 2 · Create an access token</h2>
+<p>Every call carries a bearer token in the <code>Authorization</code> header. There are two kinds:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Access token</th>
+<th>JWT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Looks like</td>
+<td><code>tda_</code> followed by 32 characters</td>
+<td>a long <code>eyJ…</code> string</td>
+</tr>
+<tr>
+<td>Get it from</td>
+<td><strong>Anatomy</strong> → <strong>Advanced</strong> → <strong>Access Token Management</strong></td>
+<td><code>POST /api/v1/auth/login</code> with username and password</td>
+</tr>
+<tr>
+<td>Lives</td>
+<td>30 days to 1 year, or <strong>Never</strong> expires — you choose (default 90 days)</td>
+<td>24 hours (<code>TDA_JWT_EXPIRY_HOURS</code>)</td>
+</tr>
+<tr>
+<td>Revoke</td>
+<td>one click, per token</td>
+<td>no per-token revoke; it expires</td>
+</tr>
+<tr>
+<td>Use for</td>
+<td>scripts, schedulers, other systems</td>
+<td>a quick manual test</td>
+</tr>
+</tbody>
+</table></div>
+<p>Create the access token:</p>
+<ol>
+<li>Open <strong>Anatomy</strong> → the <strong>Advanced</strong> tab. Scroll to <strong>Access Token Management</strong>.</li>
+<li>Press <strong>Create Token</strong>.</li>
+<li><strong>Token Name</strong>: <code>fit-script</code>. <strong>Expiration</strong>: keep <strong>90 days</strong>.</li>
+<li>Press <strong>Create Token</strong>. The <strong>Token Created!</strong> dialog shows the token once.</li>
+<li>Press <strong>Copy</strong>, then <strong>Close</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The list shows a <strong>fit-script</strong> card with an <strong>Active</strong> badge, its first characters
+(<code>tda_…</code>), <strong>Last Used:</strong> <em>Never</em> and <strong>Uses:</strong> <em>0</em>.</p>
+<blockquote>
+<p><strong>Copy your token now.</strong> The platform stores only a hash of it; it can never be shown again. Treat it like
+a password: whoever holds it acts as you. Keep it out of source code — the scripts below read it from an
+environment variable.</p>
+</blockquote>
+<p>Put both values into your shell:</p>
+<pre class="highlight"><code class="language-bash">export UDERIA_URL="http://localhost:5050"
+export UDERIA_TOKEN="tda_..."                 # the token from step 2
+export FIT_PROFILE_ID="profile-..."           # the id from step 1</code></pre>
+<p><em>Alternative — a JWT for a quick test:</em></p>
+<pre class="highlight"><code class="language-bash">export UDERIA_TOKEN=$(curl -s -X POST "$UDERIA_URL/api/v1/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"username": "admin", "password": "&lt;your password&gt;"}' \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')</code></pre>
+<h2 id="step-3-open-a-session">Step 3 · Open a session</h2>
+<p>A session is one conversation. It holds the history that lets a later question say <em>"those"</em>.</p>
+<pre class="highlight"><code class="language-bash">curl -s -X POST "$UDERIA_URL/api/v1/sessions" \
+  -H "Authorization: Bearer $UDERIA_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"profile_id\": \"$FIT_PROFILE_ID\"}"</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The platform answers <code>201</code> with the new session's id:</p>
+<pre class="highlight"><code class="language-json">{"session_id": "…"}</code></pre>
+<p>The session also appears in the session list of <strong>Reasoning</strong>, if you have it open. Keep the id:</p>
+<pre class="highlight"><code class="language-bash">export SESSION_ID="…"</code></pre>
+<blockquote>
+<p><strong>Why <code>profile_id</code> here too.</strong> Without it the session is opened for your <em>default</em> agent — and is refused
+if that agent is not activated. (The star activates the agent it makes the default, and the UI will not
+deactivate the default; this bites when the default was set another way, for example over REST.) Naming the agent removes the guesswork.</p>
+</blockquote>
+<h2 id="step-4-submit-a-question">Step 4 · Submit a question</h2>
+<pre class="highlight"><code class="language-bash">curl -s -X POST "$UDERIA_URL/api/v1/sessions/$SESSION_ID/query" \
+  -H "Authorization: Bearer $UDERIA_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"prompt\": \"How many sales were recorded in 2023, and what was their total amount?\",
+       \"profile_id\": \"$FIT_PROFILE_ID\"}"</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The platform answers <code>202</code> at once — the turn now runs in the background:</p>
+<pre class="highlight"><code class="language-json">{"status_url": "/api/v1/tasks/…", "task_id": "…"}</code></pre>
+<pre class="highlight"><code class="language-bash">export TASK_ID="…"</code></pre>
+<blockquote>
+<p><strong>Never write <code>@FIT</code> in the prompt.</strong> In the chat, the question box removes a leading <code>@TAG</code> and turns it
+into the agent choice. The REST API does neither: <code>profile_id</code> alone selects the agent, and the prompt is
+taken exactly as sent. A tag left in it does not choose @FIT — the turn runs on whichever agent
+<code>profile_id</code> (or your default) names — and the text <code>@FIT …</code> is stored as the question, embedded for
+retrieval (so a different set of stored examples comes back) and shown in the chat beside the agent's own
+badge. Send the bare question.</p>
+</blockquote>
+<h2 id="step-5-poll-the-task">Step 5 · Poll the task</h2>
+<pre class="highlight"><code class="language-bash">curl -s "$UDERIA_URL/api/v1/tasks/$TASK_ID" -H "Authorization: Bearer $UDERIA_TOKEN" \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])'</code></pre>
+<p>Repeat every few seconds until the status is final:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>status</code></th>
+<th>Meaning</th>
+<th>Final?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pending</code></td>
+<td>Accepted, not started</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>processing</code></td>
+<td>The turn is running</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>complete</code></td>
+<td>The turn produced an answer</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>The turn stopped without an answer; <code>result.error</code> says why</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>cancelled</code></td>
+<td>Someone cancelled it (<code>POST /api/v1/tasks/&lt;task_id&gt;/cancel</code>)</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> After a few seconds to a minute — depending on the model — the status reads <code>complete</code>.</p>
+<blockquote>
+<p>A finished task is kept for 24 hours (<code>TDA_TASK_RETENTION_HOURS</code>), then a poll returns <code>404</code>. The answer
+itself stays in the session.</p>
+</blockquote>
+<h2 id="step-6-read-the-answer-and-the-token-counts">Step 6 · Read the answer and the token counts</h2>
+<p>The task is a JSON object. The parts you need:</p>
+<pre class="highlight"><code class="language-text">{
+  "task_id": "…",
+  "session_id": "…",
+  "status": "complete",
+  "result": {
+    "final_answer_text": "…",     the answer as plain text
+    "final_answer": "…",          the same answer as HTML, as the chat shows it
+    "turn_id": 1,                 the turn's number in the session
+    "turn_input_tokens": …,       tokens sent to the LLM in this turn
+    "turn_output_tokens": …,      tokens received
+    "duration_ms": …,
+    "collected_data": …,          the rows the tools returned
+    "execution_trace": [ … ],     every tool call, with its arguments
+    "checks": …                   the answer checks that ran
+  },
+  "events": [ … ],                the same steps Live Status shows, in order
+  "intermediate_data": [ … ]      each successful tool result: {tool_name, data}
+}</code></pre>
+<pre class="highlight"><code class="language-bash">curl -s "$UDERIA_URL/api/v1/tasks/$TASK_ID" -H "Authorization: Bearer $UDERIA_TOKEN" \
+  | python3 -c '
+import json, sys
+r = json.load(sys.stdin)["result"]
+print(r["final_answer_text"])
+print("tokens in/out:", r["turn_input_tokens"], "/", r["turn_output_tokens"])'</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The answer says <strong>100</strong> sales with a total of <strong>90,801.15</strong>, followed by the token line.
+<em>(Values as of December 2026. All demo sales are from 2023.)</em></p>
+<p>The <code>events</code> list also carries a <code>token_update</code> event after each LLM call; its <code>total_input</code> and
+<code>total_output</code> are the session's running totals.</p>
+<h2 id="step-7-ask-a-follow-up-in-the-same-session">Step 7 · Ask a follow-up in the same session</h2>
+<p>Reuse <code>SESSION_ID</code>; send <code>profile_id</code> again.</p>
+<pre class="highlight"><code class="language-bash">curl -s -X POST "$UDERIA_URL/api/v1/sessions/$SESSION_ID/query" \
+  -H "Authorization: Bearer $UDERIA_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"prompt\": \"Which month had the highest total?\", \"profile_id\": \"$FIT_PROFILE_ID\"}"</code></pre>
+<p>Poll the new <code>task_id</code> as in step 5.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The answer names <strong>October</strong>, with <strong>15,116.94</strong> from 10 sales, and <code>result.turn_id</code> is
+<code>2</code>. April follows with 14,414.94. <em>(Values as of December 2026.)</em></p>
+<p>Open the session in <strong>Reasoning</strong>: both turns are there — each question carries a <strong>Rest Call</strong> tag — with
+the full trace in Live Status.</p>
+<h2 id="step-8-script-it">Step 8 · Script it</h2>
+<h3 id="bash">Bash</h3>
+<p>Save as <code>ask-fit.sh</code>, then run <code>bash ask-fit.sh</code> — or pass your own questions:
+<code>bash ask-fit.sh "first question" "follow-up"</code>. It needs only <code>curl</code> and <code>python3</code>, and finds @FIT's id
+by its tag.</p>
+<pre class="highlight"><code class="language-bash">#!/usr/bin/env bash
+# ask-fit.sh — ask an activated agent a question and a follow-up over the REST API.
+set -euo pipefail
+
+BASE="${UDERIA_URL:-http://localhost:5050}"
+TOKEN="${UDERIA_TOKEN:?Set UDERIA_TOKEN to your access token (tda_...)}"
+TAG="${AGENT_TAG:-FIT}"
+Q1="${1:-How many sales were recorded in 2023, and what was their total amount?}"
+Q2="${2:-Which month had the highest total?}"
+
+# call METHOD PATH [JSON] — prints the response body; stops the script on HTTP 400 and above
+call() {
+  local args=(-sS -w '\n%{http_code}' -X "$1" "$BASE$2"
+              -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json")
+  if [ $# -ge 3 ]; then args+=(-d "$3"); fi
+  local out code
+  out=$(curl "${args[@]}")
+  code=${out##*$'\n'}
+  out=${out%$'\n'*}
+  if [ "$code" -ge 400 ]; then
+    echo "HTTP $code on $1 $2: $out" &gt;&amp;2
+    exit 1
+  fi
+  printf '%s' "$out"
+}
+
+# 0 · the token is valid (401 otherwise)
+call GET /api/v1/auth/me &gt; /dev/null
+
+# 1 · the agent's profile id, looked up by its tag (and refused if it is not activated)
+profiles=$(call GET /api/v1/profiles)
+PROFILE_ID=$(printf '%s' "$profiles" | python3 -c '
+import json, sys
+d = json.load(sys.stdin); tag = sys.argv[1].lstrip("@").upper()
+p = next((p for p in d["profiles"] if (p.get("tag") or "").upper() == tag), None)
+if p is None:
+    sys.exit("No agent tagged @" + tag)
+if p["id"] not in (d.get("active_for_consumption_profile_ids") or []):
+    sys.exit("@" + tag + " is not activated: Anatomy &gt; Agent Profiles &gt; Activate for Consumption")
+print(p["id"])' "$TAG")
+
+# 2 · a session for that agent
+resp=$(call POST /api/v1/sessions "{\"profile_id\": \"$PROFILE_ID\"}")
+SESSION_ID=$(printf '%s' "$resp" | python3 -c 'import json,sys; print(json.load(sys.stdin)["session_id"])')
+echo "Session $SESSION_ID on @$TAG" &gt;&amp;2
+
+# 3 · ask: submit, poll until final, print the answer and the token counts
+ask() {
+  local body resp task_id task status deadline
+  body=$(python3 -c 'import json,sys; print(json.dumps({"prompt": sys.argv[1], "profile_id": sys.argv[2]}))' \
+         "$1" "$PROFILE_ID")
+  resp=$(call POST "/api/v1/sessions/$SESSION_ID/query" "$body")
+  task_id=$(printf '%s' "$resp" | python3 -c 'import json,sys; print(json.load(sys.stdin)["task_id"])')
+  echo "Q: $1" &gt;&amp;2
+  deadline=$((SECONDS + 600))
+  while :; do
+    task=$(call GET "/api/v1/tasks/$task_id")
+    status=$(printf '%s' "$task" | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])')
+    case "$status" in complete|error|cancelled) break ;; esac
+    if [ "$SECONDS" -ge "$deadline" ]; then echo "Gave up waiting for task $task_id" &gt;&amp;2; exit 1; fi
+    sleep 3
+  done
+  printf '%s' "$task" | python3 -c '
+import json, sys
+t = json.load(sys.stdin); r = t.get("result") or {}
+if t["status"] != "complete":
+    sys.exit("Task " + t["status"] + ": " + str(r.get("error") or r.get("message")))
+print(r.get("final_answer_text") or "")
+print("[turn %s · tokens in/out %s / %s]\n" % (r.get("turn_id"), r.get("turn_input_tokens"), r.get("turn_output_tokens")))'
+}
+
+ask "$Q1"
+ask "$Q2"</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The script prints the session id, then each question with its answer — 100 sales and
+90,801.15; then October — and a token line per turn.</p>
+<h3 id="python">Python</h3>
+<p>The same flow with <code>httpx</code>. Save as <code>ask_fit.py</code> and run <code>python3 ask_fit.py</code>.</p>
+<pre class="highlight"><code class="language-python">"""ask_fit.py — ask an activated agent a question and a follow-up over the REST API."""
+import os
+import sys
+import time
+
+import httpx
+
+BASE = os.environ.get("UDERIA_URL", "http://localhost:5050")
+TOKEN = os.environ["UDERIA_TOKEN"]
+PROFILE_ID = os.environ["FIT_PROFILE_ID"]
+
+client = httpx.Client(base_url=BASE, timeout=60,
+                      headers={"Authorization": f"Bearer {TOKEN}"})
+
+
+def check(resp: httpx.Response) -&gt; dict:
+    if resp.status_code &gt;= 400:
+        sys.exit(f"HTTP {resp.status_code} on {resp.request.method} {resp.request.url.path}: {resp.text}")
+    return resp.json()
+
+
+def ask(session_id: str, question: str, timeout_s: int = 600) -&gt; dict:
+    task_id = check(client.post(f"/api/v1/sessions/{session_id}/query",
+                                json={"prompt": question, "profile_id": PROFILE_ID}))["task_id"]
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() &lt; deadline:
+        task = check(client.get(f"/api/v1/tasks/{task_id}"))
+        if task["status"] in ("complete", "error", "cancelled"):
+            return task
+        time.sleep(3)
+    sys.exit(f"Gave up waiting for task {task_id}")
+
+
+session_id = check(client.post("/api/v1/sessions", json={"profile_id": PROFILE_ID}))["session_id"]
+
+for question in ("How many sales were recorded in 2023, and what was their total amount?",
+                 "Which month had the highest total?"):
+    task = ask(session_id, question)
+    result = task.get("result") or {}
+    if task["status"] != "complete":
+        sys.exit(f"Task {task['status']}: {result.get('error') or result.get('message')}")
+    print(f"Q: {question}\n{result.get('final_answer_text')}")
+    print(f"[turn {result.get('turn_id')} · tokens in/out "
+          f"{result.get('turn_input_tokens')} / {result.get('turn_output_tokens')}]\n")</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The same two answers as the bash script.</p>
+<h2 id="step-9-revoke-the-token-when-you-are-done">Step 9 · Revoke the token when you are done</h2>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Advanced</strong> → <strong>Access Token Management</strong>.</li>
+<li>On the <strong>fit-script</strong> card, press <strong>Revoke</strong>, and confirm in the <strong>Revoke Access Token</strong> dialog.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The card shows a <strong>Revoked</strong> badge and a <strong>Revoked:</strong> date. The token stays in the list as
+an audit record, and it no longer signs you in: <code>POST /api/v1/sessions</code> with it answers <code>401</code>.</p>
+<p>From a script: <code>GET /api/v1/auth/tokens</code> lists your tokens with their <code>id</code>;
+<code>DELETE /api/v1/auth/tokens/&lt;id&gt;</code> revokes one.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="24:1"> <span>An <strong>Active</strong> access token named <strong>fit-script</strong> was listed under <strong>Access Token Management</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="24:2"> <span><code>POST /api/v1/sessions</code> answered <code>201</code> with a <code>session_id</code>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="24:3"> <span><code>POST …/query</code> answered <code>202</code> with a <code>task_id</code>; the task reached <code>complete</code>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="24:4"> <span>The first answer gave <strong>100</strong> sales and <strong>90,801.15</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="24:5"> <span>The follow-up named <strong>October</strong> — the session carried the context.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="24:6"> <span>Both turns appear in <strong>Reasoning</strong>, each question tagged <strong>Rest Call</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="24:7"> <span>After <strong>Revoke</strong>, the token is refused with <code>401</code>.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>401</code> <code>{"error": "Authentication required"}</code> when opening a session</td>
+<td>Missing, mistyped, expired or revoked token; or no <code>Bearer</code> before it</td>
+<td>Check the <code>Authorization: Bearer …</code> header; create a new token (step 2)</td>
+</tr>
+<tr>
+<td><code>403</code>, <code>"code": "profile_not_activated"</code></td>
+<td>The agent is not activated. The body names it: <em>Profile @FIT is not activated and cannot be used via the API. …</em></td>
+<td>Switch on <strong>Activate for Consumption</strong> on the card (guide 04, step 2). If it flips back off, a test failed</td>
+</tr>
+<tr>
+<td><code>403</code>, <code>"code": "profile_not_found"</code></td>
+<td>The <code>profile_id</code> is not one of <em>your</em> agents — a typo, or an id from another account</td>
+<td>Copy the id again (step 1)</td>
+</tr>
+<tr>
+<td><code>403</code> although you never sent a <code>profile_id</code></td>
+<td>The call fell back to your default agent, which is not activated</td>
+<td>Send <code>profile_id</code> on every call</td>
+</tr>
+<tr>
+<td><code>400</code> <code>{"error": "The 'prompt' field is required."}</code></td>
+<td>No <code>prompt</code> in the body — or the <code>Content-Type: application/json</code> header is missing, so the body was not read</td>
+<td>Add the header; check the JSON</td>
+</tr>
+<tr>
+<td><code>404</code> <em>Session '…' not found.</em></td>
+<td>Wrong session id, a session of another user — or a token that is no longer valid, so the session is looked up for nobody</td>
+<td>Use the id from step 3; check the token</td>
+</tr>
+<tr>
+<td><code>404</code> <em>Task '…' not found.</em></td>
+<td>The task id is wrong, or the task finished more than 24 hours ago</td>
+<td>The answer is still in the session; open it in <strong>Reasoning</strong></td>
+</tr>
+<tr>
+<td>The answer is about the right data but the question shows <code>@FIT</code> in the chat</td>
+<td>The tag was sent in the prompt</td>
+<td>Remove it; <code>profile_id</code> selects the agent (step 4)</td>
+</tr>
+<tr>
+<td>The status is <code>error</code> and <code>result.error</code> begins <em>Rate limit exceeded:</em> or <em>Token quota exceeded:</em></td>
+<td>Your consumption profile's limit was reached (administrators are exempt)</td>
+<td>Wait, or ask an administrator: <strong>Administration</strong> → <strong>Quotas</strong></td>
+</tr>
+<tr>
+<td><code>429</code> <em>Too many requests from this address. Retry in … seconds.</em></td>
+<td>Too many calls <em>without a valid token</em> from your address</td>
+<td>Send the token; wait the <code>Retry-After</code> seconds. Limits: <strong>Administration</strong> → <strong>Config</strong> → <strong>Security</strong> → <strong>Rate Limiting</strong></td>
+</tr>
+<tr>
+<td><code>429</code> from <code>/api/v1/auth/login</code></td>
+<td>Too many sign-ins</td>
+<td>Wait; better, use an access token instead of signing in per run</td>
+</tr>
+<tr>
+<td>The status is <code>complete</code> and <code>result.input_required</code> is <code>true</code></td>
+<td>The agent stopped to ask you something; the question is the answer text</td>
+<td>Answer it in <strong>Reasoning</strong></td>
+</tr>
+<tr>
+<td>The status stays <code>processing</code> for minutes</td>
+<td>A slow model or a long plan</td>
+<td>Watch the turn live in <strong>Reasoning</strong>; stop it with <code>POST /api/v1/tasks/&lt;task_id&gt;/cancel</code></td>
+</tr>
+<tr>
+<td>Figures differ from this guide</td>
+<td>The model chose a wrong query</td>
+<td>Read <code>result.execution_trace</code> — the SQL is there — or open the turn in Live Status (guide 04, step 7)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Access token</strong> — a named, long-lived bearer credential (<code>tda_…</code>) for scripts; revocable one by one.</li>
+<li><strong>JWT</strong> — the 24-hour token a sign-in returns; the web page uses one.</li>
+<li><strong>Session</strong> — one conversation; its history is what makes a follow-up work.</li>
+<li><strong>Task</strong> — one REST turn run in the background; you poll it until its status is final.</li>
+<li><strong><code>profile_id</code></strong> — the only way to choose the agent over REST; the prompt is taken as written.</li>
+<li><strong>Activation firewall</strong> — the check that refuses any agent not activated for consumption, before a turn
+  starts.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/RestAPI/restAPI.md" target="_blank" rel="noopener">REST API reference</a></td>
+<td>Every endpoint, including MCP prompt execution, extensions and skills per query</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/RestAPI/PROFILE_OVERRIDE_FEATURE.md" target="_blank" rel="noopener">Profile override over REST</a></td>
+<td>Mixing several agents in one session, and how each turn records its agent</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/n8n/README.md" target="_blank" rel="noopener">n8n</a> · <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Airflow/Airflow.md" target="_blank" rel="noopener">Airflow</a> · <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Flowise/Flowise.md" target="_blank" rel="noopener">Flowise</a></td>
+<td>Ready-made workflows built on these same three calls</td>
+</tr>
+<tr>
+<td><a href="25-use-the-uderia-platform-as-an-mcp-server.html">Guide 25 · Use the Uderia platform as an MCP server</a></td>
+<td>Let another agent call @FIT as a tool</td>
+</tr>
+<tr>
+<td><a href="26-automate-with-n8n-airflow-or-flowise.html">Guide 26 · Automate with n8n, Airflow or Flowise</a></td>
+<td>Put this script's flow into a scheduler or a workflow tool</td>
+</tr>
+<tr>
+<td><a href="30-quotas-rate-limits-and-cost-tracking.html">Guide 30 · Quotas, rate limits and cost tracking</a></td>
+<td>What the token counts cost, and how limits are set per user</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="23-publish-to-the-marketplace.html"><span>Previous</span>23 · Publish to the marketplace; subscribe or fork</a><a class="next" href="25-use-the-uderia-platform-as-an-mcp-server.html"><span>Next</span>25 · Use the Uderia platform as an MCP server</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/24-drive-an-agent-from-the-rest-api.md" target="_blank" rel="noopener"><code>docs/guides/howto/24-drive-an-agent-from-the-rest-api.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

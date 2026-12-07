@@ -805,11 +805,12 @@ glyphs and the Assurance Inbox — each channel has exactly one job:
   to *watch* (with or without disclosure) that found nothing reads **watching** — quiet green
   like any station that needs nothing from you, but **hollow** and thinner, because it stops
   nothing. Dashed always means *not turned on*.
-- **Ticks = engraving.** One tick = detail recorded behind the mark; **two ticks = a gate
-  ACTED** — on this answer (the dial) or on at least one turn in the window (the ring).
+- **The dot = a mechanism acted.** A single dot in the state's colour means a gate or control
+  ACTED — on this answer (the dial) or on at least one turn in the window (the ring). (The
+  older one-tick/two-tick engraving is retired: "detail recorded" no longer has a mark.)
 - **The accent (orange) dot = an act is owed** — sign, attest, or decide. Pin the station and
   the button to perform it is right there. Outstanding work is neither an event nor a verdict,
-  so it rides the actionability channel, not the ticks and not the colour.
+  so it rides the actionability channel, not the acted dot and not the colour.
 - **Seven states, everywhere:** pass · warn · danger · **watching** (hollow green — a posture that
   records and stops nothing) · not turned on (sparse dash) · **not in yet** (dense moving dash —
   a reading still coming) · **not recorded** (a gap in the trace, never mistakable for a pass).
@@ -1787,6 +1788,12 @@ generates is caught outbound; an injection is stopped inbound. **No single layer
 
 **Two acts, not one.** An agent is partly portable and partly local, so its trust envelope has
 two halves and each is vouched for separately.
+
+> **Distribution.** Signing, attesting and revoking are part of the enterprise package (entitlement
+> group `trust-signing`). The public core *reads* trust and *verifies* signatures — a pack signed
+> elsewhere arrives with its portable signature intact — but it does not perform either act. A walkthrough,
+> including what a public-core deployment reads, is
+> [How-to 18 · Sign, attest and activate](../guides/howto/18-sign-attest-and-activate.md).
 
 | Act | Covers | Who performs it | Travels? |
 |---|---|---|---|

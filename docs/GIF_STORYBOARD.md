@@ -142,7 +142,7 @@ Four modes. One conversation. Zero friction.
 
 **Key Elements to Highlight:**
 - Multi-provider support (7 providers visible)
-- Model filter toggle (Recommended/All)
+- Model list grouped as ★ Recommended and All Models, with search
 - Active configuration indicator
 - Cost-per-token display
 

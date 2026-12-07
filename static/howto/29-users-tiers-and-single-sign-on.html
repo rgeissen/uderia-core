@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>29 · Users, tiers and single sign-on — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">29 · Users, tiers and single sign-on</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 29 · Track 7 — Operating a deployment · about 20 minutes</p>
+    <h1>Users, tiers and single sign-on</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-create-the-analyst-account" class="lvl-2">Step 1 · Create the analyst account</a><a href="#step-2-sign-in-as-analyst-and-look-around" class="lvl-2">Step 2 · Sign in as analyst and look around</a><a href="#step-3-give-analyst-a-working-agent" class="lvl-2">Step 3 · Give analyst a working agent</a><a href="#step-4-change-analysts-tier" class="lvl-2">Step 4 · Change analyst&#x27;s tier</a><a href="#step-5-decide-which-tiers-see-which-views" class="lvl-2">Step 5 · Decide which tiers see which views</a><a href="#step-6-self-registration-email-verification-and-passwords" class="lvl-2">Step 6 · Self-registration, email verification and passwords</a><a href="#step-7-federate-sign-in-enterprise-package" class="lvl-2">Step 7 · Federate sign-in (enterprise package)</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>a second account, <strong>analyst</strong>, on the <strong>user</strong> tier, that can sign in at once;</li>
+<li>signed in as that account and seen what a user-tier account sees — and what it does not;</li>
+<li>moved the account to the <strong>developer</strong> tier and back, and know what each tier adds;</li>
+<li>decided which views each tier sees, under <strong>Panes</strong>;</li>
+<li>know how self-registration, email verification and password rules work;</li>
+<li>know what single sign-on (OIDC, SAML, Google and GitHub sign-in) offers, and that it ships with the
+  enterprise package.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Create analyst] --&gt; B[2 · Sign in as analyst]
+    B --&gt; C[3 · Give analyst an agent]
+    C --&gt; D[4 · Change the tier]
+    D --&gt; E[5 · Set pane visibility]
+    E --&gt; F[6 · Registration and passwords]
+    F --&gt; G[7 · Single sign-on — enterprise]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>Every account owns its own configuration. A <strong>tier</strong> decides what the account may <em>reach</em> on the
+platform; it never gives one account another account's agents, keys or sessions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Meant for</th>
+<th>Reaches by default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>user</strong></td>
+<td>People who ask questions</td>
+<td>Reasoning, Anatomy, Trust, Ontology, Marketplace — their own sessions and configuration only</td>
+</tr>
+<tr>
+<td><strong>developer</strong></td>
+<td>People who build and tune agents</td>
+<td>Everything a user reaches, plus Awareness, Intelligence and Components; can look at <strong>every</strong> user's sessions</td>
+</tr>
+<tr>
+<td><strong>admin</strong></td>
+<td>People who run the deployment</td>
+<td>Everything, plus Administration; exempt from consumption limits</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="mermaid">flowchart TB
+    subgraph Per account
+        P[Agents · LLM keys · MCP servers · sessions]
+    end
+    T[Tier] --&gt;|which views and features| V[What the account reaches]
+    P --&gt; V</pre>
+<p>Two words that sound alike, kept apart in this guide:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier</strong></td>
+<td>user · developer · admin — set per account under <strong>Administration</strong> → <strong>Users</strong></td>
+</tr>
+<tr>
+<td><strong>Consumption profile</strong></td>
+<td>Free · Pro · Enterprise · Unlimited — the account's usage limits (<a href="30-quotas-rate-limits-and-cost-tracking.html">guide 30</a>). Not an agent profile</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="01-zero-to-first-answer.html">Guide 01</a>: the platform runs and you are signed in as <strong>admin</strong> with your own
+  password. Only an admin-tier account sees <strong>Administration</strong>.</li>
+<li>An API key for one LLM provider that the new account may use (step 3). It can be the same key you
+  used in guide 01; each account stores its own copy.</li>
+</ul>
+<p><strong>Distribution.</strong> Local accounts, tiers, panes, self-registration and email verification (steps 1–6) are
+part of the public core. <strong>Identity federation</strong> — OIDC and SAML single sign-on, and the Google and GitHub
+sign-in buttons — ships with the <strong>enterprise package</strong> (licence entitlement <code>enterprise-identity</code>).
+Without it, the <strong>SSO</strong> tab does not appear under <strong>Administration</strong> and the sign-in page offers
+username and password only; a public-core reader stops after step 6.</p>
+<hr>
+<h2 id="step-1-create-the-analyst-account">Step 1 · Create the analyst account</h2>
+<ol>
+<li>In the sidebar, open <strong>Administration</strong>. The <strong>Users</strong> tab opens on its <strong>User Tiers</strong> sub-tab.</li>
+<li>Press <strong>Create User</strong>.</li>
+<li>Fill in the <strong>Create User</strong> dialog:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Username</strong></td>
+<td><code>analyst</code></td>
+</tr>
+<tr>
+<td><strong>Email</strong></td>
+<td>an address you control, for example <code>analyst@example.com</code></td>
+</tr>
+<tr>
+<td><strong>Display Name</strong></td>
+<td><code>Analyst</code> (optional)</td>
+</tr>
+<tr>
+<td><strong>Password</strong></td>
+<td>a strong password — at least 8 characters, with an upper-case letter, a lower-case letter and a digit</td>
+</tr>
+<tr>
+<td><strong>Profile Tier</strong></td>
+<td><strong>User</strong></td>
+</tr>
+<tr>
+<td><strong>Mark email as verified (admin vouches)</strong></td>
+<td><strong>on</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li>Press <strong>Save</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A notice reads <em>User created successfully</em>. The table lists <strong>analyst</strong> with the tier badge
+<strong>USER</strong>, the consumption profile <strong>Unlimited</strong> and the status <strong>Active</strong>, and the <strong>User Tier</strong> count
+below the table went up by one.</p>
+<blockquote>
+<p><strong>Why tick <em>Mark email as verified</em>.</strong> An account whose email is not verified cannot sign in: the
+sign-in page answers <em>Email not verified. Please check your email for a verification link.</em> The link is
+sent only by a configured email service (step 6). Ticking the box says you vouch for the address, and the
+account can sign in at once. Admin-tier accounts sign in without a verified email.</p>
+<p>The dialog also shows a <strong>Consumption Profile</strong> field. It is not saved with the account — assign the
+consumption profile in the table row instead (<a href="30-quotas-rate-limits-and-cost-tracking.html">guide 30</a>,
+step 2).</p>
+</blockquote>
+<h2 id="step-2-sign-in-as-analyst-and-look-around">Step 2 · Sign in as analyst and look around</h2>
+<ol>
+<li>Open the user menu (your avatar, top right) → <strong>Logout</strong>.</li>
+<li>On the sign-in page, enter <code>analyst</code> and the password, then press <strong>Sign In</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> You are signed in as <strong>analyst</strong>. Compare with what admin sees:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>analyst (user tier) sees</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sidebar</td>
+<td><strong>Reasoning</strong>; <strong>Anatomy</strong>, <strong>Trust</strong>, <strong>Ontology</strong>; <strong>Marketplace</strong> — no <strong>Awareness</strong>, <strong>Intelligence</strong>, <strong>Components</strong> or <strong>Administration</strong></td>
+<td>Pane visibility for the user tier (step 5)</td>
+</tr>
+<tr>
+<td>Welcome screen</td>
+<td>The button reads <strong>Configure Application</strong></td>
+<td>analyst has no default agent yet</td>
+</tr>
+<tr>
+<td><strong>Anatomy</strong> → <strong>LLMs</strong></td>
+<td>Nine LLM configurations, none with a key</td>
+<td>Copied from the starter configuration on the first sign-in; admin's keys are admin's</td>
+</tr>
+<tr>
+<td><strong>Anatomy</strong> → <strong>Agent Profiles</strong></td>
+<td>The eight starter agents — @IDEAT, @OPTIM, @FOCUS, @COORD and @IDGGT, @OPGGT, @FOGGT, @COGGT</td>
+<td>The same starter set every new account gets</td>
+</tr>
+<tr>
+<td><strong>Anatomy</strong> → <strong>MCP Servers</strong></td>
+<td><strong>Uderia demo — read-only (fitness_db)</strong></td>
+<td>Part of the starter configuration</td>
+</tr>
+<tr>
+<td>Missing</td>
+<td>@UDERIA, @FIT, @DESK and anything else admin built</td>
+<td>Agents, repositories and sessions belong to the account that made them</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the first sign-in the platform copies the starter configuration (<code>tda_config.json</code>, read-only) into the
+new account: the MCP server, the nine keyless LLM configurations and the eight starter agents. It never
+copies another account's configuration.</p>
+<blockquote>
+<p><strong>@UDERIA is not seeded for analyst.</strong> The bundled documentation assistant is installed once, for the
+first admin. Every other account installs it from the agent pack —
+<a href="34-get-help-from-uderia.html">guide 34</a>, step 8. To hand analyst an agent you built, such as @FIT, export
+it as a pack and install it in analyst's account (<a href="22-export-import-and-republish-an-agent-pack.html">guide 22</a>),
+or publish it to the <strong>Marketplace</strong>.</p>
+</blockquote>
+<h2 id="step-3-give-analyst-a-working-agent">Step 3 · Give analyst a working agent</h2>
+<p>Still signed in as <strong>analyst</strong>:</p>
+<ol>
+<li><strong>Anatomy</strong> → <strong>LLMs</strong>. On the card for your provider, press <strong>Edit</strong>, paste the key, press <strong>Update</strong>,
+   then <strong>Test</strong> (<a href="01-zero-to-first-answer.html">guide 01</a>, step 6).</li>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Optimize</strong>. Press the <strong>star</strong> on the starter agent that uses that
+   LLM configuration — <strong>@OPTIM</strong> for <strong>OpenRouter - Llama 4 Scout</strong>, <strong>@OPGGT</strong> for <strong>Google - Gemini
+   Flash Lite</strong>. If you keyed another provider, edit the agent first and choose your configuration under
+   <strong>LLM Configuration</strong>.</li>
+<li>Open <strong>Reasoning</strong>, press <strong>Start Reasoning</strong> and ask:</li>
+</ol>
+<pre class="highlight"><code>How many customers are there?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The LLM card reads <strong>✓ Credentials valid</strong>, the star is yellow, and the answer says
+<strong>100</strong> customers. <em>(Value as of December 2026.)</em></p>
+<p>Sign out and sign back in as <strong>admin</strong>. Open <strong>Reasoning</strong>: analyst's session is not in admin's session
+list. Sessions are stored per account.</p>
+<h2 id="step-4-change-analysts-tier">Step 4 · Change analyst's tier</h2>
+<p>As <strong>admin</strong>:</p>
+<ol>
+<li><strong>Administration</strong> → <strong>Users</strong> → <strong>User Tiers</strong>.</li>
+<li>In analyst's row, change the <strong>Change User Tier</strong> select (the first select under <strong>Actions</strong>) from
+   <strong>User</strong> to <strong>Developer</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A notice reads <em>User tier updated to developer</em>; the tier badge reads <strong>DEVELOPER</strong>, and
+the <strong>Developer Tier</strong> count went up by one.</p>
+<p>Sign in as analyst again (or reload analyst's page). The sidebar now also shows <strong>Awareness</strong>,
+<strong>Intelligence</strong> and <strong>Components</strong>. In <strong>Awareness</strong>, a developer gets the <strong>All Users' Sessions</strong>
+switch and the <strong>System Performance</strong> tab — the developer tier can read every account's sessions.</p>
+<p>Set analyst back to <strong>User</strong> before you continue: <a href="30-quotas-rate-limits-and-cost-tracking.html">guide 30</a>
+needs a user-tier account, because limits never apply to an admin.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action in the row</th>
+<th>Control</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change the tier</td>
+<td><strong>Change User Tier</strong> select</td>
+<td>Disabled in your own row — no admin can change their own tier</td>
+</tr>
+<tr>
+<td>Assign a consumption profile</td>
+<td><strong>Assign Consumption Profile</strong> select</td>
+<td><a href="30-quotas-rate-limits-and-cost-tracking.html">Guide 30</a></td>
+</tr>
+<tr>
+<td>Edit name, email or password</td>
+<td><strong>Edit User</strong> (pencil)</td>
+<td>Leave <strong>Password</strong> empty to keep the current one</td>
+</tr>
+<tr>
+<td>Block sign-in</td>
+<td><strong>Deactivate User</strong> → confirm in <strong>Deactivate User</strong></td>
+<td>The account's data stays; <strong>Activate User</strong> reverses it</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>admin</strong> tier also sets the account's administrator flag: an admin account is exempt from every
+consumption limit and signs in without a verified email.</p>
+<h2 id="step-5-decide-which-tiers-see-which-views">Step 5 · Decide which tiers see which views</h2>
+<ol>
+<li><strong>Administration</strong> → <strong>Panes</strong>.</li>
+<li>The <strong>Pane Visibility Configuration</strong> table lists every sidebar view under its group, with one switch
+   per tier: <strong>User</strong>, <strong>Developer</strong>, <strong>Admin</strong>.</li>
+</ol>
+<p>The defaults:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pane</th>
+<th>User</th>
+<th>Developer</th>
+<th>Admin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reasoning</td>
+<td>on</td>
+<td>on</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Anatomy</td>
+<td>on</td>
+<td>on</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Trust</td>
+<td>on</td>
+<td>on</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Awareness</td>
+<td>—</td>
+<td>on</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Ontology</td>
+<td>on</td>
+<td>on</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Intelligence</td>
+<td>—</td>
+<td>on</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>—</td>
+<td>on</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Marketplace</td>
+<td>on</td>
+<td>on</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Administration</td>
+<td>—</td>
+<td>—</td>
+<td>on (<strong>Protected</strong>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A switch takes effect at once (<em>Pane visibility updated for user tier</em>); the account sees the change on its
+next page load. <strong>Administration</strong> carries the <strong>Protected</strong> badge: its <strong>Admin</strong> switch cannot be turned
+off. <strong>Reset to Defaults</strong> restores the table above.</p>
+<p><strong class="checkpoint">Checkpoint</strong> Switch <strong>Marketplace</strong> off for <strong>User</strong>, reload analyst's page: <strong>Marketplace</strong> is gone
+from analyst's sidebar. Switch it back on.</p>
+<blockquote>
+<p>A pane hides a view; it is not the only control. Administration's routes refuse any account that is
+not admin-tier, and the <strong>Features</strong> tab (<strong>Feature-to-Tier Configuration</strong>) records the minimum tier
+per feature — for example <code>view_all_sessions</code> at developer, <code>create_users</code> at admin.</p>
+</blockquote>
+<h2 id="step-6-self-registration-email-verification-and-passwords">Step 6 · Self-registration, email verification and passwords</h2>
+<p>The sign-in page always offers <strong>Create one now</strong>, which opens the registration page (<strong>Create Account</strong>).
+What happens to an account made there:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register</td>
+<td>The password must pass the password rules below; the account is created on the <strong>user</strong> tier, not verified</td>
+</tr>
+<tr>
+<td>Verification email</td>
+<td>Sent only when an email service is configured: <code>EMAIL_PROVIDER</code> = <code>smtp</code>, <code>sendgrid</code> or <code>aws_ses</code> with its settings (<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/OAuth/EMAIL_SETUP.md" target="_blank" rel="noopener">Email setup</a>)</td>
+</tr>
+<tr>
+<td>Sign in before verifying</td>
+<td>Refused: <em>Email not verified. Please check your email for a verification link.</em> The sign-in page can resend the link</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>Registrations per address are rate-limited — 3 per hour by default (<strong>Administration</strong> → <strong>Config</strong> → <strong>Security</strong> → <strong>Rate Limiting</strong>, <a href="30-quotas-rate-limits-and-cost-tracking.html">guide 30</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no switch that turns the registration page off. Without an email service, a self-registered
+account can never verify, so it can never sign in; create the accounts people need yourself, with
+<strong>Mark email as verified</strong> (step 1).</p>
+<p><strong>Password rules</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Value</th>
+<th>Where it applies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Minimum length</td>
+<td>8 characters — change with <code>TDA_PASSWORD_MIN_LENGTH</code></td>
+<td>Registration, <strong>Change Password</strong></td>
+</tr>
+<tr>
+<td>Character classes</td>
+<td>at least one upper-case letter, one lower-case letter and one digit</td>
+<td>Registration, <strong>Change Password</strong></td>
+</tr>
+<tr>
+<td>Failed sign-ins</td>
+<td>after 5 failures the account is locked for 15 minutes (<code>TDA_MAX_LOGIN_ATTEMPTS</code>, <code>TDA_LOCKOUT_DURATION_MINUTES</code>)</td>
+<td>Sign-in</td>
+</tr>
+</tbody>
+</table></div>
+<p>A password an admin types into <strong>Create User</strong> or <strong>Edit User</strong> is not checked against the character
+classes — choose a strong one; the user can change it from the user menu → <strong>Change Password</strong>. An admin
+can lift a lockout early with <code>POST /api/v1/admin/users/&lt;user_id&gt;/unlock</code>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> Signed in as analyst, open the user menu → <strong>Change Password</strong>, enter the current
+password and <code>password1</code> twice as the new one. The platform refuses it: <em>New password does not meet
+requirements</em> (the API response lists the rule it broke: <em>Password must contain at least one uppercase
+letter</em>).</p>
+<h2 id="step-7-federate-sign-in-enterprise-package">Step 7 · Federate sign-in (enterprise package)</h2>
+<p><em>Skip this step on the public core: the </em><em>SSO</em><em> tab and the sign-in buttons are not present.</em></p>
+<p>With the enterprise package entitled, <strong>Administration</strong> shows an <strong>SSO</strong> tab with three panels:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Panel</th>
+<th>For</th>
+<th>You enter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OIDC Providers</strong> → <strong>Add OIDC Provider</strong></td>
+<td>Okta, Azure AD, Keycloak, Auth0, Google Workspace, Ping and other OpenID Connect providers</td>
+<td><strong>Name</strong>, <strong>Issuer URL</strong>, <strong>Client ID</strong>, <strong>Client Secret</strong>, <strong>Scopes</strong>, the claims (<strong>Email claim</strong>, <strong>Name claim</strong>, <strong>Groups claim</strong>, <strong>Subject claim</strong>), <strong>Group → Tier Mapping</strong>, <strong>Default tier</strong>, <strong>Enabled</strong>, <strong>Auto-provision users</strong></td>
+</tr>
+<tr>
+<td><strong>SAML 2.0</strong> → <strong>Add SAML Provider</strong></td>
+<td>ADFS, Shibboleth, Okta SAML and other SAML identity providers</td>
+<td>The IdP's metadata or its SSO URL and <strong>IdP Signing Certificate (PEM)</strong>, <strong>Default Tier</strong>, <strong>Group → Tier Mapping</strong>, <strong>Provider enabled</strong>, <strong>Auto-provision new users</strong></td>
+</tr>
+<tr>
+<td><strong>SSO Users</strong></td>
+<td>Accounts the providers created</td>
+<td>Their IdP groups and current tier; re-apply the mapping without waiting for the next sign-in</td>
+</tr>
+</tbody>
+</table></div>
+<p>How the two mappings work:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Group → Tier Mapping</strong></td>
+<td>One line per group: <code>GroupName=tier</code>, for example <code>Admins=admin</code> and <code>Developers=developer</code>. The highest tier any of the user's groups maps to wins; no match gives the <strong>Default tier</strong> (<code>user</code> unless you change it)</td>
+</tr>
+<tr>
+<td>Re-sync</td>
+<td>The mapping is applied again at <strong>every</strong> sign-in, so a group change at the IdP changes the tier at the next sign-in</td>
+</tr>
+<tr>
+<td><strong>Auto-provision</strong> (just-in-time)</td>
+<td>On: a person's first sign-in creates their account and copies the starter configuration, as in step 2. Off: only people who already have an account can sign in</td>
+</tr>
+<tr>
+<td>Redirect / metadata</td>
+<td>OIDC: register <code>{base_url}/api/v1/auth/sso/callback/{id}</code> as the redirect URI. SAML: give the IdP the SP metadata from <code>/api/v1/auth/saml/{id}/metadata</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The sign-in page then shows one button per enabled provider — its <strong>Button label</strong>, or <em>Sign in with</em>
+followed by its name.</p>
+<p><strong>Google and GitHub sign-in</strong> are configured by environment variables, not in the UI:
+<code>OAUTH_GOOGLE_CLIENT_ID</code> / <code>OAUTH_GOOGLE_CLIENT_SECRET</code> and <code>OAUTH_GITHUB_CLIENT_ID</code> /
+<code>OAUTH_GITHUB_CLIENT_SECRET</code>. A person who signs in this way for the first time gets a new <strong>user</strong>-tier
+account; the address in <code>ADMIN_EMAIL</code> gets the admin tier. Setup, callback URLs and provider consoles:
+<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/OAuth/README.md" target="_blank" rel="noopener">OAuth documentation</a>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> With a provider saved and <strong>Enabled</strong>, the sign-in page shows its button, and the first
+sign-in through it adds the person to the <strong>Users</strong> table with the tier the mapping gave.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="29:1"> <span><strong>analyst</strong> is listed under <strong>Administration</strong> → <strong>Users</strong>, tier <strong>USER</strong>, status <strong>Active</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="29:2"> <span>Signed in as analyst, the sidebar showed no <strong>Administration</strong>, <strong>Awareness</strong>, <strong>Intelligence</strong> or
+      <strong>Components</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="29:3"> <span>analyst has its own starter agents and LLM configurations, and no @UDERIA or @FIT.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="29:4"> <span>analyst's question was answered by analyst's own agent; admin does not see that session.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="29:5"> <span>As <strong>developer</strong>, analyst saw <strong>Awareness</strong>, <strong>Intelligence</strong> and <strong>Components</strong>; analyst is back on
+      <strong>User</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="29:6"> <span>Switching a pane off under <strong>Panes</strong> removed it from analyst's sidebar.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="29:7"> <span><strong>Change Password</strong> refused <code>password1</code>.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Email not verified. Please check your email for a verification link.</em></td>
+<td>The account was created without <strong>Mark email as verified</strong>, or registered itself, and no email arrived</td>
+<td>Configure an email service, then ask the person to request a new link from the sign-in page; or deactivate the account and create one with a new username, ticking the box (the UI cannot verify an existing account)</td>
+</tr>
+<tr>
+<td><em>Username already exists</em> / <em>Email already exists</em></td>
+<td>An active account uses it</td>
+<td>Choose another, or deactivate the other account</td>
+</tr>
+<tr>
+<td><em>Account is inactive. Please contact support.</em></td>
+<td>The account was deactivated</td>
+<td><strong>Activate User</strong> in its row</td>
+</tr>
+<tr>
+<td><em>Account temporarily locked due to too many failed attempts. Try again in … minutes.</em></td>
+<td>5 failed sign-ins</td>
+<td>Wait 15 minutes, or <code>POST /api/v1/admin/users/&lt;user_id&gt;/unlock</code></td>
+</tr>
+<tr>
+<td>The <strong>Change User Tier</strong> select is greyed out</td>
+<td>It is your own row</td>
+<td>Another admin changes your tier</td>
+</tr>
+<tr>
+<td>A tier change does not show</td>
+<td>The page was loaded before the change</td>
+<td>Reload the page or sign in again</td>
+</tr>
+<tr>
+<td>analyst's welcome button reads <strong>Configure Application</strong></td>
+<td>analyst has no default agent</td>
+<td>Step 3</td>
+</tr>
+<tr>
+<td>analyst's <strong>Test</strong> fails on an LLM card</td>
+<td>analyst's copy has no key</td>
+<td>Each account keys its own LLM configurations (step 3)</td>
+</tr>
+<tr>
+<td>No @UDERIA for analyst</td>
+<td>It is installed for the first admin only</td>
+<td><a href="34-get-help-from-uderia.html">Guide 34</a>, step 8</td>
+</tr>
+<tr>
+<td>No <strong>SSO</strong> tab, no Google or GitHub button</td>
+<td>Public core, or the licence does not entitle <code>enterprise-identity</code></td>
+<td>Local accounts only (steps 1–6)</td>
+</tr>
+<tr>
+<td>The registration page creates accounts nobody verifies</td>
+<td>Registration is always open; without an email service those accounts never sign in</td>
+<td>Configure an email service, or ignore them; registrations per address are rate-limited</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Account</strong> — a local user: username, email, password, tier, consumption profile, status.</li>
+<li><strong>Tier</strong> — user · developer · admin: which views and features the account reaches.</li>
+<li><strong>Pane visibility</strong> — per tier, which sidebar views appear (<strong>Administration</strong> → <strong>Panes</strong>).</li>
+<li><strong>Starter configuration</strong> — <code>tda_config.json</code>, copied into each account on its first sign-in; never
+  another account's configuration.</li>
+<li><strong>Per-account isolation</strong> — agents, LLM keys, MCP servers, repositories and sessions belong to one
+  account; sharing goes through agent packs or the Marketplace.</li>
+<li><strong>Email verification</strong> — required before a non-admin account signs in; an admin can vouch for an address.</li>
+<li><strong>Identity federation</strong> — OIDC, SAML, Google and GitHub sign-in with group-to-tier mapping and
+  just-in-time accounts; enterprise package.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="30-quotas-rate-limits-and-cost-tracking.html">Guide 30 · Quotas, rate limits and cost tracking</a></td>
+<td>Give analyst the Free consumption profile, hit a limit, and price a model</td>
+</tr>
+<tr>
+<td><a href="22-export-import-and-republish-an-agent-pack.html">Guide 22 · Export, import and republish an agent pack</a></td>
+<td>Hand an agent you built to another account</td>
+</tr>
+<tr>
+<td><a href="34-get-help-from-uderia.html">Guide 34 · Get help from @UDERIA</a></td>
+<td>Install @UDERIA for analyst</td>
+</tr>
+<tr>
+<td><a href="24-drive-an-agent-from-the-rest-api.html">Guide 24 · Drive an agent from the REST API</a></td>
+<td>Every account can create its own access tokens</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/FeatureProfile/PROFILE_TIER_SYSTEM.md" target="_blank" rel="noopener">Profile tier system</a></td>
+<td>The tier model in depth</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/SECURITY_ARCHITECTURE.md" target="_blank" rel="noopener">Security architecture</a></td>
+<td>Identity, secrets and data isolation for the whole deployment</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="28-connect-google-microsoft-365-or-slack.html"><span>Previous</span>28 · Connect Google, Microsoft 365 or Slack accounts</a><a class="next" href="30-quotas-rate-limits-and-cost-tracking.html"><span>Next</span>30 · Quotas, rate limits and cost tracking</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/29-users-tiers-and-single-sign-on.md" target="_blank" rel="noopener"><code>docs/guides/howto/29-users-tiers-and-single-sign-on.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

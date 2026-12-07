@@ -84,52 +84,41 @@ Knowledge-graph templates populate the graph store (see [KNOWLEDGE_GRAPH_ARCHITE
 
 ## Quick Start
 
-### 1. Create a Collection
+A complete, verified walkthrough on the public demo database is
+[How-to 07 · Teach an Optimize agent with planner repositories](../guides/howto/07-teach-an-optimize-agent-with-planner-repositories.md).
+The short form:
 
-In the TDA web interface:
-1. Navigate to **RAG Collections** tab
-2. Click **Add RAG Collection**
-3. Enter collection name and select MCP server
-4. Choose **Populate with SQL Template**
+> **Prerequisite.** The constructors generate through your **default agent**, which must be an activated
+> Optimize agent with an MCP server. With a Focus or Ideate agent as default, **New** and **Deploy** refuse
+> with a notice naming the problem.
 
-### 2. Generate Questions (LLM-Assisted)
+### 1. Open a constructor
 
-#### Option A: From Database Schema (Business Context Template)
+**Intelligence** → **Planner Repositories** → **New**, then choose a constructor — or press **Deploy** on its
+card under **Planner Repository Constructors**.
 
-With **SQL Query Constructor - Database Context** selected:
+### 2. Generate questions
 
-1. **Generate Context** - Execute a sample query to extract database schema
-2. **Enter Configuration**:
-   - **Context Topic**: e.g., "Employee analytics and reporting"
-   - **Num Examples**: 1-1000 (number of question/SQL pairs to generate)
-   - **Database Name**: Your target database
-3. **Generate Questions** - LLM creates question/SQL pairs based on schema
-4. **Review & Edit** - Verify and modify generated examples
-5. **Populate Collection** - Add cases to the collection
-6. **Create Collection** - Finalize and activate
+#### Option A: From the database — **SQL Query Constructor - Database Context**
 
-#### Option B: From Documents (Document Context Template)
+1. Fill in the configuration: **Database Name**, **MCP Context Prompt** (the MCP prompt that describes the
+   database, for example `base_databaseBusinessDesc` — type it if the field is empty), the context topic and
+   the number of examples.
+2. **1 Generate Context** → **Generate**: runs the context prompt and shows the database description it
+   produced.
+3. **2 Generate Questions** → **Generate**: the LLM writes question/SQL pairs from that description.
+4. Review the generated list. It is read-only: regenerate with a different topic or count to change it.
+5. **Create Collection**: creates the repository and stores the pairs as cases in one step.
 
-With **SQL Query Template - Document Context** selected:
+#### Option B: From documents — **SQL Query Constructor - Document Context**
 
-1. **Upload Documents** - Click to upload PDF, TXT, DOC, or DOCX files
-   - Supports multiple files
-   - Max 50MB per file (varies by provider)
-2. **Enter Configuration**:
-   - **Context Topic**: e.g., "database performance tuning"
-   - **Num Examples**: 1-1000
-   - **Database Name**: Your target database
-3. **Generate Questions** - LLM analyzes documents and creates question/SQL pairs
-4. **Review & Edit** - Verify generated examples
-5. **Populate Collection** - Add cases to collection
-6. **Create Collection** - Finalize and activate
+The same flow, with **Upload Documents** (PDF, TXT, DOC, DOCX; max 50 MB each) in place of the context
+step: the LLM writes question/SQL pairs from the documents.
 
-### 3. Manual Population
+### 3. Adding pairs without the LLM
 
-Alternatively, use **Manual Input** to enter question/SQL pairs directly:
-- Add multiple question/SQL examples
-- Specify database name and MCP tool
-- Populate collection immediately
+The dialogs offer no manual entry. To store question/SQL pairs you wrote yourself, use the populate
+endpoint (see *Populate Collection* under [API Endpoints](#api-endpoints)).
 
 ## Adding a Custom Template
 
@@ -163,7 +152,7 @@ curl -X POST http://localhost:5050/api/v1/rag/templates/reload \
 
 Each template is validated on load (JSON schema from `rag_templates/schemas/` when `jsonschema` is installed — `knowledge_repository` uses the knowledge schema, `knowledge_graph` has basic validation only, everything else the planner schema). A template that fails validation is logged and skipped, not loaded.
 
-5. Verify in the UI: **Intelligence → Planner Repositories → Create New Collection**, the template appears in the dropdown.
+5. Verify in the UI: **Intelligence → Planner Repositories → New**, the template appears among the constructors.
 
 ### `~/.tda/templates/` (not used)
 

@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>34 · Get help from @UDERIA, the built-in help agent — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">34 · Get help from @UDERIA, the built-in help agent</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 34 · Track 1 — Getting started · about 30 minutes</p>
+    <h1>Get help from @UDERIA, the built-in help agent</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-check-that-uderia-is-ready" class="lvl-2">Step 1 · Check that @UDERIA is ready</a><a href="#step-2-ask-a-question-it-can-answer-well" class="lvl-2">Step 2 · Ask a question it can answer well</a><a href="#step-3-read-the-sources-and-judge-the-answer" class="lvl-2">Step 3 · Read the sources and judge the answer</a><a href="#step-4-ask-a-follow-up-in-the-same-session" class="lvl-2">Step 4 · Ask a follow-up in the same session</a><a href="#step-5-call-uderia-when-it-is-not-your-default" class="lvl-2">Step 5 · Call @UDERIA when it is not your default</a><a href="#step-6-use-uderia-as-an-expert-in-a-coordinate-agent" class="lvl-2">Step 6 · Use @UDERIA as an expert in a Coordinate agent</a><a href="#step-7-ask-uderia-over-the-rest-api" class="lvl-2">Step 7 · Ask @UDERIA over the REST API</a><a href="#step-8-give-another-user-their-own-uderia" class="lvl-2">Step 8 · Give another user their own @UDERIA</a><a href="#step-9-keep-uderia-current-after-an-upgrade" class="lvl-2">Step 9 · Keep @UDERIA current after an upgrade</a><a href="#step-10-change-its-llm-or-retrieval-settings-without-touching-the-tag" class="lvl-2">Step 10 · Change its LLM or retrieval settings — without touching the tag</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>a clear picture of what <strong>@UDERIA</strong> knows — and what it deliberately does not;</li>
+<li>asked it questions that get precise answers, and a follow-up that stays on topic;</li>
+<li>read the documents behind an answer, in <strong>Live Status</strong> and under the answer itself;</li>
+<li>called @UDERIA by <code>@</code>, from a Coordinate agent and over the REST API;</li>
+<li>given a second user their own @UDERIA, and refreshed yours after an upgrade without losing its id.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Check it is ready] --&gt; B[2 · Ask well]
+    B --&gt; C[3 · Read the sources]
+    C --&gt; D[4 · Follow up]
+    D --&gt; E[5 · Call it by @]
+    E --&gt; F[6 · As an expert]
+    F --&gt; G[7 · Over REST]
+    G --&gt; H[8 · Another user]
+    H --&gt; I[9 · Keep it current]
+    I --&gt; J[10 · Change its LLM]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>@UDERIA is a <strong>Focus</strong> agent named <em>Uderia Expert</em>. It answers from one knowledge repository, <strong>Uderia
+Documentation</strong>: the platform's own documentation, split into passages and embedded before it ships. For
+every question it searches that repository, keeps the passages that are relevant enough, and lets its LLM
+write the answer from them.</p>
+<pre class="mermaid">flowchart LR
+    Q[Your question] --&gt; S[Search Uderia Documentation]
+    S --&gt; K[Up to 10 passages&lt;br/&gt;relevance at least 0.25&lt;br/&gt;at most 3 per document]
+    K --&gt; L[LLM writes the answer]
+    L --&gt; A[Answer + Sources]</pre>
+<p><strong>What it knows</strong> is decided by a list in the repository, <code>agent_packs/uderia_expert/corpus.json</code>. Its
+rule: documentation describes the platform <strong>as it ships</strong>. Plans do not.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>In the corpus</th>
+<th>Left out, on purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The README, the <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/README.md" target="_blank" rel="noopener">documentation index</a>, the <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/capabilities/README.md" target="_blank" rel="noopener">capabilities</a> and value pages</td>
+<td>Roadmaps and plans — they describe features not built yet</td>
+</tr>
+<tr>
+<td>The <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/INSTALL.md" target="_blank" rel="noopener">Install</a> and <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/USER_GUIDE.md" target="_blank" rel="noopener">User</a> guides and <strong>these how-to guides</strong></td>
+<td>Proposals, including options that were rejected</td>
+</tr>
+<tr>
+<td>The architecture documents (not their implementation or test plans)</td>
+<td>Assessments — findings since fixed would read as current fact</td>
+</tr>
+<tr>
+<td>The REST API reference, the manuals, the integration guides (n8n, Airflow, Flowise)</td>
+<td>Strategy and positioning pages — framings, not descriptions</td>
+</tr>
+<tr>
+<td>RAG, marketplace, schema and cost guides</td>
+<td>The change history and the release notes (the welcome screen's <em>What's New</em>) — superseded states</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>It points to the walkthroughs.</strong> Every passage it reads from a how-to guide carries that guide's web
+page — for example <code>/static/howto/04-build-your-first-data-agent.html</code> — so when an answer comes from a
+guide, @UDERIA can send you to the step-by-step page. The same pages open from the user menu →
+<strong>How-to guides</strong> and from the welcome screen.</p>
+<p><strong>What it does not know</strong> is anything about <em>your</em> installation. It cannot see your agents, your LLM
+keys, your sessions, your data or your trust readings. For those, look where they live:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You want to know…</th>
+<th>Look in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How an agent is configured, whether it is activated</td>
+<td><strong>Anatomy</strong> → <strong>Agent Profiles</strong></td>
+</tr>
+<tr>
+<td>What happened on a turn</td>
+<td><strong>Live Status</strong>, on the right of <strong>Reasoning</strong></td>
+</tr>
+<tr>
+<td>Past sessions and their cost</td>
+<td><strong>Awareness</strong></td>
+</tr>
+<tr>
+<td>An agent's trust readings</td>
+<td><strong>Trust</strong> (<a href="17-read-the-trust-circle.html">guide 17</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>One exception: @UDERIA has <strong>Agent Memory</strong> switched on, so it can remember something you tell it about
+yourself across sessions. It still sees nothing you did not tell it.</p>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="01-zero-to-first-answer.html">Guide 01</a>: @UDERIA answered a first question, on an LLM configuration you
+  tested.</li>
+<li>For steps 6 and 7: <a href="08-build-a-coordinate-agent.html">guide 08</a> (a Coordinate agent) and
+  <a href="24-drive-an-agent-from-the-rest-api.html">guide 24</a> (the REST API). You can skip those steps and come back.</li>
+<li>For steps 8 and 9: the file <code>agent_packs/uderia_expert/bundled/uderia_expert.agentpack</code> in the directory
+  you cloned (in the Docker image: under <code>/app/</code>). The public core ships it; each release builds it from
+  that release's documentation, vectors included.</li>
+</ul>
+<blockquote>
+<p><strong>Running from the development repository?</strong> It has no bundled pack: the <code>bundled/</code> folder holds only
+an ignore file, and @UDERIA is never seeded. Build the pack yourself with
+<code>python agent_packs/uderia_expert/build.py</code> (it needs <code>sentence-transformers</code>, <code>langchain-text-splitters</code>,
+<code>requests</code> and <code>numpy</code>), which writes <code>agent_packs/uderia_expert/output/uderia_expert.agentpack</code>; install
+that file as in step 8. Its corpus is the repository's documentation, which includes the roadmap
+documents the README cites as references — the public core ships no roadmap documents at all.</p>
+</blockquote>
+<p>Everything in this guide is part of the public core.</p>
+<hr>
+<h2 id="step-1-check-that-uderia-is-ready">Step 1 · Check that @UDERIA is ready</h2>
+<ol>
+<li>Open <strong>Anatomy</strong> → <strong>Agent Profiles</strong> → the <strong>Focus</strong> tab (blue).</li>
+<li>Find the card <strong>Uderia Expert</strong> with the tag <strong>@UDERIA</strong> and the pack badge <strong>Uderia Expert</strong> beside it.</li>
+<li>Press <strong>Test</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The test passes, and the card carries no yellow <strong>No Knowledge Collections</strong>
+warning. If you followed guide 01, the star is yellow: @UDERIA is your default agent.</p>
+<blockquote>
+<p><strong>How it got there.</strong> On the first start of a public-core deployment, the platform installs every
+bundled pack once, for the <code>admin</code> account (if there is none, for the earliest administrator), and
+records the fact in the system setting <code>bundled_packs_seeded</code>. A later start never installs it again —
+not after an upgrade, not after a rebuilt image, and not after you removed it. Steps 8 and 9 cover
+what to do instead.</p>
+</blockquote>
+<h2 id="step-2-ask-a-question-it-can-answer-well">Step 2 · Ask a question it can answer well</h2>
+<p><strong>Reasoning</strong> → a new session. With @UDERIA as your default, a question without a tag goes to it.</p>
+<p>@UDERIA finds passages by <strong>meaning</strong>, not by keyword, then answers only from what it found. A good
+question names the feature and the task, in the words the documentation uses.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ask this</th>
+<th>You should get the gist</th>
+<th>It comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>How do I make an agent callable over the REST API?</code></td>
+<td>Activate it (<strong>Activate for Consumption</strong>); activation needs every test to pass; otherwise the call is refused with <code>403 profile_not_activated</code></td>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/capabilities/SECURITY_AND_TRUST.md" target="_blank" rel="noopener">Security and Trust</a>, <a href="18-sign-attest-and-activate.html">guide 18</a></td>
+</tr>
+<tr>
+<td><code>What is the difference between Replace Existing, Expand Tags and update_in_place when I import an agent pack?</code></td>
+<td>Replace deletes and recreates with new ids; Expand installs beside, as <code>TAG2</code>; <code>update_in_place</code> (REST only) updates in place and keeps every id</td>
+<td><a href="22-export-import-and-republish-an-agent-pack.html">Guide 22</a></td>
+</tr>
+<tr>
+<td><code>What does Turn Summaries mode send to the LLM, and how do I switch it on?</code></td>
+<td>The current prompt, the turn summaries and the system prompt, without the conversation history; hold <strong>Alt</strong> for one question, <strong>Shift</strong> + <strong>Alt</strong> to lock it</td>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/USER_GUIDE.md#turn-summaries-mode" target="_blank" rel="noopener">User Guide</a></td>
+</tr>
+<tr>
+<td><code>What are the answer gates, and do they cost tokens?</code></td>
+<td>Grounding, honesty and the guardrails, plus an honest sentence for a failed turn; deterministic, no tokens except one opt-in judge</td>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/ANSWER_GATES_ARCHITECTURE.md" target="_blank" rel="noopener">Answer Gates</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>These get weak answers — and why:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Weak question</th>
+<th>What happens</th>
+<th>Ask instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Why did my last answer fail?</code></td>
+<td>It cannot see your sessions; at best it lists general causes</td>
+<td>Open the failed turn's <strong>Live Status</strong>; then ask about the step that failed, by name</td>
+</tr>
+<tr>
+<td><code>Is @FIT activated?</code></td>
+<td>It cannot see your agents</td>
+<td>Look at the toggle on the card in <strong>Anatomy</strong></td>
+</tr>
+<tr>
+<td><code>How many service tickets are open?</code></td>
+<td>It has no database; the documents describe the demo database but hold none of its rows</td>
+<td>Ask a data agent (@FIT, <a href="04-build-your-first-data-agent.html">guide 04</a>)</td>
+</tr>
+<tr>
+<td><code>Tell me about trust.</code></td>
+<td>Ten loosely related passages, a vague summary</td>
+<td>Name one thing: <em>What does the Grounding Gate check?</em></td>
+</tr>
+<tr>
+<td>A feature you read about in a plan or a roadmap</td>
+<td><em>No relevant knowledge found</em>, an answer that says it does not know — or a guess stitched from loosely related passages (step 3 shows which)</td>
+<td>Nothing to fix — plans are left out on purpose. What @UDERIA cannot find is not documented as shipped</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> Each question in the first table returns an answer whose gist matches the middle column.
+The wording is the model's own; the facts must match.</p>
+<h2 id="step-3-read-the-sources-and-judge-the-answer">Step 3 · Read the sources and judge the answer</h2>
+<p>Every answer shows what it was built from — twice.</p>
+<p><strong>In Live Status</strong>, while the turn runs:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Stage: Retrieval - Searching Knowledge (1 collection)</strong></td>
+<td>Open it: <strong>Collections</strong> reads <em>Uderia Documentation</em>; <strong>Target</strong> reads <em>Up to 10 documents</em></td>
+</tr>
+<tr>
+<td><strong>Stage: Retrieval - N chunks retrieved in … ms</strong></td>
+<td>How many passages passed the relevance floor. Open <strong>View Retrieved Chunks (N)</strong>: each <strong>Chunk</strong> shows <strong>Relevance:</strong> in percent, <strong>Source:</strong> — the document's title — and the opening lines</td>
+</tr>
+<tr>
+<td><strong>Focus Engine Started (N tools available)</strong> · <strong>LLM Synthesis Execution</strong> · <strong>LLM Synthesis Results (… in / … out)</strong></td>
+<td>The answer call and its tokens. The <em>N tools</em> are @UDERIA's component tools, such as memory — not database tools</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Under the answer</strong>, a collapsed <strong>Sources</strong> row: <em>N documents</em>, from <em>Uderia Documentation</em>. Expand it and
+each passage is listed by its document's title with its relevance score (<code>0.00</code>–<code>1.00</code>); expand one to
+read the whole passage.</p>
+<p>To judge an answer:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High-relevance passages from the document you would expect (the REST reference for a REST question)</td>
+<td>The answer stands on the right text</td>
+</tr>
+<tr>
+<td>Only low scores, from loosely related documents</td>
+<td>The documentation probably does not cover the question; treat the answer as a guess</td>
+</tr>
+<tr>
+<td>A statement in the answer you cannot find in any listed passage</td>
+<td>The model added it. Check it in the document before you rely on it</td>
+</tr>
+<tr>
+<td><strong>No relevant knowledge found</strong></td>
+<td>No passage reached the floor (0.25). Rephrase with the documentation's words, or the topic is not documented</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Reopening an earlier turn shows the retrieval step as <strong>Knowledge Retrieved (N chunks in … ms)</strong>. Two
+more gate steps,
+<strong>Grounding Gate</strong> and <strong>Honesty Gate</strong>, appear only when they have something to report. <strong>Citation
+Check</strong> belongs to agents that read a progressive skill library; @UDERIA has none, so you will not see it.</p>
+</blockquote>
+<p><strong class="checkpoint">Checkpoint</strong> For the REST question of step 2, the <strong>Sources</strong> row lists passages from the security or
+REST documentation, not only from unrelated guides.</p>
+<h2 id="step-4-ask-a-follow-up-in-the-same-session">Step 4 · Ask a follow-up in the same session</h2>
+<p>Stay in the session of step 2 and ask about access tokens:</p>
+<pre class="highlight"><code>How do I create an access token for a script?</code></pre>
+<p>Then follow up:</p>
+<pre class="highlight"><code>How do I revoke an access token?</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The answer names <strong>Anatomy</strong> → <strong>Advanced</strong> → <strong>Access Token Management</strong>, the <strong>Revoke</strong>
+button, and <code>DELETE /api/v1/auth/tokens/&lt;id&gt;</code> for scripts (from <a href="24-drive-an-agent-from-the-rest-api.html#step-9--revoke-the-token-when-you-are-done">guide 24</a>).</p>
+<p>The LLM sees the conversation so far, but the <strong>search uses only the question you just typed</strong>. A bare
+<em>"And how do I revoke it?"</em> searches for <em>revoke it</em> — and may find the wrong documents. In a follow-up,
+<strong>name the subject again</strong>. The history then helps with the wording; the search finds the right passages.</p>
+<h2 id="step-5-call-uderia-when-it-is-not-your-default">Step 5 · Call @UDERIA when it is not your default</h2>
+<p>If another agent is your default, address @UDERIA by tag: in the question box, type <code>@</code>, pick <strong>@UDERIA</strong>
+from the menu, then type the question.</p>
+<p>The <code>@</code> menu lists only <strong>activated</strong> agents. Setting @UDERIA as default with the star already activated
+it — the star tests the agent, sets it as default and switches on <strong>Activate for Consumption</strong>. If it is
+not your default and not in the menu:</p>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Focus</strong> → <strong>@UDERIA</strong> → <strong>Test</strong>.</li>
+<li>Switch on <strong>Activate for Consumption</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> Typing <code>@</code> in the question box lists <strong>@UDERIA</strong>.</p>
+<h2 id="step-6-use-uderia-as-an-expert-in-a-coordinate-agent">Step 6 · Use @UDERIA as an expert in a Coordinate agent</h2>
+<p>A Coordinate agent routes each question to the experts it is given. Put @UDERIA beside a data agent and
+one coordinator answers both data and how-to questions — <a href="08-build-a-coordinate-agent.html">guide 08</a> builds
+exactly that (@DESK, with @FIT and @UDERIA).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activation</td>
+<td>Not needed for the expert: a coordinator calls its experts directly. The coordinator itself must be activated</td>
+</tr>
+<tr>
+<td>Routing</td>
+<td>The coordinator routes on the experts' descriptions. @UDERIA's reads <em>Answers questions about the Uderia platform using the full documentation corpus.</em></td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>When the coordinator calls <strong>only @UDERIA</strong> while an Optimize expert stands by unused, it still makes its <strong>synthesis</strong> call — to decide whether the Optimize expert is needed after all. A documentation question to such a coordinator costs one LLM call more than the same question to @UDERIA directly (<a href="08-build-a-coordinate-agent.html#step-6--ask-a-documentation-question">guide 08, step 6</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> In a coordinator session, a documentation question shows <strong>Invoking Expert: @UDERIA</strong> in
+Live Status.</p>
+<h2 id="step-7-ask-uderia-over-the-rest-api">Step 7 · Ask @UDERIA over the REST API</h2>
+<p>The REST API names an agent by its profile id. Follow <a href="24-drive-an-agent-from-the-rest-api.html">guide 24</a>
+with two changes:</p>
+<ol>
+<li><strong>The id.</strong> On the <strong>@UDERIA</strong> card, press the copy icon beside the blue tag (tooltip <strong>Copy Profile
+   ID</strong>). A notification reads <em>Profile ID copied: profile-…</em>. Use it wherever guide 24 uses @FIT's id.</li>
+<li><strong>The question.</strong> Send a documentation question, bare — never <code>@UDERIA</code> in the prompt text.</li>
+</ol>
+<p>@UDERIA must be <strong>activated</strong> (step 5); otherwise the API answers <code>403 profile_not_activated</code>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The task result holds an answer drawn from the documentation, and its events include the
+knowledge retrieval.</p>
+<h2 id="step-8-give-another-user-their-own-uderia">Step 8 · Give another user their own @UDERIA</h2>
+<p>The bundled pack is installed for <strong>one</strong> account. Every other user starts without @UDERIA, and installs
+it into their own account:</p>
+<ol>
+<li>Get the file onto the user's machine — either the bundled file from the server
+   (<code>agent_packs/uderia_expert/bundled/uderia_expert.agentpack</code>; from a container:
+   <code>docker cp uderia:/app/agent_packs/uderia_expert/bundled/uderia_expert.agentpack .</code>), or a file the admin
+   saves with <strong>Export</strong> on the <strong>Uderia Expert</strong> card in <strong>Anatomy</strong> → <strong>Agent Packs</strong> (it carries the
+   admin's current settings of the agent).</li>
+<li>The user signs in, opens <strong>Anatomy</strong> → <strong>Agent Packs</strong>, presses <strong>Install</strong> and chooses the file.</li>
+<li><strong>LLM Configuration</strong> — <em>Select which LLM configuration to use for all profiles created by this agent
+   pack.</em> — pick one the user has keyed. If <strong>Vector Store Backend</strong> appears, keep <strong>Use Original (from
+   export)</strong>.</li>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → <strong>Focus</strong> → <strong>@UDERIA</strong>: press <strong>Test</strong>, then switch on <strong>Activate for
+   Consumption</strong> — or press the star to make it the user's default.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A notice reads <em>Agent pack installed: Uderia Expert (1 profiles, 1 collections)</em>, and the
+user's <strong>@UDERIA</strong> answers the questions of step 2.</p>
+<p>The same steps <strong>reinstall</strong> @UDERIA on an account that removed it: the platform never seeds it a second
+time. The full install dialog, and the REST equivalent, are in
+<a href="22-export-import-and-republish-an-agent-pack.html#step-3--install-it-on-the-other-account">guide 22</a>.</p>
+<h2 id="step-9-keep-uderia-current-after-an-upgrade">Step 9 · Keep @UDERIA current after an upgrade</h2>
+<p>An upgrade brings a new <code>uderia_expert.agentpack</code>, built from the new release's documentation. It does
+<strong>not</strong> touch the @UDERIA you have: the first-start seeding skips a pack that is installed or already
+recorded. Until you refresh it, @UDERIA answers from the documentation of the release it came with.</p>
+<p>Refresh it in place, over REST — the UI's <strong>Install</strong> offers only <strong>Replace Existing</strong> and <strong>Expand
+Tags</strong> for a tag that exists. <code>update_in_place</code> keeps @UDERIA's profile id, its repository id and its
+default status, and changes only the documents that differ.</p>
+<pre class="highlight"><code class="language-bash">BASE=http://localhost:5050
+PACK=agent_packs/uderia_expert/bundled/uderia_expert.agentpack
+JWT=$(curl -s -X POST $BASE/api/v1/auth/login -H "Content-Type: application/json" \
+  -d '{"username": "admin", "password": "&lt;your password&gt;"}' | jq -r '.token')
+
+# Keep the LLM @UDERIA runs on now
+LLM_ID=$(curl -s -H "Authorization: Bearer $JWT" $BASE/api/v1/profiles \
+  | jq -r '.profiles[] | select(.tag=="UDERIA") | .llmConfigurationId')
+
+# Preview: nothing is written
+curl -s -X POST $BASE/api/v1/agent-packs/import -H "Authorization: Bearer $JWT" \
+  -F "file=@$PACK" -F "llm_configuration_id=$LLM_ID" \
+  -F "conflict_strategy=update_in_place" -F "dry_run=true" | jq '.status, .would_change.collections'
+
+# Commit
+curl -s -X POST $BASE/api/v1/agent-packs/import -H "Authorization: Bearer $JWT" \
+  -F "file=@$PACK" -F "llm_configuration_id=$LLM_ID" \
+  -F "conflict_strategy=update_in_place" | jq '{status, docs_added, docs_updated, docs_removed, docs_unchanged}'</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The preview answers <code>"dry_run"</code>; the commit answers <code>"updated_in_place"</code> with the document
+counts. The <strong>Copy Profile ID</strong> of @UDERIA is the same as before.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>After the refresh</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The LLM is the one you sent</td>
+<td>Without <code>llm_configuration_id</code>, @UDERIA is bound to your account's active configuration</td>
+</tr>
+<tr>
+<td>Retrieval settings and component switches are the pack's again</td>
+<td>The pack declares them; your changes from step 10 are overwritten</td>
+</tr>
+<tr>
+<td>Your trust posture is kept</td>
+<td>The pack declares none, so yours is preserved</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each user with their own @UDERIA (step 8) refreshes it the same way, signed in as themselves. Choosing
+<strong>Replace Existing</strong> in the UI also works, but creates a <strong>new</strong> profile id — scripts that use the old one
+break. Why <code>update_in_place</code> is the safe choice: <a href="22-export-import-and-republish-an-agent-pack.html#choosing-a-strategy">guide 22</a>.</p>
+<h2 id="step-10-change-its-llm-or-retrieval-settings-without-touching-the-tag">Step 10 · Change its LLM or retrieval settings — without touching the tag</h2>
+<ol>
+<li>On the <strong>@UDERIA</strong> card, <strong>More options</strong> (⋯) → <strong>Edit Profile</strong>.</li>
+<li><strong>LLM Configuration</strong> — any configuration you have tested.</li>
+<li>Optional: <strong>Intelligence Collections</strong> → <strong>Advanced Settings</strong>: <strong>Min Relevance Score</strong> (the pack sets
+   <code>0.25</code>), <strong>Max Documents</strong> (<code>10</code>), <strong>Max Tokens</strong> (<code>8000</code>), <strong>Max Chunks/Doc</strong> (<code>3</code>). An administrator
+   may have locked some of them for every agent.</li>
+<li>Press <strong>Save Profile</strong>.</li>
+</ol>
+<blockquote>
+<p><strong>Do not touch the Profile Tag field.</strong> It shows <code>UDERIA</code> — six characters, one more than the field
+lets you type. Saving it untouched keeps it. Any keystroke in the field, or <strong>Generate tag</strong>, cuts it to
+five characters, and the save is then refused: <em>Cannot modify tag on a profile managed by: Uderia
+Expert. Uninstall the pack(s) first.</em> If that happens, press <strong>Cancel</strong> and open the dialog again. The
+same refusal protects its knowledge repository: unticking <strong>Uderia Documentation</strong> cannot be saved either.</p>
+</blockquote>
+<p><strong class="checkpoint">Checkpoint</strong> The save succeeds, and @UDERIA still answers under the tag <strong>@UDERIA</strong>.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="34:1"> <span><strong>@UDERIA</strong> is on the <strong>Focus</strong> tab, passes <strong>Test</strong>, and has no <strong>No Knowledge Collections</strong> warning.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="34:2"> <span>The step 2 questions returned the expected gist, and the <strong>Sources</strong> row named the expected documents.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="34:3"> <span>A follow-up that names its subject found the right passages.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="34:4"> <span><strong>@UDERIA</strong> appears in the <code>@</code> menu.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="34:5"> <span>A second user installed @UDERIA from the <code>.agentpack</code> file and it answers for them.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="34:6"> <span>A dry run of <code>update_in_place</code> answered <code>"dry_run"</code>.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <strong>@UDERIA</strong> card under <strong>Focus</strong></td>
+<td>A development checkout (no bundled pack); another account received it; or it was removed — the seed never repeats</td>
+<td>Step 8: install the bundled file, or build one in a development checkout</td>
+</tr>
+<tr>
+<td>The welcome line reads <em>LLM: No credentials found for … Please configure credentials first.</em></td>
+<td>@UDERIA is the default and points at an LLM configuration without a key</td>
+<td>Key that configuration (<a href="01-zero-to-first-answer.html">guide 01</a>, step 6), or step 10</td>
+</tr>
+<tr>
+<td><strong>No relevant knowledge found</strong></td>
+<td>No passage reached the relevance floor of 0.25</td>
+<td>Rephrase in the documentation's words; name the feature. Lower <strong>Min Relevance Score</strong> only if good passages sit just below the floor</td>
+</tr>
+<tr>
+<td>The answer drifts off topic</td>
+<td>Passages that barely passed the floor</td>
+<td>Read the scores (step 3); ask a narrower question. Raise <strong>Min Relevance Score</strong> to drop weak passages</td>
+</tr>
+<tr>
+<td>It says it does not know a feature you read about in a plan or roadmap</td>
+<td>By design: plans, roadmaps and proposals are not in its corpus</td>
+<td>Not a fault. What is not documented as shipped is not in its corpus</td>
+</tr>
+<tr>
+<td>It describes a feature your deployment lacks</td>
+<td>Its documentation covers the enterprise package too</td>
+<td>Features of the enterprise package need a licence</td>
+</tr>
+<tr>
+<td>It answers from an older release</td>
+<td>The installed pack was not refreshed after the upgrade</td>
+<td>Step 9</td>
+</tr>
+<tr>
+<td><strong>@UDERIA</strong> is not in the <code>@</code> menu</td>
+<td>Not activated</td>
+<td>Step 5</td>
+</tr>
+<tr>
+<td><code>403 profile_not_activated</code> over REST</td>
+<td>Not activated</td>
+<td>Step 5</td>
+</tr>
+<tr>
+<td><em>Cannot modify tag on a profile managed by: Uderia Expert…</em></td>
+<td>The tag field was edited and cut to five characters</td>
+<td><strong>Cancel</strong>, reopen, do not touch the tag (step 10)</td>
+</tr>
+<tr>
+<td><em>Cannot uninstall agent pack: profile '@UDERIA' is set as the default profile…</em></td>
+<td>Uninstall is refused while @UDERIA is your default</td>
+<td>Make another agent the default first</td>
+</tr>
+<tr>
+<td><code>update_in_place</code> refused: <em>…none are managed by an existing pack installation</em></td>
+<td>The @UDERIA in this account was not installed from a pack</td>
+<td>Install the pack beside it (<strong>Expand Tags</strong>) or replace it (<a href="22-export-import-and-republish-an-agent-pack.html">guide 22</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>@UDERIA</strong> — the <em>Uderia Expert</em> agent, a Focus agent over the <strong>Uderia Documentation</strong> repository,
+  shipped as the bundled pack of the public core.</li>
+<li><strong>The corpus</strong> — the documents it may answer from, chosen rule by rule in
+  <code>agent_packs/uderia_expert/corpus.json</code>: documentation of the platform as it ships, never plans.</li>
+<li><strong>Retrieval settings</strong> — the most passages (<code>maxDocs</code>), the token budget (<code>maxTokens</code>), the relevance floor
+  (<code>minRelevanceScore</code>) and the per-document limit (<code>maxChunksPerDocument</code>).</li>
+<li><strong>Seeding</strong> — the one-time install of a bundled pack on a deployment's first start, recorded in
+  <code>bundled_packs_seeded</code>.</li>
+<li><strong><code>update_in_place</code></strong> — a pack import that updates the installed agent and repository where they stand,
+  keeping their ids.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="05-choose-a-profile-class.html">Guide 05 · Choose a profile class</a></td>
+<td>When Focus is the right class, and when it is not</td>
+</tr>
+<tr>
+<td><a href="06-create-a-knowledge-repository-and-a-focus-agent.html">Guide 06 · Create a knowledge repository and a Focus agent</a></td>
+<td>A Focus agent like @UDERIA, on your own documents</td>
+</tr>
+<tr>
+<td><a href="08-build-a-coordinate-agent.html">Guide 08 · Build a Coordinate agent from experts</a></td>
+<td>@UDERIA beside a data agent, behind one coordinator</td>
+</tr>
+<tr>
+<td><a href="22-export-import-and-republish-an-agent-pack.html">Guide 22 · Export, import and republish an agent pack</a></td>
+<td>Every import strategy, in detail</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Architecture/KNOWLEDGE_RETRIEVAL_ARCHITECTURE.md" target="_blank" rel="noopener">Knowledge retrieval architecture</a></td>
+<td>How a Focus agent searches, scores and answers</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="05-choose-a-profile-class.html"><span>Previous</span>05 · Choose a profile class</a><a class="next" href="06-create-a-knowledge-repository-and-a-focus-agent.html"><span>Next</span>06 · Create a knowledge repository and a Focus agent</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/34-get-help-from-uderia.md" target="_blank" rel="noopener"><code>docs/guides/howto/34-get-help-from-uderia.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

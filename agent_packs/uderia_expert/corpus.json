@@ -42,7 +42,7 @@
     {
       "pattern": "docs/guides/*",
       "action": "include",
-      "reason": "install, user, consumption-profile and Docker guides (moved out of the README)"
+      "reason": "install, user, consumption-profile and Docker guides (moved out of the README), and the task-shaped how-to guides (docs/guides/howto/)"
     },
     {
       "pattern": "docs/README.md",

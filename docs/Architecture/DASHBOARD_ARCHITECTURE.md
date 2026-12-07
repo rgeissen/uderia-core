@@ -48,7 +48,7 @@ The component follows the same **split-panel canvas** pattern used by Flow, Know
 
 ### Two Entry Points
 
-**1. LLM tool calls** — The LLM can visualize data inline and create, open, list, and manage dashboards and tiles directly through the `TDA_Dashboard` tool. The handler returns inline chat cards with "Open in Canvas" / "Add to Dashboard" buttons.
+**1. LLM tool calls** — The LLM can visualize data inline and create, open, list, and manage dashboards and tiles directly through the `TDA_Dashboard` tool. The handler returns inline chat cards whose footer holds a dashboard selector, **New**, **Pin** and an open-dashboard icon (answers outside the card carry a **Pin to dashboard** footer act).
 
 **2. Pin acts** — "Pin to dashboard" is the footer act of an answer row: every data table and every component whose manifest declares `answer_surface.pin: true` (chart, knowledge graph, flow, EXPLAIN plan) carries a server-drawn `.ans-pin` button, revealed and handled in `ui.js` (`_wirePinActs` / `_onPinAct`). Users click it to open a dashboard picker modal and add the visual as a tile (see [§5](#5-pin-to-dashboard-flow)).
 
@@ -231,7 +231,7 @@ The manifest also declares `instances: "user"` (a dashboard belongs to the user,
 
 | Action | Required Args | Effect |
 |--------|---------------|--------|
-| `visualize` | `content`, `tile_title` (`chart_type` optional) | **The default for any show/chart/plot request.** Renders an inline auto-viz card (`view: "visualization"`) with "Add to Dashboard" / "Open Dashboard" — nothing is stored until the user pins. A missing `chart_type` is detected from the user's own words (`_chart_type_from_text`) |
+| `visualize` | `content`, `tile_title` (`chart_type` optional) | **The default for any show/chart/plot request.** Renders an inline auto-viz card (`view: "visualization"`) with a dashboard selector, **New**, **Pin** and an open icon — nothing is stored until the user pins. A missing `chart_type` is detected from the user's own words (`_chart_type_from_text`) |
 | `create` | `name` | Creates a new dashboard; returns inline card with "Open in Canvas" button |
 | `open` | `dashboard_id` | Loads dashboard + tiles; returns open panel payload; auto-opens split panel |
 | `close` | — | Signals frontend to close the panel |
@@ -272,7 +272,7 @@ The `spec` object returned in the `ComponentRenderPayload` always includes a `vi
 | `card` / `created` | create action | Render inline card with "Open in Canvas" |
 | `open` / `panel_open` | open action | Render card + auto-open split panel |
 | `list` | list action | Render clickable list of dashboards |
-| `visualization` | visualize action (and `add_tile` fall-through) | Render the inline auto-viz card with "Add to Dashboard" |
+| `visualization` | visualize action (and `add_tile` fall-through) | Render the inline auto-viz card (selector · **New** · **Pin** · open icon) |
 | `tile_added` | add_tile action | Render "Pinned" confirmation card |
 | `close` | close action | Call `closeDashboardPanel()` |
 | `deleted` | delete action | Render deletion confirmation; close panel if affected |
@@ -307,7 +307,7 @@ When the pin button is clicked, `window.addTileFromComponent(payload, meta)` is 
 1. `GET /api/v1/dashboards?source_session_id=<sid>&source_prompt=<prompt>` — loads the user's dashboard list with server-side pin state
 2. Renders each dashboard as a selectable row: `Dashboard Name ✓ (N tiles)` — the checkmark appears for dashboards that already contain a tile generated from the same session and prompt
 3. Offers a subdued "Create new dashboard" row (muted style) at the bottom
-4. Confirms with an "Add to Dashboard" primary button
+4. Confirms with the **Pin** primary button
 
 Selected dashboard ID is tracked locally in the modal closure; the Add button is disabled until a selection is made.
 
@@ -640,7 +640,7 @@ Two tables in `tda_auth.db` (schema `39_dashboards.sql`):
 | `name` | TEXT | Display name in switcher |
 | `description` | TEXT | Optional; shown in inline card |
 | `is_default` | INTEGER | Boolean; 0 or 1. Only one default per user (enforced by UPDATE before INSERT) |
-| `auto_refresh_s` | INTEGER | Global auto-refresh interval. 0 = manual only |
+| `auto_refresh_s` | INTEGER | Global auto-refresh interval, stored only: no timer reads it yet, so tiles refresh on demand. 0 = manual only |
 | `theme` | TEXT | `'auto'` \| `'dark'` \| `'light'` — reserved for per-dashboard theme override |
 | `layout_config` | TEXT | JSON; reserved for future custom grid settings (column count, row height) |
 | `created_at`, `updated_at` | TEXT | ISO 8601 UTC |

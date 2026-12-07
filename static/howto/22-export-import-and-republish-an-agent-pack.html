@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>22 · Export, import and republish an agent pack — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">22 · Export, import and republish an agent pack</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 22 · Track 5 — Sharing · about 25 minutes</p>
+    <h1>Export, import and republish an agent pack</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-create-a-pack-from-your-agents" class="lvl-2">Step 1 · Create a pack from your agents</a><a href="#step-2-export-the-file" class="lvl-2">Step 2 · Export the file</a><a href="#step-3-install-it-on-the-other-account" class="lvl-2">Step 3 · Install it on the other account</a><a href="#step-4-test-and-activate-the-installed-agents" class="lvl-2">Step 4 · Test and activate the installed agents</a><a href="#step-5-meet-a-tag-conflict" class="lvl-2">Step 5 · Meet a tag conflict</a><a href="#choosing-a-strategy" class="lvl-3">Choosing a strategy</a><a href="#step-6-republish-a-changed-pack-in-place" class="lvl-2">Step 6 · Republish a changed pack, in place</a><a href="#the-rest-equivalents" class="lvl-3">The REST equivalents</a><a href="#step-7-uninstall-a-pack" class="lvl-2">Step 7 · Uninstall a pack</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>an <strong>agent pack</strong> made from your own agents, and its portable <strong><code>.agentpack</code> file</strong>;</li>
+<li>installed that file on <strong>another account</strong> (or another deployment) and made its agents answer there;</li>
+<li>met a <strong>tag conflict</strong> and chosen between <strong>Replace Existing</strong> and <strong>Expand Tags</strong>;</li>
+<li><strong>republished</strong> a changed pack <em>in place</em> — previewed first with a dry run — so the installed copy keeps its ids;</li>
+<li><strong>uninstalled</strong> a pack, knowing exactly what is deleted and what is kept.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Create the pack] --&gt; B[2 · Export the file]
+    B --&gt; C[3 · Install elsewhere]
+    C --&gt; D[4 · Test and activate]
+    D --&gt; E[5 · Tag conflict]
+    E --&gt; F[6 · Republish in place]
+    F --&gt; G[7 · Uninstall]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>An <strong>agent pack</strong> is a bundle of agents (profiles) with what they need to work — the knowledge and
+planner repositories they use, their skills, their knowledge graph — written to one <code>.agentpack</code>
+file (a ZIP with a <code>manifest.json</code>). You install that file on another account or deployment, and the
+agents appear there with the same tags.</p>
+<p>What the file carries is <strong>what the agents are</strong>, never <strong>what this deployment can reach</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Travels in the file</th>
+<th>Does not travel — must exist on the target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Each selected agent: tag, name, description, class, its tool selection, its configuration blocks — knowledge, skills, <strong>components</strong> (<code>componentConfig</code>), trust posture</td>
+<td><strong>LLM configurations</strong> and their keys — you choose one on install</td>
+</tr>
+<tr>
+<td>A Coordinate agent's experts — added automatically, also when nested</td>
+<td><strong>MCP server definitions and credentials</strong> — only the server's <strong>name</strong> travels; on install it is matched to a server of yours by name, or you pick one</td>
+</tr>
+<tr>
+<td>Knowledge repositories (<code>knowledgeConfig</code>) and, for agents that use tools, planner repositories — documents included</td>
+<td>Vector store <strong>credentials</strong> — the store's name, type and settings travel; credentials stay empty</td>
+</tr>
+<tr>
+<td>Your own skills that are <strong>on for every turn</strong> in an agent's skills list</td>
+<td>Built-in skills — every deployment has them already</td>
+</tr>
+<tr>
+<td>The <strong>active knowledge graph</strong> of each agent, with its assignments to other agents in the pack</td>
+<td>A knowledge graph you <strong>subscribed</strong> to from the marketplace — skipped, with a warning</td>
+</tr>
+<tr>
+<td>The attestation of a signed member, matched by content on install</td>
+<td>Activation, the default agent, sessions — they belong to the account</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>The file contains data.</strong> Repository documents and graph contents are inside it. Share it the way you
+would share those documents.</p>
+</blockquote>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong>, an activated Optimize agent on the demo server.</li>
+<li>Optional, <a href="08-build-a-coordinate-agent.html">Guide 08</a> · Build a Coordinate agent from experts: <strong>@DESK</strong>, a Coordinate agent with the
+  experts @FIT and @UDERIA. Pack @DESK instead of @FIT and both experts come along.</li>
+<li>A <strong>second place to install</strong>: either a second account on the same deployment (<strong>Administration</strong> →
+  <strong>Users</strong> → <strong>Create User</strong>, then sign in as that user in a private browser window) or another
+  deployment. The second account starts from the same starter configuration, so it already has the
+  demo server <strong>Uderia demo — read-only (fitness_db)</strong>; give it one LLM configuration with a key, as in
+  <a href="01-zero-to-first-answer.html">guide 01</a>.</li>
+</ul>
+<p>Everything in this guide works in the public core. Marketplace publishing is the next guide.</p>
+<hr>
+<h2 id="step-1-create-a-pack-from-your-agents">Step 1 · Create a pack from your agents</h2>
+<ol>
+<li>Open <strong>Anatomy</strong> → <strong>Agent Packs</strong>.</li>
+<li>Press <strong>+ Add Agent Pack</strong>. The <strong>Create Agent Pack</strong> dialog opens.</li>
+<li>Fill it in:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Enter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pack Name</td>
+<td><code>Fitness Desk</code></td>
+</tr>
+<tr>
+<td>Description</td>
+<td><code>@FIT on fitness_db</code></td>
+</tr>
+<tr>
+<td>Select Profiles</td>
+<td>On the left, a tab for each class you have agents in (<strong>Coordinate</strong>, <strong>Optimize</strong>, <strong>Focus</strong>, <strong>Ideate</strong>), with a count. Open <strong>Optimize</strong> and click <strong>@FIT</strong> — a check mark appears</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li>Read the summary strip under the list. It counts the profiles selected and names every repository
+   that will travel. Selecting a Coordinate agent adds its experts and says so: <em>+2 auto-included
+   (@FIT, @UDERIA)</em> for @DESK.</li>
+<li>Press <strong>Create</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A notice reads <em>Agent pack "Fitness Desk" created (1 profiles, …)</em> and a <strong>Fitness Desk</strong>
+card appears with the buttons <strong>Export</strong>, <strong>Edit</strong>, <strong>Publish</strong>, <strong>Govern</strong> and <strong>Uninstall</strong>.</p>
+<blockquote>
+<p><strong>Creating a pack moves nothing.</strong> The pack <em>refers to</em> @FIT; @FIT stays where it is. That is why
+uninstalling this pack later keeps your agents (step 7).</p>
+</blockquote>
+<h2 id="step-2-export-the-file">Step 2 · Export the file</h2>
+<p>On the <strong>Fitness Desk</strong> card, press <strong>Export</strong>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The notice <em>Agent pack exported successfully</em> appears and your browser saves
+<code>Fitness_Desk.agentpack</code> (the pack name, spaces turned into underscores).</p>
+<p>The file is written from the agents <strong>as they are now</strong>. Change @FIT later and press <strong>Export</strong> again to
+get the new version — that is how you republish (step 6).</p>
+<h2 id="step-3-install-it-on-the-other-account">Step 3 · Install it on the other account</h2>
+<p>Sign in as the second account (or open the other deployment).</p>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Packs</strong> → <strong>Install</strong>, and choose <code>Fitness_Desk.agentpack</code>.</li>
+<li>Answer the dialogs. Each appears only when it applies:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dialog</th>
+<th>When</th>
+<th>What to choose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MCP Server Binding — Fitness Desk</strong></td>
+<td>The pack has agents that call tools, and the account has at least one MCP server</td>
+<td>Each agent row says <em>pack expects</em> the server's name and whether it is <em>matched</em> here. The demo server has the same name on both accounts, so it shows <strong>matched: Uderia demo — read-only (fitness_db)</strong>. Keep it and press <strong>Continue</strong>. <strong>Use for all agents</strong> sets one server for every agent; <strong>Assign individually</strong> appears when the pack's agents name different servers</td>
+</tr>
+<tr>
+<td><strong>LLM Configuration</strong></td>
+<td>Always</td>
+<td><em>Select which LLM configuration to use for all profiles created by this agent pack.</em> Pick the configuration you keyed. Pre-selected: the one your default agent uses, else the account's active configuration, else the first</td>
+</tr>
+<tr>
+<td><strong>Vector Store Backend</strong></td>
+<td>The pack carries knowledge repositories (@DESK does, through @UDERIA)</td>
+<td><strong>Use Original</strong> keeps the backend from the export; or pick one of yours</td>
+</tr>
+<tr>
+<td><strong>Tag Conflict</strong></td>
+<td>A tag in the pack already exists here</td>
+<td>Step 5</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="checkpoint">Checkpoint</strong> A notice reads <em>Agent pack installed: Fitness Desk (1 profiles, … collections)</em>, and a
+<strong>Fitness Desk</strong> card appears with the badge <strong>Single</strong> (one agent), <strong>Bundle</strong> (several) or
+<strong>Coordinator</strong> (a pack with a Coordinate agent).</p>
+<blockquote>
+<p><strong>Which LLM is used.</strong> Every agent the pack creates gets the one configuration you choose here. Over
+the REST API the rule is the same, without the dialog: the <code>llm_configuration_id</code> you send (an id
+that does not exist is refused, never substituted), else the account's active configuration, else
+its first.</p>
+</blockquote>
+<h2 id="step-4-test-and-activate-the-installed-agents">Step 4 · Test and activate the installed agents</h2>
+<p>An installed agent is a new agent on this account. It is <strong>not activated</strong>: open <strong>Anatomy</strong> →
+<strong>Agent Profiles</strong> → <strong>Optimize</strong>, find the <strong>@FIT</strong> card, press <strong>Test</strong>, then switch on <strong>Activate for
+Consumption</strong> — exactly as in <a href="04-build-your-first-data-agent.html#step-2--test-and-activate-it">guide 04, step 2</a>.</p>
+<p>Then, in <strong>Reasoning</strong>, ask <code>@FIT</code> <em>Which five products have the lowest stock?</em></p>
+<p><strong class="checkpoint">Checkpoint</strong> The same five products as in guide 04, step 3 — Precor EFX 835 Elliptical (7) first,
+Assault AirRunner (11) last <em>(as of December 2026)</em>. Its component switches travelled in the pack
+(<code>componentConfig</code>), so it has the same components as the original — ask for a chart to see one.</p>
+<h2 id="step-5-meet-a-tag-conflict">Step 5 · Meet a tag conflict</h2>
+<p>Back on your <strong>first</strong> account, install the same file once more: <strong>Install</strong> → <code>Fitness_Desk.agentpack</code>
+→ the binding and LLM dialogs as before. Now @FIT already exists here, and the <strong>Tag Conflict</strong> dialog
+lists <strong>@FIT</strong> with two choices:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Replace Existing</strong></td>
+<td><em>Delete the existing profiles with these tags and import the new ones</em></td>
+</tr>
+<tr>
+<td><strong>Expand Tags</strong></td>
+<td><em>Auto-rename conflicting tags (e.g. @FIT → @FIT2) and update all references</em></td>
+</tr>
+</tbody>
+</table></div>
+<p>Choose <strong>Expand Tags</strong>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The notice ends with <em>Tags renamed: @FIT → @FIT2</em>. A second card appears named
+<strong>Fitness Desk (2)</strong> — a pack name that already exists gets a number. Your original @FIT is untouched.</p>
+<p>There is a third strategy the dialog does not offer, <code>update_in_place</code>. Over the REST API, an import
+whose tags collide and that names no strategy is refused with <strong>409</strong> and <code>"status": "tag_conflict"</code>,
+listing <code>conflicting_tags</code>; you repeat it with <code>conflict_strategy</code> set.</p>
+<h3 id="choosing-a-strategy">Choosing a strategy</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Offered in</th>
+<th>Existing agents with the colliding tags</th>
+<th>Ids that survive</th>
+<th>Who is affected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>expand</code></td>
+<td>UI (<strong>Expand Tags</strong>) and REST</td>
+<td>Untouched; the pack installs <strong>beside</strong> them under <code>TAG2</code>, <code>TAG3</code>, … (references between the pack's agents follow)</td>
+<td>All existing ones — nothing existing changes</td>
+<td>Nobody</td>
+</tr>
+<tr>
+<td><code>replace</code></td>
+<td>UI (<strong>Replace Existing</strong>) and REST</td>
+<td><strong>Deleted</strong>, then created anew; repositories only they used are deleted; the old pack's installation and its marketplace listing are removed once all its agents were replaced. If one was your default agent, the new one becomes the default</td>
+<td><strong>None</strong> — new profile, repository and installation ids</td>
+<td>Anything that pointed at the old ids — notably every marketplace subscriber of that pack</td>
+</tr>
+<tr>
+<td><code>update_in_place</code></td>
+<td><strong>REST only</strong></td>
+<td><strong>Updated</strong> where they stand, from the new file; repositories patched document by document</td>
+<td>Installation id, marketplace listing id, the profile id of every tag, the collection id of every repository</td>
+<td>Nobody loses a reference; subscribers of a published pack receive the update</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rules of thumb: trying a pack next to your own agents → <code>expand</code>; a fresh install over agents you no
+longer need → <code>replace</code>; a <strong>new version of a pack already installed</strong> → <code>update_in_place</code>.</p>
+<h2 id="step-6-republish-a-changed-pack-in-place">Step 6 · Republish a changed pack, in place</h2>
+<p>The publisher changes an agent; the installed copy should follow without losing its ids.</p>
+<ol>
+<li><strong>On the first account</strong> — change @FIT: <strong>Agent Profiles</strong> → @FIT → ⋯ → <strong>Edit Profile</strong>; extend the
+   description with <code>Includes service tickets.</code>; <strong>Save Profile</strong>. Then on the <strong>Fitness Desk</strong> card
+   press <strong>Export</strong> again. You have a new <code>Fitness_Desk.agentpack</code>.</li>
+<li><strong>On the second account</strong> — re-import it with <code>update_in_place</code>. The UI does not offer this strategy;
+   use the REST API (next section): first with <code>dry_run=true</code>, read the plan, then without it.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The dry run answers <code>"status": "dry_run"</code>, lists <strong>FIT</strong> under
+<code>would_change.profiles.updated</code>, and shows under <code>would_preserve.profile_ids_by_tag</code> the id @FIT
+already has. The real run answers <code>"status": "updated_in_place"</code> with <code>"profiles_updated": 1</code>; on the
+second account @FIT shows the new description and keeps its id.</p>
+<p>What <code>update_in_place</code> checks before it changes anything — each failure stops the import, and a dry run
+reports it as <code>"status": "dry_run_failed"</code> with <code>validation_errors</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Means</th>
+<th>Way out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dropped_tags</code></td>
+<td>The new file no longer has a tag the installed pack had</td>
+<td>Put the agent back in the pack, or send <code>force_drop_tags=true</code>: those agents are removed and their sessions archived</td>
+</tr>
+<tr>
+<td><code>ambiguous_target_installation</code></td>
+<td>The colliding tags belong to more than one installed pack</td>
+<td>Uninstall the extra pack, or import with another strategy</td>
+</tr>
+<tr>
+<td><code>embedding_model_lock_violation</code></td>
+<td>A repository is locked to its embedding model and the file declares another</td>
+<td>Unlock the repository or align the models</td>
+</tr>
+<tr>
+<td><code>posture_downgrade</code></td>
+<td>The file would weaken an agent's trust posture (a weaker gate mode, a detector switched off, wider authority, an unlocked planner repository)</td>
+<td>Align the file, or accept with <code>allow_posture_downgrade=true</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>It also refuses to run when no installed pack owns the tags (<em>…They were likely created manually. Use
+'replace' instead.</em>) or when nothing matches at all (<em>…Use a different strategy for fresh installs.</em>).</p>
+<h3 id="the-rest-equivalents">The REST equivalents</h3>
+<p>Replace the user name and password with your own; each call runs as the account it signs in as.</p>
+<pre class="highlight"><code class="language-bash">BASE=http://localhost:5050
+JWT=$(curl -s -X POST $BASE/api/v1/auth/login -H "Content-Type: application/json" \
+  -d '{"username": "&lt;user&gt;", "password": "&lt;password&gt;"}' | jq -r '.token')
+
+# Export (first account): the profile ids of the agents to pack, then the file
+FIT_ID=$(curl -s -H "Authorization: Bearer $JWT" $BASE/api/v1/profiles \
+  | jq -r '.profiles[] | select(.tag=="FIT") | .id')
+curl -s -X POST $BASE/api/v1/agent-packs/create \
+  -H "Authorization: Bearer $JWT" -H "Content-Type: application/json" \
+  -d "{\"profile_ids\": [\"$FIT_ID\"], \"name\": \"Fitness Desk\", \"description\": \"@FIT on fitness_db\"}" \
+  -o Fitness_Desk.agentpack</code></pre>
+<p><code>POST /api/v1/agent-packs/create</code> only writes the file; the <strong>+ Add Agent Pack</strong> button calls
+<code>POST /api/v1/agent-packs/create-and-install</code>, which also registers the pack on your account.</p>
+<pre class="highlight"><code class="language-bash"># Import (second account): pick the LLM configuration explicitly
+LLM_ID=$(curl -s -H "Authorization: Bearer $JWT" $BASE/api/v1/llm/configurations \
+  | jq -r '.active_configuration_id')
+
+# First install — no strategy needed when no tag collides
+curl -s -X POST $BASE/api/v1/agent-packs/import -H "Authorization: Bearer $JWT" \
+  -F "file=@Fitness_Desk.agentpack" -F "llm_configuration_id=$LLM_ID" | jq
+
+# Republish: preview, then commit
+curl -s -X POST $BASE/api/v1/agent-packs/import -H "Authorization: Bearer $JWT" \
+  -F "file=@Fitness_Desk.agentpack" -F "llm_configuration_id=$LLM_ID" \
+  -F "conflict_strategy=update_in_place" -F "dry_run=true" | jq
+
+curl -s -X POST $BASE/api/v1/agent-packs/import -H "Authorization: Bearer $JWT" \
+  -F "file=@Fitness_Desk.agentpack" -F "llm_configuration_id=$LLM_ID" \
+  -F "conflict_strategy=update_in_place" | jq</code></pre>
+<p>The dry run's answer has this shape:</p>
+<pre class="highlight"><code class="language-json">{
+  "status": "dry_run",
+  "would_preserve": {
+    "installation_id": 7,
+    "marketplace_listing_id": null,
+    "profile_ids_by_tag": { "FIT": "profile-…" },
+    "collection_ids_by_ref": { }
+  },
+  "would_change": {
+    "profiles": { "updated": ["FIT"], "added": [], "dropped": [] },
+    "collections": [ ],
+    "marketplace_listing": { "action": "none" }
+  },
+  "ledger_corrections": [],
+  "validation_errors": []
+}</code></pre>
+<p>Each entry under <code>would_change.collections</code> counts <code>docs_unchanged</code>, <code>docs_updated</code>, <code>docs_added</code> and
+<code>docs_removed</code> for one repository.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Form field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file</code></td>
+<td>The <code>.agentpack</code> file</td>
+</tr>
+<tr>
+<td><code>llm_configuration_id</code></td>
+<td>The LLM for the pack's agents. <strong>Send it on <code>update_in_place</code> too</strong>: without it, the updated agents are bound to the account's active configuration</td>
+</tr>
+<tr>
+<td><code>conflict_strategy</code></td>
+<td><code>replace</code> · <code>expand</code> · <code>update_in_place</code></td>
+</tr>
+<tr>
+<td><code>dry_run</code></td>
+<td><code>true</code> = plan only, nothing written. Only with <code>update_in_place</code>, otherwise <code>400 dry_run_not_supported_for_strategy</code></td>
+</tr>
+<tr>
+<td><code>force_drop_tags</code></td>
+<td>Only with <code>update_in_place</code></td>
+</tr>
+<tr>
+<td><code>mcp_server_id</code></td>
+<td>One MCP server for every agent that needs one</td>
+</tr>
+<tr>
+<td><code>mcp_bindings</code></td>
+<td>JSON <code>{"&lt;TAG&gt;": "&lt;server id&gt;"}</code> — a choice per agent; it wins over the name match</td>
+</tr>
+<tr>
+<td><code>vector_store_config_id</code></td>
+<td>A vector store configuration of yours for every knowledge repository in the pack</td>
+</tr>
+</tbody>
+</table></div>
+<p>The full request and response reference is in <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/RestAPI/restAPI.md" target="_blank" rel="noopener">restAPI.md</a> (agent packs).
+For a <strong>published</strong> pack, <code>update_in_place</code> is the only safe way to republish — the
+<a href="https://github.com/rgeissen/uderia-core/blob/main/docs/Marketplace/README.md" target="_blank" rel="noopener">Marketplace README</a> explains what it does for subscribers; publishing
+itself is <a href="23-publish-to-the-marketplace.html">Guide 23</a> · Publish to the marketplace; subscribe or fork.</p>
+<h2 id="step-7-uninstall-a-pack">Step 7 · Uninstall a pack</h2>
+<p>On your first account you now have two packs. Uninstall both and compare.</p>
+<ol>
+<li>On <strong>Fitness Desk (2)</strong> — the copy you <em>installed</em> in step 5 — press <strong>Uninstall</strong>. The dialog
+   <strong>Uninstall Agent Pack</strong> asks <em>Are you sure…? This will permanently delete all profiles and
+   collections created by this pack</em>, and warns when active sessions will be archived. Confirm.</li>
+<li>On <strong>Fitness Desk</strong> — the pack you <em>created</em> in step 1 — press <strong>Uninstall</strong> and confirm.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> The first notice reads <em>Agent pack uninstalled (1 profiles, … collections removed)</em> —
+@FIT2 is gone, plus <em>… sessions archived</em> if you had used it. The second reads <em>(0 profiles, 0
+collections removed)</em> — @FIT is still on the <strong>Optimize</strong> tab.</p>
+<p>What an uninstall does, resource by resource:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Pack you installed (import, fork, subscribe)</th>
+<th>Pack you created from your own agents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agents</td>
+<td>Deleted — unless another installed pack also holds them. Their sessions are <strong>archived</strong> first</td>
+<td>Kept</td>
+</tr>
+<tr>
+<td>Knowledge and planner repositories</td>
+<td>Deleted the same way; sessions that used them archived</td>
+<td>Kept</td>
+</tr>
+<tr>
+<td>Knowledge graphs</td>
+<td>Deleted with their entities, relationships and assignments</td>
+<td>Kept</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td>Kept, marked as orphaned (you may have edited them)</td>
+<td>Kept</td>
+</tr>
+<tr>
+<td>The pack card, its seal</td>
+<td>Removed</td>
+<td>Removed</td>
+</tr>
+</tbody>
+</table></div>
+<p>An uninstall is refused while one of its agents is your <strong>default agent</strong> — make another agent the
+default first — or while an agent outside the pack inherits its classification from an agent inside it.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="22:1"> <span>A <strong>Fitness Desk</strong> card exists, and <strong>Export</strong> saved <code>Fitness_Desk.agentpack</code>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="22:2"> <span>The second account shows @FIT after <strong>Install</strong>, activated, answering the lowest-stock question.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="22:3"> <span><strong>Expand Tags</strong> produced @FIT2 next to your @FIT.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="22:4"> <span>A dry run answered <code>"status": "dry_run"</code> and the real <code>update_in_place</code> kept @FIT's id.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="22:5"> <span>Uninstalling the installed copy removed @FIT2; uninstalling the created pack kept @FIT.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Install failed: This agent pack contains profiles that require an MCP server (@FIT)…</em></td>
+<td>No server of this account has the name the pack expects, and none was chosen — also when <strong>None (no MCP server)</strong> was left selected</td>
+<td>Add the server (guide 03), or pick one in <strong>MCP Server Binding</strong></td>
+</tr>
+<tr>
+<td><em>No LLM configurations available. Please add one in Anatomy → LLMs first.</em></td>
+<td>The account has no LLM configuration</td>
+<td>Guide 01, step 6</td>
+</tr>
+<tr>
+<td>The installed @FIT fails its <strong>Test</strong></td>
+<td>The chosen LLM configuration has no key on this account</td>
+<td>Key it (guide 01), or edit the agent's <strong>LLM Configuration</strong></td>
+</tr>
+<tr>
+<td><strong>Vector store required</strong></td>
+<td>Your tier may not use the pack's vector store backend, and you have no allowed one</td>
+<td><strong>Anatomy</strong> → <strong>Vector Stores</strong>: add an allowed backend, then install again</td>
+</tr>
+<tr>
+<td><code>409</code> with <code>"status": "tag_conflict"</code> over REST</td>
+<td>A tag in the pack exists on the account</td>
+<td>Repeat with <code>conflict_strategy</code></td>
+</tr>
+<tr>
+<td><code>400</code> with <code>"error": "dropped_tags"</code></td>
+<td>The new file lost a tag</td>
+<td>Step 6, the validation table</td>
+</tr>
+<tr>
+<td><code>update_in_place</code> answers <em>…none are managed by an existing pack installation</em></td>
+<td>The colliding agents were made by hand, not installed from a pack</td>
+<td>Use <code>expand</code>, or <code>replace</code> if you mean to overwrite them</td>
+</tr>
+<tr>
+<td><code>ambiguous_target_installation</code></td>
+<td>The colliding agents sit in two packs on this account — for example @FIT in <strong>Fitness Desk</strong> and in a second pack made from @DESK</td>
+<td>Uninstall one of the packs, then repeat</td>
+</tr>
+<tr>
+<td>After <code>update_in_place</code> the agents run on a different LLM</td>
+<td>No <code>llm_configuration_id</code> was sent</td>
+<td>Repeat with <code>llm_configuration_id</code></td>
+</tr>
+<tr>
+<td>A knowledge graph is missing after install</td>
+<td>It was a graph you had subscribed to; those are not exported</td>
+<td>Subscribe to it on the target account</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Agent pack</strong> — a set of agents plus their repositories, skills and graphs, installed as one unit and
+  removed as one unit.</li>
+<li><strong><code>.agentpack</code> file</strong> — the portable form of a pack: a ZIP with <code>manifest.json</code>, <code>collections/</code>,
+  <code>skills/</code> and <code>knowledge_graphs/</code>.</li>
+<li><strong>Binding</strong> — on install, the target's own LLM configuration and MCP servers are attached to the
+  agents; the file names servers, it never carries them.</li>
+<li><strong>Conflict strategy</strong> — what an import does when a tag already exists: <code>expand</code>, <code>replace</code> or
+  <code>update_in_place</code>.</li>
+<li><strong>Dry run</strong> — an <code>update_in_place</code> that only reports the plan: the ids it would keep, the agents and
+  documents it would change.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="23-publish-to-the-marketplace.html">Guide 23 · Publish to the marketplace; subscribe or fork</a></td>
+<td>Share the pack with other users of the deployment, and keep subscribers in step</td>
+</tr>
+<tr>
+<td><a href="08-build-a-coordinate-agent.html">Guide 08 · Build a Coordinate agent from experts</a></td>
+<td>Pack a whole team — the coordinator brings its experts along</td>
+</tr>
+<tr>
+<td><a href="18-sign-attest-and-activate.html">Guide 18 · Sign, attest and activate an agent for REST use</a></td>
+<td>Sign the agents so their attestation travels with the pack</td>
+</tr>
+<tr>
+<td><a href="24-drive-an-agent-from-the-rest-api.html">Guide 24 · Drive an agent from the REST API</a></td>
+<td>Automate install and republish from a build pipeline</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="21-publish-a-signed-data-product.html"><span>Previous</span>21 · Publish a signed data product (OBDA-READ)</a><a class="next" href="23-publish-to-the-marketplace.html"><span>Next</span>23 · Publish to the marketplace; subscribe or fork</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/22-export-import-and-republish-an-agent-pack.md" target="_blank" rel="noopener"><code>docs/guides/howto/22-export-import-and-republish-an-agent-pack.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

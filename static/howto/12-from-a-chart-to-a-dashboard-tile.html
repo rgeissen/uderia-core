@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · From a chart to a dashboard tile — Uderia how-to</title>
+<style>:root,[data-theme="dark"]{
+  --ground:#0e1621;--panel:#172230;--panel-2:#1e2c3b;--hair:#2c3c4e;--hair-soft:#223140;
+  --text:#e9eff5;--muted:#93a4b6;--dim:#6b7d90;
+  --link:#9db8cf;--code-bg:#111b27;--quote:#1a2735;
+  --accent:#F15F22;--accent-soft:rgba(241,95,34,0.12);--accent-line:rgba(241,95,34,0.45);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --ground:#f6f7f9;--panel:#ffffff;--panel-2:#f0f2f5;--hair:#d9dee5;--hair-soft:#e6eaef;
+  --text:#18212b;--muted:#566474;--dim:#7a8796;
+  --link:#2f5f8a;--code-bg:#f1f3f6;--quote:#f3f5f8;
+  --accent-soft:rgba(241,95,34,0.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);line-height:1.62;
+  font-size:16px;-webkit-font-smoothing:antialiased;}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:currentColor;}
+
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--hair);}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;}
+.topbar .brand{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:0;}
+.topbar .sep{color:var(--dim);}
+.topbar .doc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar .spacer{flex:1;}
+.themebtn{background:none;border:1px solid var(--hair);color:var(--muted);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.themebtn:hover{color:var(--text);border-color:var(--accent-line);}
+.topbar .back{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;}
+.topbar .back:hover{color:var(--text);border-color:var(--accent-line);}
+
+.shell{max-width:1220px;margin:0 auto;padding:0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;column-gap:48px;}
+.shell.index{grid-template-columns:minmax(0,1fr);max-width:1080px;}
+@media (max-width:980px){.shell{grid-template-columns:minmax(0,1fr);}.toc{display:none;}}
+.hero{grid-column:1/-1;padding:40px 0 20px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;}
+.lede{color:var(--muted);max-width:780px;font-size:17px;}
+
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;
+  grid-column:2;grid-row:2;padding:6px 0 24px;border-left:1px solid var(--hair);}
+.toc-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px 14px;}
+.toc a{display:block;padding:4px 14px;font-size:13.5px;color:var(--muted);border:0;
+  border-left:2px solid transparent;margin-left:-1px;}
+.toc a:hover{color:var(--text);border-left-color:var(--accent-line);}
+.toc a.lvl-3{padding-left:28px;font-size:13px;}
+
+.doc{grid-column:1;grid-row:2;min-width:0;padding-bottom:40px;}
+.doc h2{font-size:24px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--hair-soft);}
+.doc h3{font-size:19px;margin:30px 0 10px;}
+.doc h2,.doc h3{scroll-margin-top:72px;}
+.doc p,.doc li{max-width:78ch;}
+.doc strong{color:var(--text);}
+.doc hr{display:none;}
+.doc blockquote{margin:18px 0;padding:12px 18px;background:var(--quote);border-left:3px solid var(--accent-line);
+  border-radius:0 8px 8px 0;color:var(--text);}
+.doc blockquote p{margin:6px 0;}
+.doc code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--hair-soft);
+  border-radius:4px;padding:1px 5px;}
+.doc pre{position:relative;background:var(--code-bg);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.5;}
+.doc pre code{background:none;border:0;padding:0;font-size:inherit;}
+.doc pre .copy{position:absolute;top:8px;right:8px;font:12px var(--mono);color:var(--muted);
+  background:var(--panel);border:1px solid var(--hair);border-radius:6px;padding:3px 9px;cursor:pointer;opacity:.85;}
+.doc pre .copy:hover{color:var(--text);border-color:var(--accent-line);opacity:1;}
+.doc pre.mermaid{background:var(--panel);text-align:center;font-family:var(--sans);overflow-x:auto;}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--hair);border-radius:8px;}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair-soft);}
+.doc th{background:var(--panel-2);font-weight:600;}
+.doc tr:last-child td{border-bottom:0;}
+.doc li.task{list-style:none;margin-left:-22px;}
+.doc li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.doc li.task input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none;}
+.doc li.task input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.doc strong.checkpoint{display:inline-block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;
+  padding:1px 9px;margin-right:6px;vertical-align:1px;}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 8px;}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--panel);
+  color:var(--text);font-weight:600;}
+.pager a span{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  margin-bottom:4px;font-weight:400;}
+.pager a:hover{border-color:var(--accent-line);}
+.pager .next{text-align:right;}
+
+#howto-search{width:100%;max-width:520px;margin-top:14px;padding:11px 14px;font-size:15px;color:var(--text);
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;outline:none;}
+#howto-search:focus{border-color:var(--accent-line);}
+.tracks{grid-column:1/-1;padding-bottom:30px;}
+.track h2{font-size:15px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:34px 0 12px;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:10px;color:var(--text);}
+.card:hover{border-color:var(--accent-line);background:color-mix(in srgb,var(--panel) 92%,var(--accent));}
+.card .num{grid-row:1/4;font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:3px 7px;align-self:start;}
+.card .ct{font-weight:600;line-height:1.3;}
+.card .co{font-size:13.5px;color:var(--muted);line-height:1.45;}
+.card .mins{font:11.5px var(--mono);color:var(--dim);}
+.empty{color:var(--muted);}
+
+.docfoot{grid-column:1/-1;border-top:1px solid var(--hair);padding:18px 0 36px;font-size:13px;color:var(--dim);}
+.docfoot code{font-family:var(--mono);font-size:12px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>
+(function(){
+  var KEY='tda-theme', root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme', t==='light'?'light':'dark');}
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark'));
+  window.__howtoToggle=function(){
+    var next=root.getAttribute('data-theme')==='light'?'modern':'light';
+    try{localStorage.setItem(KEY,next);}catch(e){} apply(next); drawDiagrams(true);
+  };
+  function drawDiagrams(redraw){
+    if(!window.mermaid) return;
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('pre.mermaid').forEach(function(el){
+      if(!el.dataset.src) el.dataset.src=el.textContent;
+      if(redraw){el.removeAttribute('data-processed'); el.innerHTML=''; el.textContent=el.dataset.src;}
+    });
+    mermaid.initialize({startOnLoad:false, theme: light?'neutral':'dark', securityLevel:'strict', flowchart:{useMaxWidth:false}});
+    mermaid.run({querySelector:'pre.mermaid'}).catch(function(){});
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+      var b=document.createElement('button'); b.type='button'; b.className='copy'; b.textContent='Copy';
+      b.addEventListener('click', function(){
+        var code=pre.querySelector('code'); var t=(code||pre).innerText;
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+          b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);
+        }).catch(function(){b.textContent='Select and copy';});
+      });
+      pre.appendChild(b);
+    });
+    document.querySelectorAll('input[data-task]').forEach(function(cb){
+      var k='howto-task:'+cb.dataset.task;
+      try{ if(localStorage.getItem(k)==='1') cb.checked=true; }catch(e){}
+      cb.addEventListener('change', function(){ try{ localStorage.setItem(k, cb.checked?'1':'0'); }catch(e){} });
+    });
+    var q=document.getElementById('howto-search');
+    if(q){ q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase(); var any=false;
+      document.querySelectorAll('.card').forEach(function(c){
+        var hit=!v || c.dataset.search.indexOf(v)!==-1; c.hidden=!hit; any=any||hit; });
+      document.querySelectorAll('.track').forEach(function(s){
+        s.hidden=!s.querySelector('.card:not([hidden])'); });
+      document.getElementById('howto-empty').hidden=any;
+    }); }
+    drawDiagrams(false);
+  });
+})();
+</script>
+
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">How-to guides</a>
+  <span class="sep">/</span><span class="doc-name">12 · From a chart to a dashboard tile</span>
+  <span class="spacer"></span>
+  <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <a class="back" href="/">Open the Uderia platform</a>
+</div></div>
+
+<div class="shell">
+  <header class="hero">
+    <p class="eyebrow">Guide 12 · Track 3 — Components in practice · about 25 minutes</p>
+    <h1>From a chart to a dashboard tile</h1>
+  </header>
+  <nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><a href="#the-idea-in-one-minute" class="lvl-2">The idea in one minute</a><a href="#before-you-start" class="lvl-2">Before you start</a><a href="#step-1-ask-for-a-chart" class="lvl-2">Step 1 · Ask for a chart</a><a href="#step-2-pick-the-chart-type-that-fits-the-question" class="lvl-2">Step 2 · Pick the chart type that fits the question</a><a href="#step-3-keep-a-chart-in-files" class="lvl-2">Step 3 · Keep a chart in Files</a><a href="#step-4-switch-on-the-dashboard-component-for-fit" class="lvl-2">Step 4 · Switch on the Dashboard component for @FIT</a><a href="#step-5-pin-the-chart-to-a-new-dashboard" class="lvl-2">Step 5 · Pin the chart to a new dashboard</a><a href="#step-6-arrange-the-tiles" class="lvl-2">Step 6 · Arrange the tiles</a><a href="#step-7-refresh-a-tile-and-read-its-path" class="lvl-2">Step 7 · Refresh a tile, and read its path</a><a href="#step-8-let-the-agent-build-a-dashboard" class="lvl-2">Step 8 · Let the agent build a dashboard</a><a href="#check-it-worked" class="lvl-2">Check it worked</a><a href="#if-something-goes-wrong" class="lvl-2">If something goes wrong</a><a href="#what-you-just-used" class="lvl-2">What you just used</a><a href="#next" class="lvl-2">Next</a></nav>
+  <article class="doc">
+<p>By the end of this guide you will have:</p>
+<ul>
+<li>asked <strong>@FIT</strong> for charts and chosen the <strong>chart type</strong> that fits each question;</li>
+<li><strong>kept</strong> a chart in <strong>Files</strong> as a picture and its data;</li>
+<li>switched on the <strong>Dashboard</strong> component for @FIT;</li>
+<li><strong>pinned</strong> a chart from the conversation to a dashboard of your own, and arranged its tiles;</li>
+<li><strong>refreshed</strong> a tile, and read which of the three refresh paths it takes;</li>
+<li>asked @FIT to <strong>build a dashboard</strong> of several tiles.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[1 · Ask for a chart] --&gt; B[2 · Pick the type]
+    B --&gt; C[3 · Keep it]
+    C --&gt; D[4 · Switch on Dashboard]
+    D --&gt; E[5 · Pin it]
+    E --&gt; F[6 · Arrange tiles]
+    F --&gt; G[7 · Refresh]
+    G --&gt; H[8 · Let the agent build one]</pre>
+<hr>
+<h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+<p>Two components share the work:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Tool the agent calls</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Data Visualization</strong></td>
+<td><code>TDA_Charting</code></td>
+<td>A chart inside the answer, drawn from the rows the agent fetched. <strong>On for new agents.</strong></td>
+</tr>
+<tr>
+<td><strong>Dashboard</strong></td>
+<td><code>TDA_Dashboard</code></td>
+<td>Dashboards that outlive the conversation, made of <strong>tiles</strong> you pin from answers. <strong>Off for new agents.</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The agent decides <em>that</em> a result deserves a chart, <em>which</em> type and <em>which</em> columns. The component does the
+rest: it repairs the column mapping, sorts and cuts the rows, orders a time axis, and draws the chart.</p>
+<p>A <strong>tile</strong> is not a screenshot. It stores the chart <em>and</em> how to fetch its data again:</p>
+<pre class="mermaid">flowchart LR
+    Q[Your question] --&gt; T[Turn: SQL + rows]
+    T --&gt; C[Chart in the answer]
+    C -- Pin to dashboard --&gt; TL[Tile: chart spec + data + source]
+    TL -- refresh --&gt; R{Refresh path}
+    R -- one data tool --&gt; M[Re-run that tool, no LLM]
+    R -- otherwise --&gt; L[Ask the agent again]</pre>
+<hr>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><a href="04-build-your-first-data-agent.html">Guide 04</a>: <strong>@FIT</strong>, an activated Optimize agent on the demo server
+  <strong>Uderia demo — read-only (fitness_db)</strong>.</li>
+<li>Permission to edit @FIT (you made it, so you have it).</li>
+<li>Both components ship in the public core; nothing here needs the enterprise package.</li>
+</ul>
+<hr>
+<h2 id="step-1-ask-for-a-chart">Step 1 · Ask for a chart</h2>
+<ol>
+<li>Open <strong>Reasoning</strong> and start a new session.</li>
+<li>Choose <strong>@FIT</strong> in the question box (type <code>@</code>) and ask:</li>
+</ol>
+<pre class="highlight"><code>Show the 2023 revenue per month from Sales as a line chart.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The answer carries a <strong>Chart</strong> row with a line through eleven points — the demo sales run
+from January to November 2023:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Month</th>
+<th>Revenue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jan</td>
+<td>3,297.00</td>
+</tr>
+<tr>
+<td>Feb</td>
+<td>5,588.89</td>
+</tr>
+<tr>
+<td>Mar</td>
+<td>7,110.93</td>
+</tr>
+<tr>
+<td>Apr</td>
+<td>14,414.94</td>
+</tr>
+<tr>
+<td>May</td>
+<td>5,117.87</td>
+</tr>
+<tr>
+<td>Jun</td>
+<td>6,426.96</td>
+</tr>
+<tr>
+<td>Jul</td>
+<td>11,356.88</td>
+</tr>
+<tr>
+<td>Aug</td>
+<td>8,569.97</td>
+</tr>
+<tr>
+<td>Sep</td>
+<td>8,736.91</td>
+</tr>
+<tr>
+<td>Oct</td>
+<td>15,116.94</td>
+</tr>
+<tr>
+<td>Nov</td>
+<td>5,063.86</td>
+</tr>
+</tbody>
+</table></div>
+<p>The year totals <strong>90,801.15</strong> over 100 sales; October is the peak, January the low. <em>(Values as of
+December 2026.)</em></p>
+<p>In <strong>Live Status</strong>, the chart step usually reads <strong>Plan Optimization</strong> · <em>Component Fast-Path (chart):
+bypassing tactical LLM. Resolved 11 data rows …</em> — the plan already settled the chart, so no model call was
+spent choosing its arguments.</p>
+<h2 id="step-2-pick-the-chart-type-that-fits-the-question">Step 2 · Pick the chart type that fits the question</h2>
+<p>Data Visualization knows 17 types. These cover most questions:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The question is…</th>
+<th>Ask for</th>
+<th>Example on <code>fitness_db</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How did it change over time?</td>
+<td><code>line</code> (or <code>area</code> for volume)</td>
+<td>Revenue per month (step 1)</td>
+</tr>
+<tr>
+<td>How do categories compare?</td>
+<td><code>bar</code> / <code>column</code></td>
+<td>Open tickets by product type</td>
+</tr>
+<tr>
+<td>What is the share of each part?</td>
+<td><code>pie</code> (up to about six slices), <code>treemap</code> for more</td>
+<td>Tickets by status</td>
+</tr>
+<tr>
+<td>Is one figure related to another?</td>
+<td><code>scatter</code></td>
+<td>Price against stock per product</td>
+</tr>
+<tr>
+<td>How is one figure spread?</td>
+<td><code>histogram</code>, <code>boxplot</code></td>
+<td>Distribution of sale amounts</td>
+</tr>
+<tr>
+<td>Two figures on different scales</td>
+<td><code>dualaxes</code></td>
+<td>Revenue and number of sales per month</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rest: <code>waterfall</code>, <code>funnel</code>, <code>radar</code>, <code>rose</code>, <code>heatmap</code>, <code>gauge</code>, <code>wordcloud</code>. Name the type in your
+question when you care; otherwise the agent picks one.</p>
+<p>Try a comparison:</p>
+<pre class="highlight"><code>Chart the open service tickets by product type as a bar chart.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> Twelve bars, highest first:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Product type</th>
+<th>Open tickets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stationary Bike</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Treadmill</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Elliptical</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Home Gym</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Rower</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Weights</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Accessory</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Air Bike</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Bench</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Barbell</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Elliptical Hybrid</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Rack</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>35 tickets are <strong>Open</strong> in all, beside 24 <strong>In Progress</strong> and 41 <strong>Closed</strong>.</p>
+<blockquote>
+<p><strong>When a chart is the wrong answer.</strong> Three rows, or one figure, read better as a table or a sentence;
+the agent's charting skill says so, and it may answer without a chart. Ask <em>"as a bar chart"</em> when you
+want one anyway.</p>
+</blockquote>
+<h2 id="step-3-keep-a-chart-in-files">Step 3 · Keep a chart in Files</h2>
+<p>Under the chart, in the row's footer, press <strong>Keep</strong>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The button reads <strong>Kept · Open</strong>. Two files were kept: the chart as a <strong>PNG</strong> and its data as a
+<strong>CSV</strong>. <strong>Kept · Open</strong> opens them in the Files panel.</p>
+<p>Files is on for every agent, so <strong>Keep</strong> is there without any setup. What else Files does is in
+<a href="16-work-with-files-and-file-stores.html">guide 16</a>.</p>
+<h2 id="step-4-switch-on-the-dashboard-component-for-fit">Step 4 · Switch on the Dashboard component for @FIT</h2>
+<ol>
+<li><strong>Anatomy</strong> → <strong>Agent Profiles</strong> → the <strong>Optimize</strong> tab.</li>
+<li>On the <strong>@FIT</strong> card, press <strong>More options</strong> (⋯) → <strong>Edit Profile</strong>.</li>
+<li>In the left column, choose <strong>Capabilities</strong>, and open <strong>Component Configuration</strong>.</li>
+<li>Switch on <strong>Dashboard</strong>. Its row carries an <strong>exclusive</strong> mark (<em>Enabling this disables: Data
+   Visualization</em>), and the dialog unchecks <strong>Data Visualization</strong> as you switch Dashboard on.</li>
+<li>Press <strong>Save Profile</strong>.</li>
+</ol>
+<p>What the save does to Data Visualization depends on whether its row carried the <strong>Auto</strong> mark:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Data Visualization row before the edit</th>
+<th>After the save</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Auto</strong> (the platform held the switch — @FIT from guide 04, if you never touched it)</td>
+<td>Stays <strong>on</strong>: an Auto row stores no setting, so @FIT keeps both components</td>
+</tr>
+<tr>
+<td>Yours (no Auto mark, <strong>Reset to default</strong> shown)</td>
+<td><strong>Off</strong>: @FIT now draws charts through Dashboard alone</td>
+</tr>
+</tbody>
+</table></div>
+<p>Either way works for this guide — step 5 covers both.</p>
+<p><strong class="checkpoint">Checkpoint</strong> Reopen <strong>Edit Profile</strong> → <strong>Capabilities</strong>: the <strong>Dashboard</strong> row is on.</p>
+<blockquote>
+<p>If the Dashboard row reads <strong>Disabled globally</strong>, an administrator has withheld the component: it is
+switched on again under <strong>Administration</strong> → <strong>Components</strong> → <strong>Dashboard</strong> (<strong>Enabled globally</strong>), or
+under <strong>Administration</strong> → <strong>Config</strong> → <strong>Features</strong> → <strong>Component Management</strong>.</p>
+<p>If you signed @FIT (<a href="18-sign-attest-and-activate.html">guide 18</a>), its components are part of what was
+signed: this edit changes the agent, so sign it again.</p>
+</blockquote>
+<h2 id="step-5-pin-the-chart-to-a-new-dashboard">Step 5 · Pin the chart to a new dashboard</h2>
+<p>Go back to the session of step 1. Charts drawn before the edit take the new act when the session is loaded
+again: click the session in the sidebar. A chart can arrive in one of two forms; both pin in two clicks.</p>
+<p><strong>A · A Chart row (Data Visualization).</strong> Its footer now reads <strong>Pin to dashboard</strong> beside <strong>Keep</strong>.</p>
+<ol>
+<li>Under the monthly revenue chart, press <strong>Pin to dashboard</strong>. The <strong>Add to Dashboard</strong> dialog opens.</li>
+<li>With no dashboard yet, it says <em>No dashboards yet</em>. Press <strong>Create new dashboard</strong>, enter
+   <code>Fitness Overview</code>, confirm.</li>
+<li>With <strong>Fitness Overview</strong> selected, press <strong>Add to Dashboard</strong>.</li>
+</ol>
+<p><strong>B · An auto viz card (Dashboard).</strong> Ask a new chart question. When @FIT answers with a card marked
+<strong>auto viz</strong>, its footer holds a dashboard list, <strong>New</strong>, <strong>Pin</strong>, and an icon to open the selected
+dashboard.</p>
+<ol>
+<li>Press <strong>New</strong>, type <code>Fitness Overview</code>, press <strong>Create &amp; Add</strong>.</li>
+<li>For the next chart, pick <strong>Fitness Overview</strong> in the list and press <strong>Pin</strong>. The card's mark turns to
+   <strong>Pinned</strong>.</li>
+</ol>
+<p><strong class="checkpoint">Checkpoint</strong> A toast reads <strong>Pinned to dashboard</strong> (or <em>Created “Fitness Overview” and pinned</em>), and the
+dashboard opens in a panel beside the chat. Its header names <strong>Fitness Overview</strong>; the tile shows the
+monthly revenue line, the <strong>FIT</strong> tag, and <strong>Just now</strong>.</p>
+<p>Tables pin too: every answer table has <strong>Pin to dashboard</strong> beside <strong>Copy table</strong> while Dashboard is on for
+the agent that answered.</p>
+<h2 id="step-6-arrange-the-tiles">Step 6 · Arrange the tiles</h2>
+<p>Pin the open-tickets bar chart of step 2 as well, then use the panel header:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Control (hover for its name)</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboard name ▾ (<strong>Switch dashboard</strong>)</td>
+<td>Lists your dashboards; <strong>Create new dashboard</strong> at the end</td>
+</tr>
+<tr>
+<td><strong>Chat to add a new tile</strong> (+)</td>
+<td>Puts the cursor in the question box</td>
+</tr>
+<tr>
+<td><strong>Refresh all tiles</strong></td>
+<td>Refreshes every tile (step 7)</td>
+</tr>
+<tr>
+<td><strong>Save a snapshot of this dashboard to Files (PDF)</strong></td>
+<td>One PDF with every tile and its refresh time</td>
+</tr>
+<tr>
+<td><strong>Edit layout</strong></td>
+<td>Edit mode: <em>drag tiles to reorder, drag grip to resize, click title to rename</em>; <strong>Reset sizes</strong></td>
+</tr>
+<tr>
+<td><strong>Fullscreen dashboard</strong> · <strong>Close dashboard panel</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The grid has <strong>12 columns</strong>; each row is about 80 px high. A pinned chart starts <strong>6 columns × 4 rows</strong> (two
+side by side), a pinned table <strong>12 × 4</strong>. A new tile goes into the first free space.</p>
+<p>Each tile's <strong>More options</strong> (⋮) menu: <strong>Refresh tile</strong>, <strong>Rename</strong>, <strong>Edit query</strong>, <strong>Duplicate</strong>,
+<strong>Remove tile</strong>.</p>
+<p><strong class="checkpoint">Checkpoint</strong> Two tiles side by side; after <strong>Edit layout</strong> you can drag the bar chart to the left and
+resize it with the grip at its lower right corner. Leave edit mode with the same button.</p>
+<p>To come back later: <strong>Components</strong> → the <strong>Dashboard</strong> card → the <strong>Dashboards</strong> tab lists every dashboard
+with <strong>Open Canvas</strong>, <strong>Set as Default</strong>, rename and delete, and <strong>New Dashboard</strong>.</p>
+<h2 id="step-7-refresh-a-tile-and-read-its-path">Step 7 · Refresh a tile, and read its path</h2>
+<p>Tiles refresh <strong>when you ask</strong> — by their own button, <strong>Refresh tile</strong>, or <strong>Refresh all tiles</strong>. The refresh
+button tells you which path the tile takes:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Tooltip</th>
+<th>Path</th>
+<th>What runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bolt</td>
+<td><em>Refresh data directly (no LLM)</em></td>
+<td><strong>1 · Tool replay</strong></td>
+<td>The turn that produced the chart called one data tool; that tool runs again with the same arguments (for @FIT, the same SQL), and the stored chart is redrawn with the new rows</td>
+</tr>
+<tr>
+<td>Circular arrow</td>
+<td><em>Re-run query</em></td>
+<td><strong>2 · Chart re-run</strong> (chart tiles)</td>
+<td>The tile's question goes to its agent again, with the instruction to return only the chart</td>
+</tr>
+<tr>
+<td>Circular arrow</td>
+<td><em>Re-run query</em></td>
+<td><strong>3 · Answer re-run</strong> (tables and the rest)</td>
+<td>The question runs again and the tile takes the visual or table from the new answer</td>
+</tr>
+</tbody>
+</table></div>
+<p>Paths 2 and 3 use the model, cost tokens, and run in the conversation the tile came from — the refresh
+appears there as a new turn. A refresh never blanks a tile: if a re-run yields no usable chart, the tile
+keeps the one it had.</p>
+<p><strong class="checkpoint">Checkpoint</strong> The monthly revenue tile carries the bolt (one <code>base_readQuery</code> produced it). Press it: the
+tile shows a loading shimmer, then the same eleven points, and its time reads <strong>Just now</strong>. <em>(The demo
+database does not change, so the values stay as in step 1.)</em></p>
+<p>To change what a tile fetches, use <strong>More options</strong> → <strong>Edit query</strong> and write a question that stands on its
+own — <em>"2023 revenue per month from Sales"</em>, not <em>"the data above"</em>.</p>
+<h2 id="step-8-let-the-agent-build-a-dashboard">Step 8 · Let the agent build a dashboard</h2>
+<p>The companion skill <strong>dashboard-expert</strong> switches on with the Dashboard component; it teaches @FIT tile
+sizes, layouts and titles. Ask:</p>
+<pre class="highlight"><code>Create a dashboard called Service Desk.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> The dashboard panel opens beside the chat on <strong>Service Desk</strong>, still empty
+(<em>Dashboard is empty</em>).</p>
+<p>Then add content, one question at a time:</p>
+<pre class="highlight"><code>Show the service tickets by status as a pie chart and pin it to the Service Desk dashboard.</code></pre>
+<pre class="highlight"><code>Show the open service tickets by product type and pin it to the Service Desk dashboard.</code></pre>
+<p><strong class="checkpoint">Checkpoint</strong> Each answer brings the chart for you to place — a <strong>Chart</strong> row with <strong>Pin to dashboard</strong>, or
+an <strong>auto viz</strong> card with <strong>Service Desk</strong> in its list. The platform deliberately leaves the choice of
+dashboard to you: when the agent tries to add a chart with its data directly, it is shown as a card instead.
+After two pins, <strong>Service Desk</strong> holds a pie of <strong>Closed 41 · Open 35 · In Progress 24</strong> and the bar chart
+of step 2.</p>
+<p>Other things to ask: <em>"List my dashboards"</em>, <em>"Open the Fitness Overview dashboard"</em>, <em>"Refresh the Service
+Desk dashboard"</em>, <em>"Delete the Service Desk dashboard"</em>.</p>
+<hr>
+<h2 id="check-it-worked">Check it worked</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="12:1"> <span>@FIT drew a line chart of eleven months and a bar chart of twelve product types.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="12:2"> <span><strong>Keep</strong> under a chart turned into <strong>Kept · Open</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="12:3"> <span>@FIT's <strong>Dashboard</strong> component is on.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="12:4"> <span><strong>Fitness Overview</strong> holds at least two tiles, arranged side by side.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="12:5"> <span>A tile with the bolt refreshed and reads <strong>Just now</strong>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="12:6"> <span><strong>Components</strong> → <strong>Dashboard</strong> → <strong>Dashboards</strong> lists your dashboards.</span></label></li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <strong>Pin to dashboard</strong> under a chart or table</td>
+<td>Dashboard is off for the agent that answered, or the answer was drawn before you switched it on</td>
+<td>Step 4; then click the session in the sidebar to load it again</td>
+</tr>
+<tr>
+<td>The Dashboard row reads <strong>Disabled globally</strong></td>
+<td>An administrator withheld the component</td>
+<td>Step 4, the note</td>
+</tr>
+<tr>
+<td>An answer with a table but no chart</td>
+<td>The model answered in text</td>
+<td>Ask again naming the type: <em>"as a bar chart"</em></td>
+</tr>
+<tr>
+<td>A pie with many thin slices</td>
+<td>Too many categories for a pie</td>
+<td>Ask for a bar chart or a treemap</td>
+</tr>
+<tr>
+<td><strong>Failed to pin</strong> or <strong>Failed to add tile</strong></td>
+<td>The server refused the tile — for example, the Dashboard component was withheld from you</td>
+<td>Check step 4, the note; reload the page and pin again</td>
+</tr>
+<tr>
+<td>A tile shows an error with <strong>Retry</strong></td>
+<td>Its re-run failed</td>
+<td>Press <strong>Retry</strong>; if it fails again, <strong>More options</strong> → <strong>Edit query</strong> with a question that stands on its own</td>
+</tr>
+<tr>
+<td>A tile never updates on its own</td>
+<td>Expected: tiles refresh when you ask</td>
+<td>Use the refresh button or <strong>Refresh all tiles</strong></td>
+</tr>
+<tr>
+<td>The snapshot button is missing</td>
+<td>Files is not available to you</td>
+<td>Ask an administrator (<a href="16-work-with-files-and-file-stores.html">guide 16</a>, administrator part)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-you-just-used">What you just used</h2>
+<ul>
+<li><strong>Data Visualization</strong> (<code>TDA_Charting</code>) — the component that turns rows into one of 17 chart types; the
+  <strong>chart-expert</strong> skill carries the judgement of when and which.</li>
+<li><strong>Dashboard</strong> (<code>TDA_Dashboard</code>) — persistent dashboards of tiles, in a panel beside the chat; the
+  <strong>dashboard-expert</strong> skill carries layout and sizing.</li>
+<li><strong>Pin to dashboard</strong> — the footer act on every chart and table row while Dashboard is on for the agent.</li>
+<li><strong>Tile</strong> — a stored chart plus its source: the question, the agent, the turn, and (when one data tool
+  produced it) the tool call to replay.</li>
+<li><strong>Refresh paths</strong> — tool replay (bolt, no LLM), chart re-run, answer re-run; never destructive.</li>
+<li><strong>exclusive</strong> — the mark on Dashboard and Data Visualization: switching one on in the dialog unchecks
+  the other.</li>
+<li><strong>Keep</strong> — a chart kept in Files as PNG and CSV.</li>
+</ul>
+<h2 id="next">Next</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="13-schedule-a-recurring-report.html">Guide 13 · Schedule a recurring report</a></td>
+<td>Have @FIT run a question on a timer and keep every run</td>
+</tr>
+<tr>
+<td><a href="16-work-with-files-and-file-stores.html">Guide 16 · Work with files and file stores</a></td>
+<td>Where kept charts and dashboard snapshots live, and who may download them</td>
+</tr>
+<tr>
+<td><a href="10-control-what-the-agent-sees.html">Guide 10 · Control what the agent sees: tool surface, components, skills</a></td>
+<td>What each component costs per turn, and how companion skills follow them</td>
+</tr>
+<tr>
+<td><a href="33-troubleshoot-a-bad-answer.html">Guide 33 · Troubleshoot a bad answer</a></td>
+<td>When a chart's figures look wrong: read the SQL behind it</td>
+</tr>
+</tbody>
+</table></div>
+<p>All guides are listed in the <a href="index.html">how-to index</a>.</p>
+  <nav class="pager"><a class="prev" href="11-tune-the-context-window.html"><span>Previous</span>11 · Tune the context window</a><a class="next" href="13-schedule-a-recurring-report.html"><span>Next</span>13 · Schedule a recurring report</a></nav>
+  </article>
+  <footer class="docfoot">
+    Uderia is a framework for trusted data agents; the Uderia platform is its runtime. ·
+    Rendered from <a href="https://github.com/rgeissen/uderia-core/blob/main/docs/guides/howto/12-from-a-chart-to-a-dashboard-tile.md" target="_blank" rel="noopener"><code>docs/guides/howto/12-from-a-chart-to-a-dashboard-tile.md</code></a> by <code>scripts/render_howto_guides.py</code> ·
+    <a href="index.html">all guides</a>
+  </footer>
+</div>
+</html>

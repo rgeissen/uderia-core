@@ -3786,7 +3786,7 @@ function _buildKpiContent(columns, types, rows) {
  * Build the inline visualization card HTML.
  * Chart area is empty — JS fills it after DOM insertion via _renderVizIntoCard().
  * view='tile_added': tile already pinned → "View in Dashboard" button only.
- * view='visualization': not yet pinned → "Add to Dashboard" + "Open Dashboard" buttons.
+ * view='visualization': not yet pinned → dashboard selector + "New" + "Pin" + open-dashboard icon.
  */
 function _buildVizCard(spec) {
   const isPinned = !!spec.dashboard_id;
