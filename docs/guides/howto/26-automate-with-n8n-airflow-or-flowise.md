@@ -147,7 +147,7 @@ create (once) a credential named `Uderia API Token` with
 |---|---|---|
 | **Set Config** | `profile_id` | @FIT's id. If the field is missing after import, add it (type String) |
 | **Set Config** | `query` | `How many service tickets are there per status (open, in progress, closed)?` |
-| **Create Session** | URL | `<base URL>/api/v1/sessions` (the template says `https://tda.uderia.com`) |
+| **Create Session** | URL | `<base URL>/api/v1/sessions` (the template says `http://localhost:5050`) |
 | **Create Session** | Send Body → JSON | `{{ { "profile_id": $json.profile_id } }}` (the template sends no body) |
 | **Submit Query** | URL | `<base URL>/api/v1/sessions/{{ $json.session_id }}/query` |
 | **Get Result** | URL | `<base URL>/api/v1/tasks/{{ $json.task_id }}` |

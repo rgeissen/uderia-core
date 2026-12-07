@@ -2352,8 +2352,8 @@ async def test_mcp_connection():
 
 #: Keepalive interval for the two per-request answer streams. A long tool call leaves
 #: the stream silent — no event is produced until the warehouse returns — and an idle
-#: connection is exactly what a reverse proxy in front of the server drops (the nginx
-#: at tda.uderia.com did, and the browser reported a "connection timeout" while the
+#: connection is exactly what a reverse proxy in front of the server drops (a production
+#: nginx did, and the browser reported a "connection timeout" while the
 #: backend kept working). The notification stream has pinged every 20 s since it was
 #: written; these two streams never did. An SSE comment line is ignored by every
 #: consumer, so it is safe to emit at any point between events.

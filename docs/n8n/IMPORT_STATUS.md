@@ -168,7 +168,7 @@ HTTP Request nodes requiring credential:
 - Click **"Execute Node"** to test
 - Click **"Save"** (top right)
 
-**Note:** The ultra-clean workflows use `https://tda.uderia.com` as the Uderia server endpoint.
+**Note:** The ultra-clean workflows use `http://localhost:5050` as the Uderia server endpoint — replace it with your deployment's URL.
 
 ---
 
@@ -215,10 +215,10 @@ HTTP Request nodes requiring credential:
 **Symptom:** Cannot reach Uderia from n8n workflows
 
 **Solution:**
-1. Verify Uderia server is accessible: `curl https://tda.uderia.com/api/v1/health` (if health endpoint exists)
-2. Check network connectivity from n8n container to tda.uderia.com
+1. Verify Uderia server is accessible: `curl <your Uderia URL>/api/status`
+2. Check network connectivity from the n8n container to your Uderia host
 3. Verify API token is valid and not expired
-4. Workflows use `https://tda.uderia.com` - ensure this is the correct Uderia instance URL
+4. Workflows use `http://localhost:5050` — set your Uderia instance URL
 
 ---
 
@@ -249,7 +249,7 @@ HTTP Request nodes requiring credential:
 1. **UI Import Required:** n8n API import has known bugs - always import manually via UI (or use API with Code nodes)
 2. **Keep It Simple:** Linear flows work better than complex conditionals/loops
 3. **Minimal Config:** Only specify required parameters, let n8n fill defaults
-4. **Correct Hostname:** Workflows connect to https://tda.uderia.com (reverse proxy hostname)
+4. **Correct Hostname:** Workflows connect to your Uderia URL (behind a reverse proxy, its public hostname)
 5. **WebSocket Headers:** Reverse proxies need explicit WebSocket upgrade support
 6. **Set Config Fields:** Must be configured manually after import (fields don't import automatically)
 7. **Profile Override Method:** REST API uses `profile_id` parameter, NOT @TAG syntax

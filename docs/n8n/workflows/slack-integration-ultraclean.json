@@ -26,7 +26,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://tda.uderia.com/api/v1/sessions"
+        "url": "http://localhost:5050/api/v1/sessions"
       },
       "id": "3",
       "name": "Create Session",
@@ -37,7 +37,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://tda.uderia.com/api/v1/sessions/{{ $json.session_id }}/query",
+        "url": "=http://localhost:5050/api/v1/sessions/{{ $json.session_id }}/query",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\"prompt\": \"{{ $('Parse Slack Command').item.json.prompt }}\"}"
@@ -62,7 +62,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "=https://tda.uderia.com/api/v1/tasks/{{ $json.task_id }}"
+        "url": "=http://localhost:5050/api/v1/tasks/{{ $json.task_id }}"
       },
       "id": "6",
       "name": "Get Result",

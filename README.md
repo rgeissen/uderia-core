@@ -130,7 +130,7 @@ The full list, with what each point adds: [Value Proposition: what the framework
 
 Python 3.12, a running MCP server and an API key for one supported LLM provider (or a local Ollama / MLX install) are the prerequisites. The full walk-through, including the bootstrap configuration and the first-login checklist, is the [Installation and Setup Guide](docs/guides/INSTALL.md).
 
-> **Learn it step by step:** the [How-to guides](docs/guides/howto/README.md) — 34 walkthroughs, from [a first answer in about 20 minutes](docs/guides/howto/01-zero-to-first-answer.md) to building, governing, sharing and operating agents. Each step ends with a checkpoint that says what you should see. A running deployment serves them too: user menu → **How-to guides**.
+> **Learn it step by step:** the [How-to guides](docs/guides/howto/README.md) — 34 walkthroughs, from [a first answer in about 20 minutes](docs/guides/howto/01-zero-to-first-answer.md) to building, governing, sharing and operating agents. Each step ends with a checkpoint that says what you should see. Read them online at **[rgeissen.github.io/howto](https://rgeissen.github.io/howto/)**; a running deployment serves them too (user menu → **How-to guides**).
 
 **Minimum system requirements** (one server, a handful of users; the right-hand column is the maintainer's reference deployment):
 

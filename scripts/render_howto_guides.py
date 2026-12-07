@@ -254,7 +254,7 @@ def page_shell(title: str, crumb: str, css: str, inner: str, mermaid: bool) -> s
   {crumb}
   <span class="spacer"></span>
   <button type="button" class="themebtn" onclick="__howtoToggle()" title="Switch light / dark">{SUN}</button>
-  <a class="back" href="/">Open the Uderia platform</a>
+  <a class="back" href="/">Back to Uderia</a>
 </div></div>
 {inner}
 </html>
